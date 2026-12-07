@@ -9,6 +9,7 @@ const globalForPrisma = globalThis as unknown as {
 // Runtime uses the pooled Neon connection with a 30s connect timeout to
 // survive cold starts. Prisma 7's @prisma/adapter-pg does not honor the
 // connect_timeout URL parameter, so it is set programmatically here.
+// Neon's pooler negotiates SSL natively, so the URL is passed through unchanged.
 const adapter = new PrismaPg({
   connectionString: process.env.POOLED_DATABASE_URL!,
   connectionTimeoutMillis: 30000,
@@ -20,27 +21,37 @@ export const prisma =
 
 if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
 
-// Prisma error codes for transient connection failures worth retrying.
-const RETRYABLE_ERROR_CODES = new Set(['P1001', 'P1017']);
+// Prisma/pg error codes for transient connection failures worth retrying.
+const RETRYABLE_ERROR_CODES = new Set(['P1001', 'P1017', 'ETIMEDOUT']);
+
+// Neon cold starts need a moment to wake up before the next attempt.
+const RETRY_DELAY_MS = 2000;
+
+function isRetryable(error: unknown): boolean {
+  const prismaError = error as { code?: string; message?: string };
+  if (prismaError?.code && RETRYABLE_ERROR_CODES.has(prismaError.code)) {
+    return true;
+  }
+  return Boolean(prismaError?.message?.includes('ETIMEDOUT'));
+}
 
 /**
  * Runs a Prisma operation, retrying on transient connection errors
- * (P1001: connect timeout, P1017: closed connection) to smooth over Neon
- * pooler cold starts.
+ * (P1001: can't reach database, P1017: connection closed, ETIMEDOUT) to
+ * smooth over Neon pooler cold starts. Waits briefly before each retry.
  */
-export async function withRetry<T>(operation: () => Promise<T>, retries = 2): Promise<T> {
+export async function withRetry<T>(
+  operation: () => Promise<T>,
+  retries = 2
+): Promise<T> {
   let lastError: unknown;
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
       return await operation();
     } catch (error) {
       lastError = error;
-      const prismaError = error as { code?: string };
-      if (
-        attempt < retries &&
-        prismaError?.code &&
-        RETRYABLE_ERROR_CODES.has(prismaError.code)
-      ) {
+      if (attempt < retries && isRetryable(error)) {
+        await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
         continue;
       }
       throw error;

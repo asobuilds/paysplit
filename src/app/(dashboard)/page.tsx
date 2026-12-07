@@ -10,7 +10,7 @@ import {
 } from "@/components/motion/Reveal";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { cn } from "@/lib/utils";
-import { prisma } from "@/lib/prisma";
+import { prisma, withRetry } from "@/lib/prisma";
 
 const MOCK_USER_ID = "user_123";
 
@@ -46,12 +46,16 @@ function StatCard({ label, value, icon: Icon, accent }: StatCardProps) {
 
 export default async function DashboardPage() {
   const [payCycles, activeRules] = await Promise.all([
-    prisma.payCycle.findMany({
-      where: { userId: MOCK_USER_ID },
-      include: { splits: { include: { rule: true } } },
-      orderBy: { createdAt: "desc" },
-    }),
-    prisma.rule.count({ where: { userId: MOCK_USER_ID, active: true } }),
+    withRetry(() =>
+      prisma.payCycle.findMany({
+        where: { userId: MOCK_USER_ID },
+        include: { splits: { include: { rule: true } } },
+        orderBy: { createdAt: "desc" },
+      })
+    ),
+    withRetry(() =>
+      prisma.rule.count({ where: { userId: MOCK_USER_ID, active: true } })
+    ),
   ]);
 
   const totalCycles = payCycles.length;
@@ -102,11 +106,8 @@ export default async function DashboardPage() {
               Autopilot active
             </span>
 
-            <h1 className="mt-5 max-w-2xl text-4xl font-bold tracking-tight text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.45)] sm:text-5xl">
-              PaySplit. Your salary,{" "}
-              <span className="bg-gradient-to-r from-emerald-300 via-teal-300 to-emerald-400 bg-clip-text text-transparent">
-                on autopilot.
-              </span>
+            <h1 className="mt-5 max-w-2xl bg-gradient-to-r from-emerald-400 to-purple-500 bg-clip-text text-4xl font-bold tracking-tight text-transparent sm:text-5xl">
+              PaySplit. Your salary, on autopilot.
             </h1>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-gray-400">
               Route funds to savings, family, and investments automatically every

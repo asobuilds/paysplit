@@ -14,14 +14,14 @@ export default function DashboardLayout({
     <div className="dark relative min-h-screen overflow-hidden bg-[#070b14] font-sans text-white">
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
-      >
-        <div className="absolute -top-48 left-1/4 h-[520px] w-[520px] rounded-full bg-purple-600/10 blur-[130px]" />
-        <div className="absolute right-0 top-1/3 h-[460px] w-[460px] rounded-full bg-emerald-500/10 blur-[130px]" />
-        <div className="absolute bottom-0 left-0 h-[420px] w-[420px] rounded-full bg-sky-500/10 blur-[130px]" />
-      </div>
+        className="pointer-events-none absolute top-0 left-1/4 h-96 w-96 rounded-full bg-emerald-500/20 blur-3xl"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute top-1/3 right-0 h-96 w-96 rounded-full bg-purple-600/20 blur-3xl"
+      />
 
-      <nav className="sticky top-0 z-20 border-b border-white/10 bg-white/[0.03] backdrop-blur-xl">
+      <nav className="sticky top-0 z-20 border-b border-white/10 bg-white/5 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6 py-3">
           <Link
             href="/"
