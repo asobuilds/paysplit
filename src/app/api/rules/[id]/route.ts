@@ -42,37 +42,51 @@ export async function PATCH(request: Request, { params }: RouteContext) {
     );
   }
 
-  const existing = await prisma.rule.findFirst({
-    where: { id, userId: MOCK_USER_ID },
-  });
+  try {
+    const existing = await prisma.rule.findFirst({
+      where: { id, userId: MOCK_USER_ID },
+    });
 
-  if (!existing) {
-    return NextResponse.json({ error: "Rule not found" }, { status: 404 });
+    if (!existing) {
+      return NextResponse.json({ error: "Rule not found" }, { status: 404 });
+    }
+
+    const rule = await prisma.rule.update({
+      where: { id: existing.id },
+      data: parsed.data,
+    });
+
+    return NextResponse.json(rule);
+  } catch {
+    return NextResponse.json(
+      { error: "Failed to update rule" },
+      { status: 500 },
+    );
   }
-
-  const rule = await prisma.rule.update({
-    where: { id: existing.id },
-    data: parsed.data,
-  });
-
-  return NextResponse.json(rule);
 }
 
 export async function DELETE(_request: Request, { params }: RouteContext) {
   const { id } = await params;
 
-  const existing = await prisma.rule.findFirst({
-    where: { id, userId: MOCK_USER_ID },
-  });
+  try {
+    const existing = await prisma.rule.findFirst({
+      where: { id, userId: MOCK_USER_ID },
+    });
 
-  if (!existing) {
-    return NextResponse.json({ error: "Rule not found" }, { status: 404 });
+    if (!existing) {
+      return NextResponse.json({ error: "Rule not found" }, { status: 404 });
+    }
+
+    const rule = await prisma.rule.update({
+      where: { id: existing.id },
+      data: { active: false },
+    });
+
+    return NextResponse.json(rule);
+  } catch {
+    return NextResponse.json(
+      { error: "Failed to delete rule" },
+      { status: 500 },
+    );
   }
-
-  const rule = await prisma.rule.update({
-    where: { id: existing.id },
-    data: { active: false },
-  });
-
-  return NextResponse.json(rule);
 }

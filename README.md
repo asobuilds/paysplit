@@ -12,9 +12,11 @@ PaySplit is a fintech application that routes incoming salary into multiple dest
 
 - [How It Works](#how-it-works)
 - [Architecture](#architecture)
+- [Database Architecture](#database-architecture)
 - [Getting Started](#getting-started)
 - [Environment Variables](#environment-variables)
 - [Database Setup](#database-setup)
+- [Troubleshooting](#troubleshooting)
 - [Agentic Development](#agentic-development)
 - [License](#license)
 
@@ -53,12 +55,12 @@ PaySplit is a modern, type-safe full-stack application built with:
 
 | Layer | Technology |
 |-------|------------|
-| **Framework** | Next.js 14 (App Router) |
+| **Framework** | Next.js 16 (App Router, Turbopack) |
 | **Language** | TypeScript |
-| **Database** | PostgreSQL (Supabase) via Prisma ORM |
+| **Database** | PostgreSQL (Neon) via Prisma 7 + `@prisma/adapter-pg` |
 | **Styling** | Tailwind CSS |
 | **Payments** | Paystack (Sandbox) |
-| **Testing** | Jest + React Testing Library |
+| **Testing** | Vitest |
 
 ### Architectural Rules
 
@@ -75,7 +77,7 @@ PaySplit is a modern, type-safe full-stack application built with:
 
 - Node.js 18+
 - npm or yarn
-- Supabase PostgreSQL database
+- Neon PostgreSQL database
 - Paystack account (sandbox credentials)
 
 ### Installation
@@ -104,7 +106,7 @@ Open [http://localhost:3000](http://localhost:3000) to view the application.
 
 ## Environment Variables
 
-Copy `.env.example` to `.env` and fill in your Supabase and Paystack credentials:
+Copy `.env.example` to `.env` and fill in your Neon and Paystack credentials:
 
 ```bash
 cp .env.example .env
@@ -114,17 +116,17 @@ cp .env.example .env
 
 | Variable | Description |
 |----------|-------------|
-| `DATABASE_URL` | Supabase PostgreSQL connection string |
+| `DATABASE_URL` | Neon PostgreSQL direct connection string |
+| `POOLED_DATABASE_URL` | Neon PostgreSQL pooled connection string (used by `@prisma/adapter-pg` at runtime) |
 | `PAYSTACK_SECRET_KEY` | Paystack secret key (sandbox) |
 | `PAYSTACK_PUBLIC_KEY` | Paystack public key (sandbox) |
-| `NEXTAUTH_SECRET` | NextAuth session secret |
-| `NEXTAUTH_URL` | Application URL |
+| `NEXT_PUBLIC_APP_URL` | Application URL |
 
 ---
 
 ## Database Setup
 
-PaySplit uses Prisma as the ORM over PostgreSQL (hosted on Supabase).
+PaySplit uses **Prisma 7** over PostgreSQL hosted on **Neon**. The runtime client uses `@prisma/adapter-pg` against Neon's connection pooler to avoid exhausting direct connections.
 
 ```bash
 # Generate the Prisma client from schema.prisma
@@ -139,6 +141,46 @@ npx prisma format
 # (Optional) Open Prisma Studio to inspect data
 npx prisma studio
 ```
+
+### Connection pooling at runtime
+
+`src/lib/prisma.ts` initializes a `PrismaPg` adapter backed by `POOLED_DATABASE_URL` (falling back to `DATABASE_URL`). A `connect_timeout=15` parameter is appended to the connection string if not already present, so the Neon pooler does not leave the driver hanging on `ETIMEDOUT` during `payCycle.findMany()` or other queries.
+
+---
+
+## Database Architecture
+
+PaySplit's data layer is built on **Neon PostgreSQL** accessed through **Prisma 7** with the **`@prisma/adapter-pg`** driver adapter.
+
+### Why Prisma 7 + `@prisma/adapter-pg`?
+
+Prisma 7 moved away from the built-in `prisma generate` client step in favor of a contract-based model (`prisma contract emit`). At runtime, the `PrismaClient` is instantiated with a `PrismaPg` adapter, which speaks the PostgreSQL wire protocol directly to Neon's connection pooler. This avoids opening one direct TCP connection per serverless/function invocation — critical on Neon where direct connections are limited and expensive.
+
+### Connection strings
+
+| Variable | Purpose |
+|----------|---------|
+| `DATABASE_URL` | Direct Neon connection (used for Prisma CLI migrations and introspection). Includes `sslmode=require`, `channel_binding=require`, and `connect_timeout=15`. |
+| `POOLED_DATABASE_URL` | Neon pooled connection (used by `@prisma/adapter-pg` at runtime). Falls back to `DATABASE_URL` if unset. |
+
+### Query flow
+
+1. API route calls `prisma.payCycle.findMany(...)` (or `create`, `update`, etc.).
+2. The `PrismaPg` adapter acquires a connection from the Neon pooler via `POOLED_DATABASE_URL`.
+3. The query executes against PostgreSQL and the connection returns to the pool.
+4. All monetary values are stored as `Int` in **kobo**; no floats are used anywhere in the data layer.
+
+---
+
+## Troubleshooting
+
+### Next.js 16 Turbopack CSS warnings
+
+When running `npm run dev` under Next.js 16 with Turbopack, you may see CSS-related warnings during compilation. These are **non-blocking** — they do not prevent the dev server from starting or the app from rendering. They typically stem from Tailwind's `@layer` / `@custom-variant` directives interacting with Turbopack's CSS processing. You can safely ignore them; the styles still apply correctly at runtime.
+
+### Database `ETIMEDOUT` on `payCycle.findMany()`
+
+If you see `ETIMEDOUT` errors when querying pay cycles, the pooled Neon connection is likely missing the `connect_timeout` parameter. `src/lib/prisma.ts` appends `connect_timeout=15` automatically, but ensure `POOLED_DATABASE_URL` is set in `.env` and points to the Neon **pooler** endpoint (`-pooler.`), not the direct endpoint.
 
 ---
 

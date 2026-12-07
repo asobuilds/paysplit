@@ -16,12 +16,19 @@ const createRuleSchema = z.object({
 });
 
 export async function GET() {
-  const rules = await prisma.rule.findMany({
-    where: { userId: MOCK_USER_ID, active: true },
-    orderBy: { priority: "asc" },
-  });
+  try {
+    const rules = await prisma.rule.findMany({
+      where: { userId: MOCK_USER_ID, active: true },
+      orderBy: { priority: "asc" },
+    });
 
-  return NextResponse.json(rules);
+    return NextResponse.json(rules);
+  } catch {
+    return NextResponse.json(
+      { error: "Failed to fetch rules" },
+      { status: 500 },
+    );
+  }
 }
 
 export async function POST(request: Request) {
@@ -42,12 +49,19 @@ export async function POST(request: Request) {
     );
   }
 
-  const rule = await prisma.rule.create({
-    data: {
-      ...parsed.data,
-      userId: MOCK_USER_ID,
-    },
-  });
+  try {
+    const rule = await prisma.rule.create({
+      data: {
+        ...parsed.data,
+        userId: MOCK_USER_ID,
+      },
+    });
 
-  return NextResponse.json(rule, { status: 201 });
+    return NextResponse.json(rule, { status: 201 });
+  } catch {
+    return NextResponse.json(
+      { error: "Failed to create rule" },
+      { status: 500 },
+    );
+  }
 }

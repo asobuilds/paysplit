@@ -1,6 +1,5 @@
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 generator client {
@@ -36,18 +35,18 @@ model User {
 }
 
 model Rule {
-  id                String    @id @default(cuid())
-  userId            String
-  user              User      @relation(fields: [userId], references: [id])
-  type              RuleType
-  value             Int
-  destinationName   String
+  id                 String        @id @default(cuid())
+  userId             String
+  user               User          @relation(fields: [userId], references: [id])
+  type               RuleType
+  value              Int
+  destinationName    String
   destinationAccount String
-  destinationBank   String
-  priority          Int       @default(0)
-  active            Boolean   @default(true)
-  createdAt         DateTime  @default(now())
-  splits            SplitRecord[]
+  destinationBank    String
+  priority           Int           @default(0)
+  active             Boolean       @default(true)
+  createdAt          DateTime      @default(now())
+  splits             SplitRecord[]
 }
 
 model PayCycle {
@@ -61,13 +60,13 @@ model PayCycle {
 }
 
 model SplitRecord {
-  id                String    @id @default(cuid())
+  id                String      @id @default(cuid())
   payCycleId        String
-  payCycle          PayCycle  @relation(fields: [payCycleId], references: [id])
+  payCycle          PayCycle    @relation(fields: [payCycleId], references: [id])
   ruleId            String
-  rule              Rule      @relation(fields: [ruleId], references: [id])
+  rule              Rule        @relation(fields: [ruleId], references: [id])
   amount            Int
   status            SplitStatus @default(PENDING)
-  paystackReference String?   @unique
-  createdAt         DateTime  @default(now())
+  paystackReference String?     @unique
+  createdAt         DateTime    @default(now())
 }
