@@ -33,10 +33,11 @@ export async function withRetry<T>(
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
       return await operation();
-    } catch (error: any) {
+    } catch (error) {
       lastError = error;
+      const prismaError = error as { code?: string };
       const isRetryable =
-        error?.code && RETRYABLE_ERRORS.includes(error.code);
+        prismaError?.code && RETRYABLE_ERRORS.includes(prismaError.code);
 
       if (attempt < retries && isRetryable) {
         await new Promise((resolve) => setTimeout(resolve, 2000));

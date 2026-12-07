@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { prisma } from "@/lib/prisma";
+import { prisma, withRetry } from "@/lib/prisma";
 
 const MOCK_USER_ID = "user_123";
 
@@ -50,12 +50,22 @@ export async function POST(request: Request) {
   }
 
   try {
-    const rule = await prisma.rule.create({
-      data: {
-        ...parsed.data,
-        userId: MOCK_USER_ID,
-      },
+    // Ensure the mock user exists so the foreign key constraint passes.
+    await prisma.user.upsert({
+      where: { id: MOCK_USER_ID },
+      update: {},
+      create: { id: MOCK_USER_ID, email: "test@paysplit.local" },
     });
+
+    const rule = await withRetry(() =>
+      prisma.rule.create({
+        data: {
+          ...parsed.data,
+          userId: MOCK_USER_ID,
+        },
+        retries: 2
+      })
+    );
 
     return NextResponse.json(rule, { status: 201 });
   } catch {
