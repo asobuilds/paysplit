@@ -9,10 +9,11 @@ const globalForPrisma = globalThis as unknown as {
 // Runtime uses the pooled Neon connection with a 30s connect timeout to
 // survive cold starts. Prisma 7's @prisma/adapter-pg does not honor the
 // connect_timeout URL parameter, so it is set programmatically here.
-// Neon's pooler negotiates SSL natively, so the URL is passed through unchanged.
+// Neon requires a permissive SSL handshake with node-pg's default config.
 const adapter = new PrismaPg({
   connectionString: process.env.POOLED_DATABASE_URL!,
   connectionTimeoutMillis: 30000,
+  ssl: { rejectUnauthorized: false },
 });
 
 export const prisma =
@@ -22,7 +23,8 @@ export const prisma =
 if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
 
 // Prisma/pg error codes for transient connection failures worth retrying.
-const RETRYABLE_ERROR_CODES = new Set(['P1001', 'P1017', 'ETIMEDOUT']);
+// P1008 (connection timeout) is what Prisma 7's node-pg adapter throws.
+const RETRYABLE_ERROR_CODES = new Set(['P1001', 'P1017', 'P1008']);
 
 // Neon cold starts need a moment to wake up before the next attempt.
 const RETRY_DELAY_MS = 2000;
@@ -37,8 +39,8 @@ function isRetryable(error: unknown): boolean {
 
 /**
  * Runs a Prisma operation, retrying on transient connection errors
- * (P1001: can't reach database, P1017: connection closed, ETIMEDOUT) to
- * smooth over Neon pooler cold starts. Waits briefly before each retry.
+ * (P1001: can't reach database, P1017: connection closed, P1008: timeout)
+ * to smooth over Neon pooler cold starts. Waits briefly before each retry.
  */
 export async function withRetry<T>(
   operation: () => Promise<T>,

@@ -14,14 +14,14 @@ export default function DashboardLayout({
     <div className="dark relative min-h-screen overflow-hidden bg-[#070b14] font-sans text-white">
       <div
         aria-hidden
-        className="pointer-events-none absolute top-0 left-1/4 h-96 w-96 rounded-full bg-emerald-500/20 blur-3xl"
+        className="pointer-events-none absolute -top-24 left-1/4 h-96 w-96 rounded-full bg-emerald-500/20 blur-[100px]"
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute top-1/3 right-0 h-96 w-96 rounded-full bg-purple-600/20 blur-3xl"
+        className="pointer-events-none absolute top-1/3 right-0 h-96 w-96 rounded-full bg-purple-500/20 blur-[100px]"
       />
 
-      <nav className="sticky top-0 z-20 border-b border-white/10 bg-white/5 backdrop-blur-md">
+      <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#070b14]/80 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6 py-3">
           <Link
             href="/"
@@ -50,6 +50,12 @@ export default function DashboardLayout({
       </nav>
 
       <main className="relative mx-auto max-w-6xl px-6 py-10">{children}</main>
+
+      <footer className="relative border-t border-white/10 bg-white/[0.02] px-6 py-6">
+        <div className="mx-auto max-w-6xl text-center text-xs text-gray-500">
+          PaySplit © 2026. Automated salary routing.
+        </div>
+      </footer>
     </div>
   );
 }

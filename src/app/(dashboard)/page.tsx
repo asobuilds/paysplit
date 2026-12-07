@@ -23,7 +23,7 @@ interface StatCardProps {
 
 function StatCard({ label, value, icon: Icon, accent }: StatCardProps) {
   return (
-    <GlassCard className="p-6">
+    <GlassCard className="h-full p-6">
       <div className="flex items-start justify-between">
         <div>
           <p className="text-sm font-medium text-gray-400">{label}</p>
@@ -71,7 +71,7 @@ export default async function DashboardPage() {
       label: "Total Cycles",
       value: totalCycles,
       icon: Wallet,
-      accent: "border-sky-400/20 bg-sky-400/10 text-sky-300",
+      accent: "border-blue-400/20 bg-blue-400/10 text-blue-300",
     },
     {
       label: "Total Routed",
@@ -106,7 +106,7 @@ export default async function DashboardPage() {
               Autopilot active
             </span>
 
-            <h1 className="mt-5 max-w-2xl bg-gradient-to-r from-emerald-400 to-purple-500 bg-clip-text text-4xl font-bold tracking-tight text-transparent sm:text-5xl">
+            <h1 className="mt-5 max-w-2xl bg-gradient-to-r from-emerald-400 to-purple-500 bg-clip-text text-5xl font-bold tracking-tight text-transparent sm:text-5xl">
               PaySplit. Your salary, on autopilot.
             </h1>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-gray-400">
@@ -117,13 +117,21 @@ export default async function DashboardPage() {
         </section>
       </Reveal>
 
-      <Stagger className="grid gap-4 sm:grid-cols-3">
+      <Stagger className="grid grid-cols-1 gap-6 md:grid-cols-3">
         {stats.map((stat) => (
-          <StaggerItem key={stat.label}>
+          <StaggerItem key={stat.label} className="h-full">
             <StatCard {...stat} />
           </StaggerItem>
         ))}
       </Stagger>
+
+      <div className="mt-8 text-center">
+        <button
+          className="bg-gradient-to-r from-emerald-500 to-emerald-400 text-black font-bold shadow-[0_0_20px_rgba(16,185,129,0.4)] hover:scale-[1.02] transition-transform px-8 py-3 rounded-full text-lg"
+        >
+          Execute Pay Cycle
+        </button>
+      </div>
 
       <Reveal delay={0.1}>
         <SimulatePayCycleForm />
