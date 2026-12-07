@@ -16,6 +16,12 @@ We are building an MVP in 6 days using Next.js (App Router), TypeScript, Tailwin
 - **Review Agent**: Invoke `@review` before committing major features (e.g., the split engine, Paystack API integration) to catch financial logic bugs.
 - **Write Agent**: Updates README.md and documentation after major milestones.
 
+## Current Architecture Status
+- `src/lib/split-engine.ts`: Pure function for salary splitting with 100% test coverage.
+- `src/lib/paystack.ts`: Service for Paystack API integration.
+- `src/app/api/rules/`: CRUD endpoints for managing split rules.
+- `src/app/api/paycycle/`: Endpoints for triggering and viewing pay cycles.
+
 ## Tech Stack & Commands
 - Run dev server: `npm run dev`
 - Run tests: `npm run test`
