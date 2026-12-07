@@ -2,12 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Loader2, Sparkles, Zap } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
+
+import { GlassCard } from "@/components/ui/GlassCard";
 
 interface SimulatePayCycleFormProps {
   onSuccess?: () => void;
@@ -75,36 +73,69 @@ export function SimulatePayCycleForm({ onSuccess }: SimulatePayCycleFormProps) {
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Simulate Pay Cycle</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <form onSubmit={handleSubmit} className="space-y-3">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="salaryAmount">Salary Amount (NGN)</Label>
-            <Input
+    <GlassCard className="mx-auto w-full max-w-2xl p-8 sm:p-10">
+      <div className="flex flex-col items-center text-center">
+        <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-300 shadow-[0_0_28px_rgba(16,185,129,0.25)]">
+          <Zap className="h-6 w-6" />
+        </span>
+        <h2 className="mt-4 text-2xl font-bold tracking-tight text-white">
+          Simulate Pay Cycle
+        </h2>
+        <p className="mt-1 max-w-sm text-sm text-gray-400">
+          Simulate a salary arrival to test your automation.
+        </p>
+      </div>
+
+      <form onSubmit={handleSubmit} className="mt-8 space-y-4">
+        <div className="space-y-2">
+          <label
+            htmlFor="salaryAmount"
+            className="text-xs font-medium uppercase tracking-wider text-gray-500"
+          >
+            Salary Amount (NGN)
+          </label>
+          <div className="relative">
+            <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-xl font-semibold text-gray-400">
+              ₦
+            </span>
+            <input
               id="salaryAmount"
               type="number"
               min={1}
               step="0.01"
-              placeholder="e.g. 200000"
+              inputMode="decimal"
+              placeholder="200,000"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               disabled={loading}
-              className="w-48"
+              className="h-16 w-full rounded-xl border border-white/10 bg-white/5 pl-10 pr-4 text-2xl font-semibold text-white placeholder:text-gray-600 transition-colors focus:border-emerald-400/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/20 disabled:opacity-60"
             />
           </div>
-          <Button type="submit" disabled={loading} className="w-full">
-            {loading ? "Processing..." : "Run Pay Cycle"}
-          </Button>
-        </form>
-        <Separator />
-        <p className="text-xs text-muted-foreground">
+        </div>
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="group flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-base font-semibold text-[#04140d] shadow-[0_0_30px_rgba(16,185,129,0.35)] transition-all hover:shadow-[0_0_42px_rgba(16,185,129,0.55)] focus:outline-none focus:ring-2 focus:ring-emerald-400/40 disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none"
+        >
+          {loading ? (
+            <>
+              <Loader2 className="h-5 w-5 animate-spin" />
+              Processing...
+            </>
+          ) : (
+            <>
+              <Sparkles className="h-5 w-5 transition-transform group-hover:scale-110" />
+              Execute Pay Cycle
+            </>
+          )}
+        </button>
+
+        <p className="text-center text-xs text-gray-500">
           Amounts are converted to kobo (×100) before submission. All splits are
           executed atomically via Paystack.
         </p>
-      </CardContent>
-    </Card>
+      </form>
+    </GlassCard>
   );
 }

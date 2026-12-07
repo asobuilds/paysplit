@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { Plus, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -34,6 +35,9 @@ const initialState = {
   destinationBank: "",
   priority: "0",
 };
+
+const fieldClass =
+  "border-white/10 bg-white/5 text-white placeholder:text-gray-500 focus-visible:ring-purple-400/30";
 
 export function CreateRuleModal() {
   const router = useRouter();
@@ -111,38 +115,60 @@ export function CreateRuleModal() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button>Create Rule</Button>
+        <Button className="gap-2 bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-[0_0_24px_rgba(130,81,238,0.45)] transition-all hover:from-purple-500 hover:to-indigo-500 hover:shadow-[0_0_32px_rgba(130,81,238,0.6)]">
+          <Plus className="h-4 w-4" />
+          Create Rule
+        </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-h-[90vh] overflow-y-auto border-white/10 bg-[#0a0f1c]/95 text-white shadow-[0_24px_80px_-20px_rgba(0,0,0,0.85)] backdrop-blur-2xl">
         <DialogHeader>
-          <DialogTitle>Create Rule</DialogTitle>
-          <DialogDescription>
-            Add a new split rule to route your salary.
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-purple-400/20 bg-purple-400/10 text-purple-300">
+            <Sparkles className="h-5 w-5" />
+          </span>
+          <DialogTitle className="text-white">Create Rule</DialogTitle>
+          <DialogDescription className="text-gray-400">
+            Add a new split rule to route your salary automatically.
           </DialogDescription>
         </DialogHeader>
+
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="type">Type</Label>
+            <Label htmlFor="type" className="text-gray-300">
+              Type
+            </Label>
             <Select
               value={form.type}
               onValueChange={(value) =>
                 update("type", value as RuleTypeOption)
               }
             >
-              <SelectTrigger id="type">
+              <SelectTrigger
+                id="type"
+                className="border-white/10 bg-white/5 text-white focus:ring-purple-400/30"
+              >
                 <SelectValue placeholder="Select a type" />
               </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="PERCENTAGE">Percentage</SelectItem>
-                <SelectItem value="FIXED">Fixed</SelectItem>
+              <SelectContent className="border-white/10 bg-[#0a0f1c] text-white">
+                <SelectItem
+                  value="PERCENTAGE"
+                  className="focus:bg-purple-500/20 focus:text-white"
+                >
+                  Percentage
+                </SelectItem>
+                <SelectItem
+                  value="FIXED"
+                  className="focus:bg-purple-500/20 focus:text-white"
+                >
+                  Fixed
+                </SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="value">
+            <Label htmlFor="value" className="text-gray-300">
               Value{" "}
-              <span className="text-muted-foreground">
+              <span className="text-gray-500">
                 ({form.type === "PERCENTAGE" ? "%" : "NGN"})
               </span>
             </Label>
@@ -155,8 +181,9 @@ export function CreateRuleModal() {
               value={form.value}
               onChange={(e) => update("value", e.target.value)}
               placeholder={form.type === "PERCENTAGE" ? "e.g. 20" : "e.g. 500"}
+              className={fieldClass}
             />
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-gray-500">
               {form.type === "PERCENTAGE"
                 ? "Enter a percentage of your salary (max 100)."
                 : "Enter a fixed amount in Naira (₦)."}
@@ -164,40 +191,53 @@ export function CreateRuleModal() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="destinationName">Destination Name</Label>
+            <Label htmlFor="destinationName" className="text-gray-300">
+              Destination Name
+            </Label>
             <Input
               id="destinationName"
               required
               value={form.destinationName}
               onChange={(e) => update("destinationName", e.target.value)}
-              placeholder="e.g. GTBank Savings"
+              placeholder="e.g. Mum"
+              className={fieldClass}
             />
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="destinationAccount">Destination Account</Label>
-            <Input
-              id="destinationAccount"
-              required
-              value={form.destinationAccount}
-              onChange={(e) => update("destinationAccount", e.target.value)}
-              placeholder="e.g. 0123456789"
-            />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="destinationAccount" className="text-gray-300">
+                Account Number
+              </Label>
+              <Input
+                id="destinationAccount"
+                required
+                value={form.destinationAccount}
+                onChange={(e) => update("destinationAccount", e.target.value)}
+                placeholder="e.g. 0123456789"
+                className={fieldClass}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="destinationBank" className="text-gray-300">
+                Bank
+              </Label>
+              <Input
+                id="destinationBank"
+                required
+                value={form.destinationBank}
+                onChange={(e) => update("destinationBank", e.target.value)}
+                placeholder="e.g. GTBank"
+                className={fieldClass}
+              />
+            </div>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="destinationBank">Destination Bank</Label>
-            <Input
-              id="destinationBank"
-              required
-              value={form.destinationBank}
-              onChange={(e) => update("destinationBank", e.target.value)}
-              placeholder="e.g. GTBank"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="priority">Priority</Label>
+            <Label htmlFor="priority" className="text-gray-300">
+              Priority
+            </Label>
             <Input
               id="priority"
               type="number"
@@ -206,11 +246,19 @@ export function CreateRuleModal() {
               required
               value={form.priority}
               onChange={(e) => update("priority", e.target.value)}
+              className={fieldClass}
             />
+            <p className="text-xs text-gray-500">
+              Lower numbers run first when a payday is processed.
+            </p>
           </div>
 
-          <DialogFooter>
-            <Button type="submit" disabled={loading}>
+          <DialogFooter className="pt-2">
+            <Button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-[0_0_24px_rgba(130,81,238,0.4)] transition-all hover:from-purple-500 hover:to-indigo-500 hover:shadow-[0_0_32px_rgba(130,81,238,0.55)] disabled:shadow-none sm:w-auto"
+            >
               {loading ? "Creating..." : "Create Rule"}
             </Button>
           </DialogFooter>

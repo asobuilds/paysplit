@@ -2,9 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-
-import { Button } from "@/components/ui/button";
 
 interface DeleteRuleButtonProps {
   ruleId: string;
@@ -39,13 +38,18 @@ export function DeleteRuleButton({ ruleId }: DeleteRuleButtonProps) {
   }
 
   return (
-    <Button
-      variant="destructive"
-      size="sm"
+    <button
+      type="button"
       onClick={handleDelete}
       disabled={loading}
+      aria-label="Delete rule"
+      className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-gray-400 transition-colors hover:border-red-400/30 hover:bg-red-500/10 hover:text-red-300 focus:outline-none focus:ring-2 focus:ring-red-400/30 disabled:cursor-not-allowed disabled:opacity-50 sm:opacity-0 sm:group-hover:opacity-100"
     >
-      {loading ? "Deleting..." : "Delete"}
-    </Button>
+      {loading ? (
+        <Loader2 className="h-4 w-4 animate-spin" />
+      ) : (
+        <Trash2 className="h-4 w-4" />
+      )}
+    </button>
   );
 }

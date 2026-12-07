@@ -1,16 +1,58 @@
-import { prisma } from "@/lib/prisma";
+import type { LucideIcon } from "lucide-react";
+import { Sparkles, TrendingUp, Wallet, Zap } from "lucide-react";
+
 import { PayCycleTable } from "@/components/PayCycleTable";
 import { SimulatePayCycleForm } from "@/components/SimulatePayCycleForm";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Reveal,
+  Stagger,
+  StaggerItem,
+} from "@/components/motion/Reveal";
+import { GlassCard } from "@/components/ui/GlassCard";
+import { cn } from "@/lib/utils";
+import { prisma } from "@/lib/prisma";
 
 const MOCK_USER_ID = "user_123";
 
+interface StatCardProps {
+  label: string;
+  value: string | number;
+  icon: LucideIcon;
+  accent: string;
+}
+
+function StatCard({ label, value, icon: Icon, accent }: StatCardProps) {
+  return (
+    <GlassCard className="p-6">
+      <div className="flex items-start justify-between">
+        <div>
+          <p className="text-sm font-medium text-gray-400">{label}</p>
+          <p className="mt-2 text-3xl font-bold tracking-tight text-white">
+            {value}
+          </p>
+        </div>
+        <span
+          className={cn(
+            "flex h-12 w-12 items-center justify-center rounded-xl border",
+            accent
+          )}
+        >
+          <Icon className="h-6 w-6" />
+        </span>
+      </div>
+    </GlassCard>
+  );
+}
+
 export default async function DashboardPage() {
-  const payCycles = await prisma.payCycle.findMany({
-    where: { userId: MOCK_USER_ID },
-    include: { splits: { include: { rule: true } } },
-    orderBy: { createdAt: "desc" },
-  });
+  const [payCycles, activeRules] = await Promise.all([
+    prisma.payCycle.findMany({
+      where: { userId: MOCK_USER_ID },
+      include: { splits: { include: { rule: true } } },
+      orderBy: { createdAt: "desc" },
+    }),
+    prisma.rule.count({ where: { userId: MOCK_USER_ID, active: true } }),
+  ]);
 
   const totalCycles = payCycles.length;
   const totalRouted = payCycles
@@ -20,36 +62,80 @@ export default async function DashboardPage() {
       0
     );
 
+  const stats: StatCardProps[] = [
+    {
+      label: "Total Cycles",
+      value: totalCycles,
+      icon: Wallet,
+      accent: "border-sky-400/20 bg-sky-400/10 text-sky-300",
+    },
+    {
+      label: "Total Routed",
+      value: `₦${(totalRouted / 100).toLocaleString("en-NG")}`,
+      icon: TrendingUp,
+      accent: "border-emerald-400/20 bg-emerald-400/10 text-emerald-300",
+    },
+    {
+      label: "Active Rules",
+      value: activeRules,
+      icon: Sparkles,
+      accent: "border-purple-400/20 bg-purple-400/10 text-purple-300",
+    },
+  ];
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:gap-4">
-        <Card className="flex-1">
-          <CardHeader>
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Total Cycles
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{totalCycles}</div>
-          </CardContent>
-        </Card>
-        <Card className="flex-1">
-          <CardHeader>
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Total Routed
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              ₦{(totalRouted / 100).toLocaleString("en-NG")}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+    <div className="space-y-10">
+      <Reveal>
+        <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.08] via-white/[0.03] to-transparent p-8 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.7)] backdrop-blur-xl sm:p-12">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-emerald-500/20 blur-3xl"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-purple-600/20 blur-3xl"
+          />
 
-      <SimulatePayCycleForm />
+          <div className="relative">
+            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1 text-xs font-medium text-emerald-300">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+              Autopilot active
+            </span>
 
-      <PayCycleTable payCycles={payCycles} />
+            <h1 className="mt-5 max-w-2xl text-4xl font-bold tracking-tight text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.45)] sm:text-5xl">
+              PaySplit. Your salary,{" "}
+              <span className="bg-gradient-to-r from-emerald-300 via-teal-300 to-emerald-400 bg-clip-text text-transparent">
+                on autopilot.
+              </span>
+            </h1>
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-gray-400">
+              Route funds to savings, family, and investments automatically every
+              payday.
+            </p>
+          </div>
+        </section>
+      </Reveal>
+
+      <Stagger className="grid gap-4 sm:grid-cols-3">
+        {stats.map((stat) => (
+          <StaggerItem key={stat.label}>
+            <StatCard {...stat} />
+          </StaggerItem>
+        ))}
+      </Stagger>
+
+      <Reveal delay={0.1}>
+        <SimulatePayCycleForm />
+      </Reveal>
+
+      <Reveal delay={0.15}>
+        <PayCycleTable payCycles={payCycles} />
+      </Reveal>
+
+      <p className="flex items-center justify-center gap-2 pt-2 text-center text-xs text-gray-500">
+        <Zap className="h-3.5 w-3.5 text-emerald-400/70" />
+        Every payday, PaySplit executes your rules atomically via Paystack.
+      </p>
     </div>
   );
 }

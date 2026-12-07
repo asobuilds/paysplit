@@ -1,13 +1,18 @@
+import {
+  Banknote,
+  Percent,
+  Sparkles,
+  Target,
+} from "lucide-react";
+
 import { CreateRuleModal } from "@/components/CreateRuleModal";
 import { DeleteRuleButton } from "@/components/DeleteRuleButton";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+  Reveal,
+  Stagger,
+  StaggerItem,
+} from "@/components/motion/Reveal";
+import { GlassCard } from "@/components/ui/GlassCard";
 
 export const dynamic = "force-dynamic";
 
@@ -25,22 +30,26 @@ interface Rule {
   createdAt: string;
 }
 
-const TYPE_LABELS: Record<RuleType, string> = {
-  PERCENTAGE: "Percentage",
-  FIXED: "Fixed",
-  HYBRID: "Hybrid",
-};
-
-function formatValue(rule: Rule) {
-  if (rule.type === "PERCENTAGE") {
-    // Stored as basis points (100 = 1%).
-    return `${rule.value / 100}%`;
-  }
-
+function formatNaira(kobo: number) {
   return new Intl.NumberFormat("en-NG", {
     style: "currency",
     currency: "NGN",
-  }).format(rule.value / 100);
+  }).format(kobo / 100);
+}
+
+function describeRule(rule: Rule) {
+  if (rule.type === "PERCENTAGE") {
+    // Stored as basis points (100 = 1%).
+    return `${rule.value / 100}% of salary`;
+  }
+
+  return `${formatNaira(rule.value)} fixed`;
+}
+
+function maskAccount(account: string) {
+  const trimmed = account.trim();
+  if (trimmed.length <= 4) return trimmed;
+  return `•••• ${trimmed.slice(-4)}`;
 }
 
 async function getRules(): Promise<Rule[] | null> {
@@ -66,62 +75,83 @@ export default async function RulesPage() {
   const rules = await getRules();
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-6 p-6">
-      <div className="flex items-center justify-between">
+    <div className="mx-auto w-full max-w-6xl space-y-8">
+      <Reveal className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Rules</h1>
-          <p className="text-sm text-muted-foreground">
-            Manage how your salary is split across destinations.
+          <p className="flex items-center gap-2 text-sm font-medium text-purple-300">
+            <Sparkles className="h-4 w-4" />
+            Automation
+          </p>
+          <h1 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            Your rules
+          </h1>
+          <p className="mt-2 max-w-lg text-gray-400">
+            Design how each payday is split. Route funds to savings, family, and
+            investments automatically.
           </p>
         </div>
         <CreateRuleModal />
-      </div>
+      </Reveal>
 
       {rules === null ? (
-        <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-6 text-sm text-destructive">
-          We couldn&apos;t load your rules right now. Please refresh the page to
-          try again.
-        </div>
+        <GlassCard className="border-red-400/20 bg-red-500/5 p-6">
+          <p className="text-sm font-medium text-red-300">
+            We couldn&apos;t load your rules right now.
+          </p>
+          <p className="mt-1 text-sm text-gray-400">
+            Please refresh the page to try again.
+          </p>
+        </GlassCard>
+      ) : rules.length === 0 ? (
+        <GlassCard className="p-12">
+          <div className="mx-auto flex max-w-sm flex-col items-center gap-3 text-center">
+            <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-purple-400/20 bg-purple-400/10 text-purple-300">
+              <Target className="h-7 w-7" />
+            </span>
+            <h2 className="text-xl font-semibold text-white">
+              No rules yet
+            </h2>
+            <p className="text-sm text-gray-400">
+              Create your first rule to put your salary on autopilot.
+            </p>
+          </div>
+        </GlassCard>
       ) : (
-        <div className="rounded-lg border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Priority</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Destination Name</TableHead>
-                <TableHead>Value</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rules.length === 0 ? (
-                <TableRow>
-                  <TableCell
-                    colSpan={5}
-                    className="py-8 text-center text-muted-foreground"
-                  >
-                    No rules yet. Create your first rule to get started.
-                  </TableCell>
-                </TableRow>
-              ) : (
-                rules.map((rule) => (
-                  <TableRow key={rule.id}>
-                    <TableCell>{rule.priority}</TableCell>
-                    <TableCell>{TYPE_LABELS[rule.type]}</TableCell>
-                    <TableCell className="font-medium">
-                      {rule.destinationName}
-                    </TableCell>
-                    <TableCell>{formatValue(rule)}</TableCell>
-                    <TableCell className="text-right">
-                      <DeleteRuleButton ruleId={rule.id} />
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </div>
+        <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {rules.map((rule) => {
+            const Icon = rule.type === "PERCENTAGE" ? Percent : Banknote;
+
+            return (
+              <StaggerItem key={rule.id}>
+                <GlassCard className="group h-full p-6">
+                  <div className="flex items-start justify-between">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-purple-400/20 bg-purple-400/10 text-purple-300">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <DeleteRuleButton ruleId={rule.id} />
+                  </div>
+
+                  <h3 className="mt-4 text-lg font-semibold text-white">
+                    {rule.destinationName}
+                  </h3>
+                  <p className="mt-1 text-sm text-gray-400">
+                    {describeRule(rule)}
+                  </p>
+
+                  <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4 text-xs text-gray-500">
+                    <span className="truncate">
+                      {rule.destinationBank} •{" "}
+                      {maskAccount(rule.destinationAccount)}
+                    </span>
+                    <span className="shrink-0 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-gray-400">
+                      Priority {rule.priority}
+                    </span>
+                  </div>
+                </GlassCard>
+              </StaggerItem>
+            );
+          })}
+        </Stagger>
       )}
     </div>
   );
