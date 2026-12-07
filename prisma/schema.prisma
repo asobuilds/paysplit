@@ -1,0 +1,73 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum RuleType {
+  PERCENTAGE
+  FIXED
+  HYBRID
+}
+
+enum PayCycleStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum SplitStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+model User {
+  id        String     @id @default(cuid())
+  email     String     @unique
+  name      String?
+  createdAt DateTime   @default(now())
+  rules     Rule[]
+  payCycles PayCycle[]
+}
+
+model Rule {
+  id                String    @id @default(cuid())
+  userId            String
+  user              User      @relation(fields: [userId], references: [id])
+  type              RuleType
+  value             Int
+  destinationName   String
+  destinationAccount String
+  destinationBank   String
+  priority          Int       @default(0)
+  active            Boolean   @default(true)
+  createdAt         DateTime  @default(now())
+  splits            SplitRecord[]
+}
+
+model PayCycle {
+  id          String         @id @default(cuid())
+  userId      String
+  user        User           @relation(fields: [userId], references: [id])
+  grossAmount Int
+  status      PayCycleStatus @default(PENDING)
+  createdAt   DateTime       @default(now())
+  splits      SplitRecord[]
+}
+
+model SplitRecord {
+  id                String    @id @default(cuid())
+  payCycleId        String
+  payCycle          PayCycle  @relation(fields: [payCycleId], references: [id])
+  ruleId            String
+  rule              Rule      @relation(fields: [ruleId], references: [id])
+  amount            Int
+  status            SplitStatus @default(PENDING)
+  paystackReference String?   @unique
+  createdAt         DateTime  @default(now())
+}
