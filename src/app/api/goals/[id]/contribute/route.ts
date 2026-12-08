@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma, withRetry } from "@/lib/prisma";
-
-const MOCK_USER_ID = "user_123";
+import { getSession } from "@/lib/auth";
 
 const contributeSchema = z.object({
   // Money is stored in kobo (integer), never floats.
@@ -13,6 +12,12 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const userId = await getSession();
+
+  if (!userId) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const { id } = await params;
 
   let body: unknown;
@@ -28,13 +33,13 @@ export async function POST(
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Validation failed", details: parsed.error.issues },
-      { status: 400 },
+      { status: 400 }
     );
   }
 
   try {
     const existing = await prisma.goal.findFirst({
-      where: { id, userId: MOCK_USER_ID },
+      where: { id, userId },
     });
 
     if (!existing) {
@@ -71,7 +76,7 @@ export async function POST(
     console.error("Error contributing to goal:", error);
     return NextResponse.json(
       { error: "Failed to contribute to goal" },
-      { status: 500 },
+      { status: 500 }
     );
   }
 }

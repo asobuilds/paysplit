@@ -2,10 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma, withRetry } from "@/lib/prisma";
 import { calculateSplits } from "@/lib/split-engine";
 import { initiateTransfer } from "@/lib/paystack";
-
-const MOCK_USER_ID = "user_123";
+import { getSession } from "@/lib/auth";
 
 export async function POST(req: NextRequest) {
+  const userId = await getSession();
+
+  if (!userId) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   let body: unknown;
 
   try {
@@ -30,7 +35,7 @@ export async function POST(req: NextRequest) {
         const now = new Date();
 
         const rules = await prisma.rule.findMany({
-          where: { userId: MOCK_USER_ID, active: true },
+          where: { userId, active: true },
           orderBy: [{ priority: "asc" }, { createdAt: "asc" }],
           include: { pod: true },
         });
@@ -75,7 +80,7 @@ export async function POST(req: NextRequest) {
 
         const payCycle = await prisma.payCycle.create({
           data: {
-            userId: MOCK_USER_ID,
+            userId,
             grossAmount: grossAmountKobo as number,
             status: "PROCESSING",
           },

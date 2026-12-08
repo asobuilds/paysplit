@@ -11,10 +11,9 @@ import {
 import { GlassCard } from "@/components/ui/GlassCard";
 import { cn } from "@/lib/utils";
 import { prisma, withRetry } from "@/lib/prisma";
+import { getSession } from "@/lib/auth";
+import { redirect } from "next/navigation";
 
-const MOCK_USER_ID = "user_123";
-
-// Rendered per-request so we never attempt a live DB query at build time.
 export const dynamic = "force-dynamic";
 
 interface StatCardProps {
@@ -48,16 +47,22 @@ function StatCard({ label, value, icon: Icon, accent }: StatCardProps) {
 }
 
 export default async function DashboardPage() {
+  const userId = await getSession();
+
+  if (!userId) {
+    redirect("/login");
+  }
+
   const [payCycles, activeRules] = await Promise.all([
     withRetry(() =>
       prisma.payCycle.findMany({
-        where: { userId: MOCK_USER_ID },
+        where: { userId },
         include: { splits: { include: { rule: true } } },
         orderBy: { createdAt: "desc" },
       })
     ),
     withRetry(() =>
-      prisma.rule.count({ where: { userId: MOCK_USER_ID, active: true } })
+      prisma.rule.count({ where: { userId, active: true } })
     ),
   ]);
 

@@ -38,10 +38,28 @@ export default function LoginPage() {
     e.preventDefault();
     if (!validate()) return;
 
-    // No backend yet — surface intent only.
-    toast.success("Sign-in request ready", {
-      description: "Backend authentication is not wired up yet.",
-    });
+    fetch("/api/auth/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        email,
+        password,
+      }),
+    })
+      .then((res) => {
+        if (!res.ok) return res.json().then((json) => Promise.reject(json));
+        return res.json();
+      })
+      .then(() => {
+        router.push("/dashboard");
+        router.refresh();
+        toast.success("Welcome back!");
+      })
+      .catch((err) => {
+        toast.error(err?.error || "Sign-in failed");
+      });
   }
 
   return (

@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-
-const MOCK_USER_ID = "user_123";
+import { getSession } from "@/lib/auth";
 
 const ruleTypeSchema = z.enum(["PERCENTAGE", "FIXED", "HYBRID"]);
 
@@ -23,6 +22,12 @@ const updateRuleSchema = z
 type RouteContext = { params: Promise<{ id: string }> };
 
 export async function PATCH(request: Request, { params }: RouteContext) {
+  const userId = await getSession();
+
+  if (!userId) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const { id } = await params;
 
   let body: unknown;
@@ -38,13 +43,13 @@ export async function PATCH(request: Request, { params }: RouteContext) {
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Validation failed", details: parsed.error.issues },
-      { status: 400 },
+      { status: 400 }
     );
   }
 
   try {
     const existing = await prisma.rule.findFirst({
-      where: { id, userId: MOCK_USER_ID },
+      where: { id, userId },
     });
 
     if (!existing) {
@@ -60,17 +65,23 @@ export async function PATCH(request: Request, { params }: RouteContext) {
   } catch {
     return NextResponse.json(
       { error: "Failed to update rule" },
-      { status: 500 },
+      { status: 500 }
     );
   }
 }
 
 export async function DELETE(_request: Request, { params }: RouteContext) {
+  const userId = await getSession();
+
+  if (!userId) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const { id } = await params;
 
   try {
     const existing = await prisma.rule.findFirst({
-      where: { id, userId: MOCK_USER_ID },
+      where: { id, userId },
     });
 
     if (!existing) {
@@ -86,7 +97,7 @@ export async function DELETE(_request: Request, { params }: RouteContext) {
   } catch {
     return NextResponse.json(
       { error: "Failed to delete rule" },
-      { status: 500 },
+      { status: 500 }
     );
   }
 }

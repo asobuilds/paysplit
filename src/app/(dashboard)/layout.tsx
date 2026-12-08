@@ -1,5 +1,8 @@
 import Link from "next/link";
 
+import { redirect } from "next/navigation";
+import { getSession } from "@/lib/auth";
+
 export const metadata = {
   title: "PaySplit Dashboard",
   description: "Manage your salary splits and pay cycles.",
@@ -10,6 +13,12 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const userId = getSession();
+
+  if (!userId) {
+    redirect("/login");
+  }
+
   return (
     <div className="dark relative min-h-screen overflow-hidden bg-[#070b14] font-sans text-white">
       <div

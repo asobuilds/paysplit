@@ -49,10 +49,36 @@ export default function SignupPage() {
     e.preventDefault();
     if (!validate()) return;
 
-    // No backend yet — surface intent only.
-    toast.success("Sign-up request ready", {
-      description: "Backend authentication is not wired up yet.",
-    });
+    fetch("/api/auth/register", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        name,
+        email,
+        password,
+      }),
+    })
+      .then((res) => {
+        if (!res.ok) return res.json().then((json) => Promise.reject(json));
+        return res.json();
+      })
+      .then(() => {
+        router.push("/dashboard");
+        router.refresh();
+        toast.success("Account created!");
+
+        // Reset form
+        setName("");
+        setEmail("");
+        setPassword("");
+        setConfirm("");
+        setErrors({});
+      })
+      .catch((err) => {
+        toast.error(err?.error || "Sign-up failed");
+      });
   }
 
   const field = (

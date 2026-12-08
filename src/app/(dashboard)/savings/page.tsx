@@ -15,10 +15,10 @@ import {
 import { GlassCard } from "@/components/ui/GlassCard";
 import { cn } from "@/lib/utils";
 import { prisma } from "@/lib/prisma";
+import { getSession } from "@/lib/auth";
+import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
-
-const MOCK_USER_ID = "user_123";
 
 const naira = new Intl.NumberFormat("en-NG", {
   style: "currency",
@@ -141,8 +141,14 @@ function GoalCard({
 }
 
 export default async function SavingsPage() {
+  const userId = await getSession();
+
+  if (!userId) {
+    redirect("/login");
+  }
+
   const goals = await prisma.goal.findMany({
-    where: { userId: MOCK_USER_ID },
+    where: { userId },
     orderBy: { createdAt: "desc" },
   });
 
