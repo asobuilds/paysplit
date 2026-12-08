@@ -1,7 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpDown, DollarSign, Banknote, Sparkles, CheckCircle } from "lucide-react";
+import { GlassCard } from "@/components/ui/GlassCard";
+import {
+  ArrowUpDown,
+  DollarSign,
+  Banknote,
+  Sparkles,
+  CheckCircle,
+} from "lucide-react";
 
 interface SplitSimulatorProps {
   monthlyIncome: number;
@@ -19,14 +26,18 @@ export function SplitSimicator({ monthlyIncome }: SplitSimulatorProps) {
   const calculateAmount = (pct: number) =>
     Math.round((monthlyIncome / 100) * pct);
 
-  return (
-    <div className="prose prose-invert max-w-2xl mx-auto">
-      <h2 className="text-2xl font-bold mb-6">Monthly Income Simulator</h2>
+  const getPercentageColor = (pct: number) => {
+    if (pct >= 50) return "emerald-500";
+    if (pct >= 20) return "purple-500";
+    return "amber-500";
+  };
 
-      <div className="mb-6">
-        <label className="block text-zinc-300 mb-2">
+return (
+    <GlassCard className="p-8 md:p-12 mx-auto shadow-[0_0_50px_rgba(16,185,129,0.1)]">
+      <div className="mb-10">
+        <label className="block text-zinc-300 mb-2 text-zinc-400 text-base">
           Monthly Income (₦)
-          <span className="text-2xl font-bold text-emerald-400 ml-2">
+          <span className="text-6xl font-bold text-white ml-2">
             {monthlyIncome.toLocaleString("en-NG")}
           </span>
         </label>
@@ -38,15 +49,17 @@ export function SplitSimicator({ monthlyIncome }: SplitSimulatorProps) {
           onChange={(e) => {
             // In a full app, this would update state; for now, read from prop
           }}
-          className="w-full px-3 py-2 bg-[#0d1420] rounded-lg border border-white/10 focus:outline-none focus:border-emerald-500"
+          className="w-full appearance-none h-2 rounded-lg bg-white/10 border-b-2 border-emerald-500 accent-emerald-500 focus:outline-none focus:border-emerald-500"
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-3 mb-6">
+      <div className="grid grid-cols-2 gap-6 mb-10">
         <div>
-          <label className="text-zinc-300 text-sm mb-2">
+          <label className="block text-zinc-300 text-sm font-medium mb-2">
             Bills
-            <span className="text-emerald-400 font-medium">{billsPct}%</span>
+            <span className="text-emerald-400 font-medium text-sm ml-2">
+              {billsPct}%
+            </span>
           </label>
           <input
             type="range"
@@ -56,14 +69,13 @@ export function SplitSimicator({ monthlyIncome }: SplitSimulatorProps) {
             onChange={(e) => {
               const newBills = parseInt(e.target.value);
               setBillsPct(newBills);
-              // Adjust investment to maintain 100% sum
               const newInv = Math.max(0, 100 - newBills - savingsPct);
               setInvestmentPct(newInv);
             }}
-            className="w-full px-3 py-2 bg-[#0d1420] rounded-lg border border-white/10 focus:outline-none focus:border-emerald-500"
+            className="w-full appearance-none h-2 rounded-lg bg-white/10 border-b-2 border-emerald-500 accent-emerald-500 focus:outline-none focus:border-emerald-500"
           />
-          <div className="mt-2 flex items-center justify-between">
-            <span className="text-zinc-300 text-sm">Bills</span>
+          <div className="mt-2 flex items-center justify-between text-xs text-zinc-400">
+            <span>Bills</span>
             <span className="text-emerald-400 font-medium">
               {calculateAmount(billsPct).toLocaleString("en-NG")}
             </span>
@@ -71,9 +83,11 @@ export function SplitSimicator({ monthlyIncome }: SplitSimulatorProps) {
         </div>
 
         <div>
-          <label className="text-zinc-300 text-sm mb-2">
+          <label className="block text-zinc-300 text-sm font-medium mb-2">
             Savings
-            <span className="text-emerald-400 font-medium">{savingsPct}%</span>
+            <span className="text-emerald-400 font-medium text-sm ml-2">
+              {savingsPct}%
+            </span>
           </label>
           <input
             type="range"
@@ -83,14 +97,13 @@ export function SplitSimicator({ monthlyIncome }: SplitSimulatorProps) {
             onChange={(e) => {
               const newSavings = parseInt(e.target.value);
               setSavingsPct(newSavings);
-              // Adjust investment to maintain 100% sum
               const newInv = Math.max(0, 100 - billsPct - newSavings);
               setInvestmentPct(newInv);
             }}
-            className="w-full px-3 py-2 bg-[#0d1420] rounded-lg border border-white/10 focus:outline-none focus:border-emerald-500"
+            className="w-full appearance-none h-2 rounded-lg bg-white/10 border-b-2 border-purple-500 accent-purple-500 focus:outline-none focus:border-purple-500"
           />
-          <div className="mt-2 flex items-center justify-between">
-            <span className="text-zinc-300 text-sm">Savings</span>
+          <div className="mt-2 flex items-center justify-between text-xs text-zinc-400">
+            <span>Savings</span>
             <span className="text-emerald-400 font-medium">
               {calculateAmount(savingsPct).toLocaleString("en-NG")}
             </span>
@@ -98,40 +111,48 @@ export function SplitSimicator({ monthlyIncome }: SplitSimulatorProps) {
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-3 mb-6">
+      <div className="grid grid-cols-3 gap-6 mb-10">
         <div>
-          <div className="h-12 w-12 rounded-full bg-emerald-500/20 flex items-center justify-center">
+          <div className="h-16 w-16 rounded-full bg-emerald-500/20 flex items-center justify-center mb-3">
             <Sparkles className="h-5 w-5 text-emerald-400" />
           </div>
           <div>
             <p className="text-zinc-300 text-sm">Bills</p>
-            <p className="text-emerald-400 font-medium">{calculateAmount(billsPct).toLocaleString("en-NG")}</p>
+            <p className="text-emerald-400 font-medium">
+              {calculateAmount(billsPct).toLocaleString("en-NG")}
+            </p>
           </div>
         </div>
+
         <div>
-          <div className="h-12 w-12 rounded-full bg-purple-500/20 flex items-center justify-center">
-            <CheckCircle className="h-4 w-4 text-purple-400" />
+          <div className="h-16 w-16 rounded-full bg-purple-500/20 flex items-center justify-center mb-3">
+            <CheckCircle className="h-5 w-5 text-purple-400" />
           </div>
           <div>
             <p className="text-zinc-300 text-sm">Savings</p>
-            <p className="text-emerald-400 font-medium">{calculateAmount(savingsPct).toLocaleString("en-NG")}</p>
+            <p className="text-emerald-400 font-medium">
+              {calculateAmount(savingsPct).toLocaleString("en-NG")}
+            </p>
           </div>
         </div>
+
         <div>
-          <div className="h-12 w-12 rounded-full bg-purple-500/20 flex items-center justify-center">
-            <ArrowUpDown className="h-4 w-4 text-purple-400" />
+          <div className="h-16 w-16 rounded-full bg-purple-500/20 flex items-center justify-center mb-3">
+            <ArrowUpDown className="h-5 w-5 text-purple-400" />
           </div>
           <div>
             <p className="text-zinc-300 text-sm">Investments</p>
-            <p className="text-purple-400 font-medium">{calculateAmount(investmentPctCtrl).toLocaleString("en-NG")}</p>
+            <p className="text-purple-400 font-medium">
+              {calculateAmount(investmentPctCtrl).toLocaleString("en-NG")}
+            </p>
           </div>
         </div>
       </div>
 
-      <p className="text-zinc-400 text-sm mt-4">
+      <p className="text-zinc-400 text-sm mt-6">
         Percentages always add up to 100%. Adjust the sliders to see how your
         monthly income distributes across Bills, Savings, and Investments.
       </p>
-    </div>
+    </GlassCard>
   );
 }
