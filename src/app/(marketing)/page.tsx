@@ -1,4 +1,4 @@
-import { Search, Shield, LayoutDashboard, TrendingUp, PiggyBank, ShieldCheck, Lupe, Users } from "lucide-react";
+import { Search, Shield, LayoutDashboard, TrendingUp, PiggyBank, ShieldCheck, Users } from "lucide-react";
 
 export default function MarketingPage() {
   return (

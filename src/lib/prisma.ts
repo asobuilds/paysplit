@@ -17,9 +17,7 @@ pgPool.on('error', (err) => {
 });
 
 // PrismaPg adapter backed by the resilient pool
-const adapter = new PrismaPg({
-  pool: pgPool,
-});
+const adapter = new PrismaPg(pgPool);
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;

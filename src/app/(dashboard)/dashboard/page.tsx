@@ -14,6 +14,9 @@ import { prisma, withRetry } from "@/lib/prisma";
 
 const MOCK_USER_ID = "user_123";
 
+// Rendered per-request so we never attempt a live DB query at build time.
+export const dynamic = "force-dynamic";
+
 interface StatCardProps {
   label: string;
   value: string | number;

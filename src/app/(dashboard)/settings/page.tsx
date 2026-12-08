@@ -1,4 +1,7 @@
+"use client";
+
 import { Search, Shield, LayoutDashboard, TrendingUp, PiggyBank, Users, Settings, Mail, Phone } from "lucide-react";
+import React from "react";
 
 interface SettingsTab {
   key: string;
