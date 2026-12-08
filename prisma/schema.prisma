@@ -33,6 +33,7 @@ model User {
   rules     Rule[]
   payCycles PayCycle[]
   goals     Goal[]
+  pods      Pod[]
 }
 
 model Rule {
@@ -46,6 +47,8 @@ model Rule {
   destinationBank    String
   priority           Int           @default(0)
   active             Boolean       @default(true)
+  podId              String?
+  pod                Pod?          @relation(fields: [podId], references: [id])
   createdAt          DateTime      @default(now())
   splits             SplitRecord[]
 }
@@ -81,4 +84,15 @@ model Goal {
   currentAmount Int      @default(0)
   targetDate    DateTime
   createdAt     DateTime @default(now())
+}
+
+model Pod {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+  name        String
+  balance     Int       @default(0)
+  lockedUntil DateTime?
+  createdAt   DateTime  @default(now())
+  rules       Rule[]
 }

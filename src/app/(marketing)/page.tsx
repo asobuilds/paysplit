@@ -1,238 +1,286 @@
-import { Search, Shield, LayoutDashboard, TrendingUp, PiggyBank, ShieldCheck, Users } from "lucide-react";
+"use client";
+
+import React from "react";
+import { Search, Shield, LayoutDashboard, TrendingUp, PiggyBank, Users, Settings, Mail, Phone, Zap, CheckCircle, Clock, Menu, X, ShieldCheck } from "lucide-react";
+import { SplitSimicator } from "@/components/marketing/SplitSimulator";
+import { PersonaTabs } from "@/components/marketing/PersonaTabs";
 
 export default function MarketingPage() {
+  const [isMenuOpen, setIsMenuOpen] = React.useState(false);
+
   return (
     <main className="min-h-screen bg-background">
-      <div className="relative overflow-x-hidden">
-        {/* Abstract background blobs */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -bottom-4 -right-4 sm:-right-10 h-96 w-96 rounded-full bg-emerald-500/15 blur-[150px] sm:blur-[250px]"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -bottom-4 sm:left-1/2 -left-1/2 sm:-left-1/4 h-64 w-64 rounded-full bg-purple-500/15 blur-[150px]"
-        />
-
-        {/* Hero Section */}
-        <section className="relative py-16 sm:py-24 px-6 sm:px-12">
-          <div className="max-w-4xl mx-auto text-center">
-            <h1 className="text-5xl sm:text-6xl font-bold bg-gradient-to-r from-emerald-400 to-purple-500 bg-clip-text text-transparent mb-6">
-              PaySplit. Your salary, on autopilot.
-            </h1>
-            <p className="text-lg sm:text-xl text-zinc-400 max-w-2xl mx-auto mb-8 leading-relaxed">
-              Automatically route your salary into savings, transfers, and investments based on rules you define. No manual transfers ever again.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <a
-                href="/signup"
-                className="bg-gradient-to-r from-emerald-500 to-emerald-400 text-black font-bold shadow-[0_0_20px_rgba(16,185,129,0.4)] hover:scale-[1.05] transition-transform px-8 py-3 rounded-full text-lg"
-              >
-                Get Started
-              </a>
-              <a
-                href="/features"
-                className="border border-white/10 text-white font-medium rounded-full px-6 py-3 hover:bg-white/5 transition-colors"
-              >
-                Learn More
-              </a>
-            </div>
-          </div>
-        </section>
-
-        {/* Features Section */}
-        <section className="padding-y-24 bg-[#070b14]">
-          <div className="max-w-7xl mx-auto px-6 sm:px-12">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {/* Feature 1 */}
-              <div className="group bg-[#181f2e] border border-white/10 rounded-2xl p-6 backdrop-blur-xl hover:border-emerald-500/30 hover:bg-[#10b981]/5 transition-colors">
-                <div className="h-12 w-12 group-hover:bg-emerald-500/20 group-hover/rounded-full flex items-center justify-center mb-4">
-                  <Search className="h-6 w-6 text-emerald-400" />
-                </div>
-                <h3 className="text-xl font-semibold text-white">Automated Splits</h3>
-                <p className="text-zinc-400 mt-2">
-                  Set rules once and let PaySplit automatically distribute every salary payment according to your priorities.
-                </p>
-              </div>
-
-              {/* Feature 2 */}
-              <div className="group bg-[#181f2e] border border-white/10 rounded-2xl p-6 hover:border-purple-500/30 group-hover:bg-[#a78bfa]/5 transition-colors">
-                <div className="h-12 w-12 group-hover:bg-purple-500/20 group-hover/rounded-full flex items-center justify-center mb-4">
-                  <PiggyBank className="h-6 w-6 text-purple-400" />
-                </div>
-                <h3 className="text-xl font-semibold text-white">Savings Goals</h3>
-                <p className="text-zinc-400 mt-2">
-                  Define savings targets and watch your balance grow automatically toward your financial goals.
-                </p>
-              </div>
-
-              {/* Feature 3 */}
-              <div className="group bg-[#181f2e] border border-white/10 rounded-2xl p-6 hover:border-emerald-500/30 group-hover:bg-[#10b981]/5 transition-colors">
-                <div className="h-12 w-12 group-hover:bg-emerald-500/20 group-hover/rounded-full flex items-center justify-center mb-4">
-                  <TrendingUp className="h-6 w-6 text-emerald-400" />
-                </div>
-                <h3 className="text-xl font-semibold text-white">Investments</h3>
-                <p className="text-zinc-400 mt-2">
-                  Allocate funds to investment vehicles automatically, rebalancing your portfolio based on your rules.
-                </p>
-              </div>
-
-              {/* Feature 4 - conditional for mobile */}
-              <div className="group bg-[#181f2e] border border-white/10 rounded-2xl p-6 hover:border-purple-500/30 group-hover:bg-[#a78bfa]/5 transition-colors hidden sm:block">
-                <div className="h-12 w-12 group-hover:bg-purple-500/20 group-hover/rounded-full flex items-center justify-center mb-4">
-                  <ShieldCheck className="h-6 w-6 text-purple-400" />
-                </div>
-                <h3 className="text-xl font-semibold text-white">Financial Security</h3>
-                <p className="text-zinc-400 mt-2">
-                  Built-in safeguards ensure your money is routed only to verified recipients and accounts.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* How it Works Section */}
-        <section className="padding-y-24 bg-[--background]">
-          <div className="max-w-7xl mx-auto px-6 sm:px-12">
-            <div className="grid lg:grid-cols-2 gap-12 items-center">
-              <div>
-                <h2 className="text-4xl sm:text-5xl font-bold bg-gradient-to-r from-emerald-400 to-purple-500 bg-clip-text text-transparent mb-6">
-                  How It Works
-                </h2>
-                <p className="text-zinc-400 text-lg mb-8">
-                  Getting started is simple. Just set your rules, receive your salary, and let PaySplit handle the rest.
-                </p>
-                <div className="space-y-4">
-                  <div className="flex items-start items-baseline">
-                    <div className="relative w-10 h-10 rounded-full bg-emerald-500/10 flex items-center justify-center flex-shrink-0">
-                      <span className="text-xs font-bold text-emerald-400">1</span>
-                    </div>
-                    <div className="pl-3">
-                      <h3 className="font-semibold text-white">Set Rules</h3>
-                      <p className="text-zinc-400 text-sm">
-                        Define how your salary splits across savings, transfers, and investments.
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-start items-baseline">
-                    <div className="relative w-10 h-10 rounded-full bg-purple-500/10 flex items-center justify-center flex-shrink-0">
-                      <span className="text-xs font-bold text-purple-400">2</span>
-                    </div>
-                    <div className="pl-3">
-                      <h3 className="font-semibold text-white">Get Paid</h3>
-                      <p className="text-zinc-400 text-sm">
-                        Your salary arrives in your account as usual.
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-start items-baseline">
-                    <div className="relative w-10 h-10 rounded-full bg-emerald-500/10 flex items-center justify-center flex-shrink-0">
-                      <span className="text-xs font-bold text-emerald-400">3</span>
-                    </div>
-                    <div className="pl-3">
-                      <h3 className="font-semibold text-white">We Split</h3>
-                      <p className="text-zinc-400 text-sm">
-                        PaySplit automatically routes funds to your defined destinations.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Illustration placeholder */}
-              <div className="relative pt-20">
-                <div className="absolute -inset-4 bg-gradient-to-r from-emerald-500/10 to-purple-500/10 rounded-3xl opacity-50 blur-lg"></div>
-                <div className="absolute inset-0 rounded-3xl bg-[#181f2e] overflow-hidden">
-                  <div className="absolute top-0 left-0 right-0 h-3/4 bg-gradient-to-b from-[#181f2e] to transparent"></div>
-                  <div className="absolute bottom-0 left-0 right-0 h-1/4 bg-gradient-to-t from transparent to transparent"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Testimonials Section */}
-        <section className="padding-y-24 bg-[#070b14]">
-          <div className="max-w-6xl mx-auto px-6 sm:px-12">
-            <div className="text-center mb-12">
-              <h2 className="text-4xl sm:text-5xl font-bold bg-gradient-to-r from-emerald-400 to-purple-500 bg-clip-text text-transparent mb-4">
-                What Users Say
-              </h2>
-              <p className="text-zinc-400 text-lg max-w-2xl mx-auto">
-                Join thousands of Nigerians who've taken control of their salary routing.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {/* Testimonial 1 */}
-              <div className="bg-[#181f2e] border border-white/10 rounded-2xl p-6">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="relative w-10 h-10 rounded-full bg-emerald-500/10 flex items-center justify-center flex-shrink-0">
-                    <span className="text-xs font-bold text-emerald-400">U</span>
-                  </div>
-                  <Users className="h-5 w-5 text-emerald-400" />
-                </div>
-                <p className="text-zinc-300 text-base leading-relaxed">
-                  "PaySplit has completely changed how I manage my money. Automated splits saved me hours each month."
-                </p>
-                <div className="mt-4 flex items-center gap-2">
-                  <div className="relative w-8 h-8 rounded-full bg-emerald-500/10 flex items-center justify-center flex-shrink-0">
-                    <span className="text-xs font-bold text-emerald-400">J</span>
-                  </div>
-                  <div>
-                    <p className="font-medium text-white">Jennifer O.</p>
-                    <p className="text-zinc-400 text-sm">Abuja, Nigeria</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Testimonial 2 */}
-              <div className="bg-[#181f2e] border border-white/10 rounded-2xl p-6">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="relative w-10 h-10 rounded-full bg-purple-500/10 flex items-center justify-center flex-shrink-0">
-                    <span className="text-xs font-bold text-purple-400">A</span>
-                  </div>
-                  <Users className="h-5 w-5 text-purple-400" />
-                </div>
-                <p className="text-zinc-300 text-base leading-relaxed">
-                  "The investment automation feature helped me start my portfolio without any effort. Highly recommended!"
-                </p>
-                <div className="mt-4 flex items-center gap-2">
-                  <div className="relative w-8 h-8 rounded-full bg-purple-500/10 flex items-center justify-center flex-shrink-0">
-                    <span className="text-xs font-bold text-purple-400">D</span>
-                  </div>
-                  <div>
-                    <p className="font-medium text-white">David K.</p>
-                    <p className="text-zinc-400 text-sm">Lagos, Nigeria</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Testimonial 3 */}
-              <div className="bg-[#181f2e] border border-white/10 rounded-2xl p-6">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="relative w-10 h-10 rounded-full bg-emerald-500/10 flex items-center justify-center flex-shrink-0">
-                    <span className="text-xs font-bold text-emerald-400">M</span>
-                  </div>
-                  <Users className="h-5 w-5 text-emerald-400" />
-                </div>
-                <p className="text-zinc-300 text-base leading-relaxed">
-                  "Now I have multiple savings goals running in the background. My emergency fund is already 3 months deep!"
-                </p>
-                <div className="mt-4 flex items-center gap-2">
-                  <div className="relative w-8 h-8 rounded-full bg-emerald-500/10 flex items-center justify-center flex-shrink-0">
-                    <span className="text-xs font-bold text-emerald-400">M</span>
-                  </div>
-                  <div>
-                    <p className="font-medium text-white">Maya S.</p>
-                    <p className="text-zinc-400 text-sm">Port Harcourt, Nigeria</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-[#181f2e] border-b border-white/10">
+      <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+        <a href="/"
+          className="text-2xl font-bold text-white tracking-wider"
+        >
+          PaySplit
+        </a>
+        <button
+          onClick={() => setIsMenuOpen(!isMenuOpen)}
+          className="lg:hidden w-10 h-10 rounded-lg bg-[#2d3a50] flex items-center justify-center"
+        >
+          <Menu className="h-5 w-5 text-white" />
+        </button>
       </div>
-    </main>
-  );
+    </nav>
+
+    {/* Mobile Menu */}
+    {isMenuOpen && (
+      <div className="fixed inset-0 z-40 bg-black/50 backdrop-blur-xl">
+        <div className="flex flex-col h-screen pt-20 px-6 gap-4">
+          <a href="/" className="text-2xl font-bold text-white hover:text-emerald-400">Home</a>
+          <a href="/learn-more" className="text-2xl font-bold text-white hover:text-emerald-400">Learn More</a>
+          <a href="/signup" className="text-2xl font-bold text-white hover:text-emerald-400">Get Started</a>
+          <button
+            onClick={() => setIsMenuOpen(false)}
+            className="absolute top-6 right-6 text-white"
+          >
+            <X className="h-6 w-6" />
+          </button>
+        </div>
+      </div>
+    )}
+
+    {/* Hero Section */}
+    <section className="relative py-20 px-6 md:px-12 md:py-32">
+      <div className="max-w-4xl mx-auto text-center">
+        <h1 className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-emerald-400 to-purple-500 bg-clip-text text-transparent mb-4">
+          Your salary, on autopilot. Zero effort, total control.
+        </h1>
+        <p className="text-zinc-400 text-lg mb-8 leading-relaxed">
+          Automatically route your salary into Bills, Savings, and Investments based
+          on rules you define. No manual transfers ever again.
+        </p>
+
+        <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <a
+            href="/learn-more"
+            className="bg-gradient-to-r from-emerald-500 to-emerald-400 text-black font-bold shadow-[0_0_20px_rgba(16,185,129,0.4)] hover:scale-[1.05] transition-transform px-8 py-3 rounded-full text-lg"
+          >
+            Learn More
+          </a>
+          <a
+            href="/signup"
+            className="bg-gradient-to-r from-emerald-500 to-emerald-400 text-black font-bold shadow-[0_0_20px_rgba(16,185,129,0.4)] hover:scale-[1.05] transition-transform px-8 py-3 rounded-full text-lg"
+          >
+            Get Started
+          </a>
+        </div>
+      </div>
+
+      {/* Animated Flow Visual */}
+      <div className="absolute -bottom-4 left-1/2 -left-1/2 transform -translate-x-1/2 transform-gpu">
+        <div className="relative w-64 h-64 rounded-full bg-gradient-to-br from-emerald-500/10 to-purple-500/10 blur-[150px] overflow-hidden">
+          <div className="absolute inset-0 rounded-full bg-gradient-to-br from-emerald-500/20 to-purple-500/20 opacity-50 animate-pulse-slow"></div>
+          <div className="relative w-full h-full">
+            <div className="absolute -top-4 -left-4 w-8 h-8 rounded-full bg-white/20"></div>
+            <div className="absolute bottom-4 right-4 w-8 h-8 rounded-full bg-white/20"></div>
+            <svg className="absolute inset-0 w-full h-full pointer-events-none">
+              <circle
+                cx="50%"
+                cy="50%"
+                r="45"
+                stroke="url(gradient)"
+                stroke-width="8"
+                fill="none"
+              />
+              <defs>
+                <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#10b981" />
+                  <stop offset="100%" stop-color="#ec4899" />
+                </linearGradient>
+              </defs>
+            </svg>
+            {/* Salary node */}
+            <g className="absolute top-1/2 left-1/2 -transform -translate-x-1/2 -translate-y-1/2">
+              <rect x="0" y="0" width="20" height="20" fill="#10b981" rx="3" />
+              <text
+                x="50%"
+                y="50%"
+                fill="white"
+                font-size="10"
+                textAnchor="middle"
+                dominantBaseline="middle"
+              >
+                Salary
+              </text>
+            </g>
+            {/* Split cards */}
+            <g
+              className="absolute"
+              transform="translate(0, 20)"
+            >
+              <rect
+                x="-40"
+                y="-20"
+                width="40"
+                height="20"
+                fill="url(gradient)"
+                rx="2"
+              />
+              <text
+                x="50%"
+                y="50%"
+                fill="white"
+                font-size="8"
+                textAnchor="middle"
+                dominantBaseline="middle"
+              >
+                Bills (50%)
+              </text>
+            </g>
+            <g
+              transform="translate(80, 0)"
+              className="absolute"
+            >
+              <rect x="0" y="-10" width="40" height="20" fill="#8b5cf6" rx="2" />
+              <text
+                x="50%"
+                y="50%"
+                fill="white"
+                font-size="8"
+                textAnchor="middle"
+                dominantBaseline="middle"
+              >
+                Invest (20%)
+              </text>
+            </g>
+            <g
+              transform="translate(-80, 0)"
+              className="absolute"
+            >
+              <rect x="0" y="-10" width="40" height="20" fill="#f6e05c" rx="2" />
+              <text
+                x="50%"
+                y="50%"
+                fill="white"
+                font-size="8"
+                textAnchor="middle"
+                dominantBaseline="middle"
+              >
+                Savings (20%)
+              </text>
+            </g>
+            <g
+              transform="translate(0, 40)"
+              className="absolute"
+            >
+              <rect x="-40" y="0" width="40" height="20" fill="#38bdf8" rx="2" />
+              <text
+                x="50%"
+                y="50%"
+                fill="white"
+                font-size="8"
+                textAnchor="middle"
+                dominantBaseline="middle"
+              >
+                Flex (10%)
+              </text>
+            </g>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {/* Interactive Split Simulator */}
+    <section className="py-24 px-6 md:px-12 bg-[#070b14]">
+      <div className="max-w-3xl mx-auto">
+        <SplitSimicator monthlyIncome={100000} />
+      </div>
+    </section>
+
+    {/* How It Works */}
+    <section className="py-24 px-6 md:px-12">
+      <div className="max-w-4xl mx-auto text-center">
+        <h2 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-emerald-400 to-purple-500 bg-clip-text text-transparent mb-6">
+          How It Works in 3 Steps
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="group bg-[#181f2e] border border-white/10 rounded-2xl p-6">
+            <div className="h-12 w-12 rounded-full bg-emerald-500/20 flex items-center justify-center mb-4">
+              <CheckCircle className="h-6 w-6 text-emerald-400" />
+            </div>
+            <h3 className="font-semibold text-white">1. Connect Account</h3>
+            <p className="text-zinc-300 text-sm mt-2">
+              Link your bank account securely via Paystack. Instant verification.
+            </p>
+          </div>
+          <div className="group bg-[#181f2e] border border-white/10 rounded-2xl p-6">
+            <div className="h-12 w-12 rounded-full bg-purple-500/20 flex items-center justify-center mb-4">
+              <TrendingUp className="h-5 w-5 text-purple-400" />
+            </div>
+            <h3 className="font-semibold text-white">2. Set Rules</h3>
+            <p className="text-zinc-300 text-sm mt-2">
+              Choose percentages for Bills, Savings, and Investments. Or use preset
+              templates.
+            </p>
+          </div>
+          <div className="group bg-[#181f2e] border border-white/10 rounded-2xl p-6">
+            <div className="h-12 w-12 rounded-full bg-emerald-500/20 flex items-center justify-center mb-4">
+              <Clock className="h-4 w-4 text-emerald-400" />
+            </div>
+            <h3 className="font-semibold text-white">3. Get Paid</h3>
+            <p className="text-zinc-300 text-sm mt-2">
+              Every payday, PaySplit auto-routes your salary. Sit back and watch.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {/* Persona Tabs */}
+    <section className="py-24 px-6 md:px-12 bg-[#070b14]">
+      <div className="max-w-4xl mx-auto">
+        <PersonaTabs />
+      </div>
+    </section>
+
+    {/* Security & Compliance Banner */}
+    <section className="py-6 px-6 bg-gradient-to-b from-[#10b981]/5 to-[#ec4899]/5">
+      <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center">
+        <div className="flex items-center gap-3">
+          <ShieldCheck className="h-5 w-5 text-emerald-400" />
+          <span className="text-zinc-300 font-medium">
+            Bank-grade Encryption & 2FA
+          </span>
+        </div>
+        <div className="flex items-center gap-3">
+          <Search className="h-5 w-5 text-purple-400" />
+          <span className="text-zinc-300 font-medium">
+            NDPR/GDPR Data Protection
+          </span>
+        </div>
+        <Shield className="h-5 w-5 text-emerald-400" />
+        <span className="text-zinc-300 font-medium">
+          Paystack Processing
+          </span>
+        </div>
+    </section>
+
+    {/* Failure Transparency */}
+    <section className="py-24 px-6 md:px-12">
+      <div className="max-w-2xl mx-auto">
+        <h2 className="text-3xl md:text-3xl font-bold bg-gradient-to-r from-emerald-400 to-purple-500 bg-clip-text text-transparent mb-6">
+          What Happens If Things Go Wrong?
+        </h2>
+        <div className="prose prose-invert max-w-2xl mx-auto">
+          <p>
+            <strong>My salary is smaller than expected?</strong> Our Priority Waterfall
+            logic fills your most important bills first. If the amount doesn't cover
+            your highest-priority bucket, the remainder carries over to the next
+            cycle. Your essentials are always protected.
+          </p>
+          <p>
+            <strong>A transfer fails?</strong> We retry automatically with exponential
+            backoff. You'll receive an immediate in-app notification and email
+            receipt. If the transfer still fails after 3 attempts, the funds return
+            to your account safely.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+);
 }

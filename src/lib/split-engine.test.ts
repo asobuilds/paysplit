@@ -38,7 +38,7 @@ describe("calculateSplits", () => {
     ]);
 
     expect(result.splits[0].amount).toBe(60000000);
-    expect(result.splits[0].error).toBe("Insufficient funds for full allocation");
+    expect(result.splits[0].error).toBe("Insufficient funds for this priority level");
     expect(result.totalAllocated).toBe(60000000);
     expect(result.remaining).toBe(0);
   });
@@ -108,5 +108,32 @@ describe("calculateSplits", () => {
 
     expect(result.splits[0].amount).toBe(2500000);
     expect(result.splits[0].error).toBeUndefined();
+  });
+
+  it("Priority Waterfall: a salary smaller than total rules funds the most critical rules first", () => {
+    // Three Fixed rules of 50k kobo each; salary covers only 70k kobo.
+    const result = calculateSplits(70000, [
+      { id: "r1", type: "FIXED", value: 50000, destinationName: "Critical", priority: 1 },
+      { id: "r2", type: "FIXED", value: 50000, destinationName: "Important", priority: 2 },
+      { id: "r3", type: "FIXED", value: 50000, destinationName: "Nice-to-have", priority: 3 },
+    ]);
+
+    // Processed strictly by priority order.
+    expect(result.splits.map((s) => s.ruleId)).toEqual(["r1", "r2", "r3"]);
+
+    // Rule 1 is fully funded.
+    expect(result.splits[0].amount).toBe(50000);
+    expect(result.splits[0].error).toBeUndefined();
+
+    // Rule 2 is capped to the 20k kobo that remains.
+    expect(result.splits[1].amount).toBe(20000);
+    expect(result.splits[1].error).toBe("Insufficient funds for this priority level");
+
+    // Rule 3 is starved to zero and flagged (no throw).
+    expect(result.splits[2].amount).toBe(0);
+    expect(result.splits[2].error).toBe("Insufficient funds for this priority level");
+
+    expect(result.totalAllocated).toBe(70000);
+    expect(result.remaining).toBe(0);
   });
 });

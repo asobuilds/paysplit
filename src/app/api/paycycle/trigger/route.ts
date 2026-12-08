@@ -27,19 +27,35 @@ export async function POST(req: NextRequest) {
   try {
     const payCycleResult = await withRetry(() =>
       (async () => {
+        const now = new Date();
+
         const rules = await prisma.rule.findMany({
           where: { userId: MOCK_USER_ID, active: true },
           orderBy: [{ priority: "asc" }, { createdAt: "asc" }],
+          include: { pod: true },
         });
 
-        if (rules.length === 0) {
+        // SafeLock: skip any rule whose linked Pod is locked (lockedUntil in the
+        // future) so its balance is protected from this pay cycle.
+        const unlockedRules = rules.filter((rule) => {
+          const lockedUntil = rule.pod?.lockedUntil;
+          return !(lockedUntil && lockedUntil.getTime() > now.getTime());
+        });
+
+        if (unlockedRules.length === 0) {
           return NextResponse.json(
             { error: "No active rules found" },
             { status: 400 }
           );
         }
 
-        const ruleInputs = rules.map((rule) => ({
+        // Map each rule to its Pod (an internal destination) when present.
+        const podByRuleId: Record<string, string> = {};
+        for (const rule of unlockedRules) {
+          if (rule.podId) podByRuleId[rule.id] = rule.podId;
+        }
+
+        const ruleInputs = unlockedRules.map((rule) => ({
           id: rule.id,
           type: rule.type as "PERCENTAGE" | "FIXED" | "HYBRID",
           value: rule.value,
@@ -47,7 +63,10 @@ export async function POST(req: NextRequest) {
           priority: rule.priority,
         }));
 
-        const calculation = calculateSplits(grossAmountKobo as number, ruleInputs);
+        const calculation = calculateSplits(
+          grossAmountKobo as number,
+          ruleInputs
+        );
 
         // Skip zero-amount splits so we never send a 0 kobo transfer to Paystack.
         const payableSplits = calculation.splits.filter(
@@ -62,8 +81,31 @@ export async function POST(req: NextRequest) {
           },
         });
 
-        const splitResults = await Promise.all(
-          payableSplits.map(async (split) => {
+        type SplitRecordResult = {
+          ruleId: string;
+          payCycleId: string;
+          amount: number;
+          status: "COMPLETED" | "FAILED";
+          paystackReference: string | null;
+        };
+
+        const splitResults: SplitRecordResult[] = await Promise.all(
+          payableSplits.map(async (split): Promise<SplitRecordResult> => {
+            const podId = podByRuleId[split.ruleId];
+
+            // Pod destination: internal routing. No external transfer is made;
+            // the Pod balance is bumped atomically in the transaction below.
+            if (podId) {
+              return {
+                ruleId: split.ruleId,
+                payCycleId: payCycle.id,
+                amount: split.amount,
+                status: "COMPLETED",
+                paystackReference: null,
+              };
+            }
+
+            // External destination: mock Paystack transfer.
             const recipientCode = `RCP_mock_${split.ruleId}`;
             const paystackResponse = await initiateTransfer(
               split.amount,
@@ -85,6 +127,15 @@ export async function POST(req: NextRequest) {
           })
         );
 
+        // Aggregate the Pod balance increases for this pay cycle.
+        const podIncrements = new Map<string, number>();
+        for (const split of payableSplits) {
+          const podId = podByRuleId[split.ruleId];
+          if (podId) {
+            podIncrements.set(podId, (podIncrements.get(podId) ?? 0) + split.amount);
+          }
+        }
+
         const allCompleted =
           splitResults.length > 0 &&
           splitResults.every((split) => split.status === "COMPLETED");
@@ -95,6 +146,14 @@ export async function POST(req: NextRequest) {
           if (splitResults.length > 0) {
             await tx.splitRecord.createMany({
               data: splitResults,
+            });
+          }
+
+          // SafeLock-safe: move funds into each Pod's envelope atomically.
+          for (const [podId, amount] of podIncrements) {
+            await tx.pod.update({
+              where: { id: podId },
+              data: { balance: { increment: amount } },
             });
           }
 
