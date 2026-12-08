@@ -6,34 +6,41 @@ export default function MarketingLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-background">
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-[#181f2e] border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <a href="/"
-            className="text-2xl font-bold text-white tracking-wider"
+    <div className="dark relative min-h-screen overflow-hidden bg-[#070b14] font-sans text-white">
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div className="absolute -top-32 left-1/4 h-96 w-96 rounded-full bg-emerald-500/10 blur-[120px]" />
+        <div className="absolute bottom-0 right-1/4 h-96 w-96 rounded-full bg-purple-500/10 blur-[120px]" />
+      </div>
+
+      <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#070b14]/70 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
+          <Link
+            href="/"
+            className="flex items-center gap-2 text-lg font-bold tracking-tight text-white"
           >
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-400 to-teal-500 text-sm font-bold text-[#04140d] shadow-[0_0_18px_rgba(16,185,129,0.45)]">
+              P
+            </span>
             PaySplit
-          </a>
-          <div className="flex items-center gap-4">
-            <a
+          </Link>
+          <div className="flex items-center gap-4 sm:gap-6">
+            <Link
               href="/learn-more"
-              className="text-zinc-300 hover:text-emerald-400 transition-colors"
+              className="text-sm text-gray-300 transition-colors hover:text-white"
             >
               Learn More
-            </a>
-            <a
+            </Link>
+            <Link
               href="/signup"
-              className="text-zinc-300 hover:text-emerald-400 transition-colors"
+              className="rounded-lg bg-gradient-to-r from-emerald-500 to-emerald-400 px-4 py-2 text-sm font-medium text-black shadow-[0_0_18px_rgba(16,185,129,0.35)] transition hover:opacity-90"
             >
               Get Started
-            </a>
+            </Link>
           </div>
         </div>
       </nav>
 
-      <div className="mt-16">
-        {children}
-      </div>
+      <main className="relative z-10">{children}</main>
     </div>
   );
 }

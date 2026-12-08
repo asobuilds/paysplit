@@ -1,22 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { motion } from "framer-motion";
 import { GlassCard } from "@/components/ui/GlassCard";
-import {
-  Users,
-  Laptop,
-  Building,
-  ShieldCheck,
-  Search,
-  Clock,
-  TrendingUp,
-} from "lucide-react";
+import { Building, Laptop, Users } from "lucide-react";
 
 interface PersonaTab {
   key: string;
   label: string;
   icon: typeof Users | typeof Laptop | typeof Building;
-  description: string;
   story: string;
 }
 
@@ -25,80 +17,72 @@ const personas: PersonaTab[] = [
     key: "9to5",
     label: "9-to-5 Earners",
     icon: Users,
-    description:
-      "Automate the split of your fixed monthly paycheck. Set it once and let \
-      PaySplit handle recurring distributions to savings, bills, and investments \
-      every payday.",
     story:
-      "Your 9-to-5 funds your peace of mind. Automate your rent, tithes, and savings \
-      the second your alert drops.",
+      "Chinedu earns ₦350k/mo → Auto-splits 40% to Rent & 20% to Savings → Saved ₦840k in 12 months without thinking.",
   },
   {
     key: "freelance",
     label: "Freelancers",
     icon: Laptop,
-    description:
-      "Income varies month to month. PaySplit's flexible rule engine adjusts \
-      percentages automatically based on actual deposits, so you never miss a \
-      savings goal or overpay on bills.",
     story:
-      "Irregular income, regular goals. When you get paid, PaySplit immediately slices \
-      off your taxes and savings before you can spend it.",
+      "Amaka gets irregular client payments → System auto-deducts 15% for Tax & drip-feeds ₦50k every Monday as a steady salary.",
   },
   {
     key: "smallBiz",
     label: "Small Businesses",
     icon: Building,
-    description:
-      "Business owners can split payroll across multiple employees and categories. Set \
-      priority rules so critical expenses are covered first, with remainder distributed \
-      to retained earnings and owner draws.",
     story:
-      "Separate payroll from profit. Route your revenue automatically so your business \
-      runs itself while you sleep.",
+      "Tunde's store makes daily sales → Every payout splits 60% Inventory, 25% Payroll, 15% Profit.",
   },
 ];
 
 export function PersonaTabs() {
   const [activeTab, setActiveTab] = useState("9to5");
+  const active = personas.find((p) => p.key === activeTab);
 
   return (
     <div className="max-w-6xl mx-auto">
-      <h2 className="text-4xl font-bold text-white mb-8 text-center">
+      <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-center mb-8 bg-gradient-to-r from-emerald-400 via-teal-400 to-purple-500 bg-clip-text text-transparent">
         Who are you?
       </h2>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-12">
-        {personas.map((persona) => (
-          <button
-            key={persona.key}
-            onClick={() => setActiveTab(persona.key)}
-            className={`
-              group w-full md:w-auto rounded-full px-8 py-4 text-lg font-bold 
-              transition-all duration-300 
-              ${
-                activeTab === persona.key
-                  ? "bg-white/5 backdrop-blur-md border border-white/10 hover:bg-white/10 hover:text-white"
-                  : "text-zinc-400 hover:bg-white/5 hover:text-white"
-              }
-            `}
-          >
-            <div className="relative w-14 h-14 rounded-full mx-auto mb-4 flex items-center justify-center">
-              <persona.icon className="h-8 w-8" />
-            </div>
-            <span>{persona.label}</span>
-          </button>
-        ))}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-8">
+        {personas.map((persona) => {
+          const isActive = activeTab === persona.key;
+          return (
+            <button
+              key={persona.key}
+              onClick={() => setActiveTab(persona.key)}
+              className={`flex flex-col items-center gap-3 rounded-xl border px-4 py-3 text-sm font-medium transition-all duration-300 ${
+                isActive
+                  ? "border-emerald-400/30 bg-emerald-400/10 text-white shadow-[0_0_20px_rgba(16,185,129,0.25)]"
+                  : "border-white/10 bg-white/5 text-gray-300 hover:bg-white/10 hover:text-white"
+              }`}
+            >
+              <span
+                className={`flex h-9 w-9 items-center justify-center rounded-full ${
+                  isActive
+                    ? "bg-emerald-400/20 text-emerald-300"
+                    : "bg-white/10 text-gray-300"
+                }`}
+              >
+                <persona.icon className="h-4 w-4" />
+              </span>
+              <span>{persona.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       <GlassCard className="p-6 md:p-8">
-        <p className="text-zinc-300 text-lg md:text-xl leading-relaxed">
-          {activeTab === "9to5"
-            ? personas[0].story
-            : activeTab === "freelance"
-              ? personas[1].story
-              : personas[2].story}
-        </p>
+        <motion.p
+          key={activeTab}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3, ease: "easeOut" }}
+          className="text-base text-gray-300 leading-relaxed">
+          {active?.story}
+        </motion.p>
       </GlassCard>
     </div>
   );
