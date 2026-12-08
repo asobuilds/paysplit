@@ -53,22 +53,30 @@ export async function POST(request: Request) {
     // Ensure the mock user exists so the foreign key constraint passes.
     await prisma.user.upsert({
       where: { id: MOCK_USER_ID },
-      update: {},
-      create: { id: MOCK_USER_ID, email: "test@paysplit.local" },
+      update: {
+        email: "demo@paysplit.ng",
+      },
+      create: {
+        id: MOCK_USER_ID,
+        email: "demo@paysplit.ng",
+        name: "Demo User",
+      },
     });
 
-    const rule = await withRetry(() =>
-      prisma.rule.create({
-        data: {
-          ...parsed.data,
-          userId: MOCK_USER_ID,
-        },
-        retries: 2
-      })
+    const rule = await withRetry(
+      () =>
+        prisma.rule.create({
+          data: {
+            ...parsed.data,
+            userId: MOCK_USER_ID,
+          },
+        }),
+      2
     );
 
     return NextResponse.json(rule, { status: 201 });
-  } catch {
+  } catch (error) {
+    console.error("Error creating rule:", error);
     return NextResponse.json(
       { error: "Failed to create rule" },
       { status: 500 },

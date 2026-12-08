@@ -32,6 +32,7 @@ model User {
   createdAt DateTime   @default(now())
   rules     Rule[]
   payCycles PayCycle[]
+  goals     Goal[]
 }
 
 model Rule {
@@ -69,4 +70,15 @@ model SplitRecord {
   status            SplitStatus @default(PENDING)
   paystackReference String?     @unique
   createdAt         DateTime    @default(now())
+}
+
+model Goal {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id])
+  name          String
+  targetAmount  Int
+  currentAmount Int      @default(0)
+  targetDate    DateTime
+  createdAt     DateTime @default(now())
 }
