@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Search, Shield, LayoutDashboard, TrendingUp, PiggyBank, Users, Settings, Mail, Phone, Zap, CheckCircle, Clock, Menu, X, ShieldCheck } from "lucide-react";
+import { GlassCard } from "@/components/ui/GlassCard";
 import { SplitSimicator } from "@/components/marketing/SplitSimulator";
 import { PersonaTabs } from "@/components/marketing/PersonaTabs";
 
@@ -83,13 +84,13 @@ export default function MarketingPage() {
                 cy="50%"
                 r="45"
                 stroke="url(gradient)"
-                stroke-width="8"
+                strokeWidth="8"
                 fill="none"
               />
               <defs>
                 <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#10b981" />
-                  <stop offset="100%" stop-color="#ec4899" />
+                  <stop offset="0%" stopColor="#10b981" />
+                  <stop offset="100%" stopColor="#ec4899" />
                 </linearGradient>
               </defs>
             </svg>
@@ -100,7 +101,7 @@ export default function MarketingPage() {
                 x="50%"
                 y="50%"
                 fill="white"
-                font-size="10"
+                fontSize="10"
                 textAnchor="middle"
                 dominantBaseline="middle"
               >
@@ -124,7 +125,7 @@ export default function MarketingPage() {
                 x="50%"
                 y="50%"
                 fill="white"
-                font-size="8"
+                fontSize="8"
                 textAnchor="middle"
                 dominantBaseline="middle"
               >
@@ -238,47 +239,70 @@ export default function MarketingPage() {
     </section>
 
     {/* Security & Compliance Banner */}
-    <section className="py-6 px-6 bg-gradient-to-b from-[#10b981]/5 to-[#ec4899]/5">
-      <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center">
-        <div className="flex items-center gap-3">
-          <ShieldCheck className="h-5 w-5 text-emerald-400" />
-          <span className="text-zinc-300 font-medium">
-            Bank-grade Encryption & 2FA
-          </span>
+    <section className="py-24 px-6 md:px-12 bg-[#070b14]">
+      <div className="max-w-7xl mx-auto">
+        <div className="grid grid-cols-2 gap-6 md:grid-cols-3">
+          <div>
+            <div className="h-12 w-12 rounded-full bg-emerald-500/20 flex items-center justify-center mb-4">
+              <ShieldCheck className="h-5 w-5 text-emerald-400" />
+            </div>
+            <p className="text-zinc-300 font-medium">Bank-grade Encryption & 2FA</p>
+          </div>
+          <div>
+            <div className="h-12 w-12 rounded-full bg-purple-500/20 flex items-center justify-center mb-4">
+              <Search className="h-5 w-5 text-purple-400" />
+            </div>
+            <p className="text-zinc-300 font-medium">NDPR/GDPR Data Protection</p>
+          </div>
+          <div>
+            <div className="h-12 w-12 rounded-full bg-emerald-500/20 flex items-center justify-center mb-4">
+              <Shield className="h-5 w-5 text-emerald-400" />
+            </div>
+            <p className="text-zinc-300 font-medium">Paystack Processing</p>
+          </div>
         </div>
-        <div className="flex items-center gap-3">
-          <Search className="h-5 w-5 text-purple-400" />
-          <span className="text-zinc-300 font-medium">
-            NDPR/GDPR Data Protection
-          </span>
-        </div>
-        <Shield className="h-5 w-5 text-emerald-400" />
-        <span className="text-zinc-300 font-medium">
-          Paystack Processing
-          </span>
-        </div>
+      </div>
     </section>
 
     {/* Failure Transparency */}
-    <section className="py-24 px-6 md:px-12">
-      <div className="max-w-2xl mx-auto">
-        <h2 className="text-3xl md:text-3xl font-bold bg-gradient-to-r from-emerald-400 to-purple-500 bg-clip-text text-transparent mb-6">
-          What Happens If Things Go Wrong?
+    <section className="py-12 px-6 md:px-12">
+      <div className="max-w-4xl mx-auto">
+        <h2 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-emerald-400 to-purple-500 bg-clip-text text-transparent mb-8">
+          Reliability by Design
         </h2>
-        <div className="prose prose-invert max-w-2xl mx-auto">
-          <p>
-            <strong>My salary is smaller than expected?</strong> Our Priority Waterfall
-            logic fills your most important bills first. If the amount doesn't cover
-            your highest-priority bucket, the remainder carries over to the next
-            cycle. Your essentials are always protected.
-          </p>
-          <p>
-            <strong>A transfer fails?</strong> We retry automatically with exponential
-            backoff. You'll receive an immediate in-app notification and email
-            receipt. If the transfer still fails after 3 attempts, the funds return
-            to your account safely.
-          </p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <GlassCard>
+            <h3 className="text-xl font-bold mb-4">Smaller than expected salary?</h3>
+            <p className="text-zinc-300 text-lg">
+              Our Priority Waterfall logic fills your most important bills first. If the amount
+              doesn't cover your highest-priority bucket, the remainder carries over to the next
+              cycle. Your essentials are always protected.
+            </p>
+          </GlassCard>
+          <GlassCard>
+            <h3 className="text-xl font-bold mb-4">Transfer failed?</h3>
+            <p className="text-zinc-300 text-lg">
+              We retry automatically with exponential backoff. You'll receive an immediate
+              in-app notification and email receipt. If the transfer still fails after 3 attempts,
+              the funds return to your account safely.
+            </p>
+          </GlassCard>
         </div>
+      </div>
+    </section>
+
+    {/* Call to Action */}
+    <section className="py-24 px-6 md:px-12 bg-gradient-to-b from-[#070b14] to-[#181f2e]">
+      <div className="max-w-3xl mx-auto text-center">
+        <h2 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-emerald-400 to-purple-500 bg-clip-text text-transparent mb-6">
+          Ready to put your salary on autopilot?
+        </h2>
+        <a
+          href="/signup"
+          className="bg-gradient-to-r from-emerald-500 to-emerald-400 text-black font-bold shadow-[0_0_20px_rgba(16,185,129,0.4)] hover:scale-[1.05] transition-transform px-8 py-3 rounded-full text-lg"
+        >
+          Get Started
+        </a>
       </div>
     </section>
   </main>
