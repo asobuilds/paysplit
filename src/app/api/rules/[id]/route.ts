@@ -3,6 +3,8 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 
+export const dynamic = "force-dynamic";
+
 const ruleTypeSchema = z.enum(["PERCENTAGE", "FIXED", "HYBRID"]);
 
 const updateRuleSchema = z
@@ -21,12 +23,43 @@ const updateRuleSchema = z
 
 type RouteContext = { params: Promise<{ id: string }> };
 
-export async function PATCH(request: Request, { params }: RouteContext) {
-  const userId = await getSession();
+export async function GET(_request: Request, { params }: RouteContext) {
+  const session = await getSession();
 
-  if (!userId) {
+  if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+
+  const { userId } = session;
+
+  const { id } = await params;
+
+  try {
+    const rule = await prisma.rule.findFirst({
+      where: { id, userId },
+    });
+
+    if (!rule) {
+      return NextResponse.json({ error: "Rule not found" }, { status: 404 });
+    }
+
+    return NextResponse.json(rule);
+  } catch {
+    return NextResponse.json(
+      { error: "Failed to fetch rule" },
+      { status: 500 }
+    );
+  }
+}
+
+export async function PATCH(request: Request, { params }: RouteContext) {
+  const session = await getSession();
+
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const { userId } = session;
 
   const { id } = await params;
 
@@ -71,11 +104,13 @@ export async function PATCH(request: Request, { params }: RouteContext) {
 }
 
 export async function DELETE(_request: Request, { params }: RouteContext) {
-  const userId = await getSession();
+  const session = await getSession();
 
-  if (!userId) {
+  if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+
+  const { userId } = session;
 
   const { id } = await params;
 

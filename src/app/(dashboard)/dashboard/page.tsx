@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react";
+import Image from "next/image";
 import { Sparkles, TrendingUp, Wallet, Zap } from "lucide-react";
 
 import { PayCycleTable } from "@/components/PayCycleTable";
@@ -10,8 +11,8 @@ import {
 } from "@/components/motion/Reveal";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { cn } from "@/lib/utils";
-import { prisma, withRetry } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
@@ -25,9 +26,9 @@ interface StatCardProps {
 
 function StatCard({ label, value, icon: Icon, accent }: StatCardProps) {
   return (
-    <GlassCard className="h-full p-6">
-      <div className="flex items-start justify-between">
-        <div>
+    <GlassCard className="h-full p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md">
+      <div className="flex items-center justify-between gap-4">
+        <div className="min-w-0">
           <p className="text-sm font-medium text-gray-400">{label}</p>
           <p className="mt-2 text-3xl font-bold tracking-tight text-white">
             {value}
@@ -47,23 +48,21 @@ function StatCard({ label, value, icon: Icon, accent }: StatCardProps) {
 }
 
 export default async function DashboardPage() {
-  const userId = await getSession();
+  const session = await getSession();
 
-  if (!userId) {
+  if (!session) {
     redirect("/login");
   }
 
+  const { userId } = session;
+
   const [payCycles, activeRules] = await Promise.all([
-    withRetry(() =>
-      prisma.payCycle.findMany({
-        where: { userId },
-        include: { splits: { include: { rule: true } } },
-        orderBy: { createdAt: "desc" },
-      })
-    ),
-    withRetry(() =>
-      prisma.rule.count({ where: { userId, active: true } })
-    ),
+    prisma.payCycle.findMany({
+      where: { userId },
+      include: { splits: { include: { rule: true } } },
+      orderBy: { createdAt: "desc" },
+    }),
+    prisma.rule.count({ where: { userId, active: true } })
   ]);
 
   const totalCycles = payCycles.length;
@@ -96,63 +95,69 @@ export default async function DashboardPage() {
   ];
 
   return (
-    <div className="space-y-10">
-      <Reveal>
-        <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-white/[0.08] via-white/[0.03] to-transparent p-8 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.7)] backdrop-blur-xl sm:p-12">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-emerald-500/20 blur-3xl"
-          />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-purple-600/20 blur-3xl"
-          />
+    <div className="flex flex-col w-full min-h-screen">
+      {/* 1 + 2. Hero + Stat Cards with scoped background image and gradient fade */}
+      <div className="relative isolate overflow-hidden w-full pt-20 pb-48">
+        <Image
+          src="/images/desk-calculator.jpg"
+          fill
+          className="object-cover object-center z-0 opacity-60"
+          alt="Background"
+          priority
+        />
+        <div className="absolute inset-0 bg-black/40 z-0" />
+        <div className="absolute bottom-0 left-0 right-0 h-48 bg-gradient-to-t from-[#09090b] to-transparent z-0 pointer-events-none" />
 
-          <div className="relative">
-            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1 text-xs font-medium text-emerald-300">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-              Autopilot active
-            </span>
+        <div className="relative z-10 flex flex-col gap-12 max-w-7xl mx-auto px-4 md:px-8">
+          <Reveal>
+            <div className="relative">
+              <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1 text-xs font-medium text-emerald-300">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+                Autopilot active
+              </span>
 
-            <h1 className="mt-5 max-w-2xl bg-gradient-to-r from-emerald-400 to-purple-500 bg-clip-text text-5xl font-bold tracking-tight text-transparent sm:text-5xl">
-              PaySplit. Your salary, on autopilot.
-            </h1>
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-gray-400">
-              Route funds to savings, family, and investments automatically every
-              payday.
-            </p>
-          </div>
-        </section>
-      </Reveal>
+              <h1 className="mt-5 max-w-2xl bg-gradient-to-r from-emerald-400 to-purple-500 bg-clip-text text-5xl font-bold tracking-tight text-transparent sm:text-5xl">
+                PaySplit. Your salary, on autopilot.
+              </h1>
+              <p className="mt-4 max-w-xl text-base leading-relaxed text-gray-400">
+                Route funds to savings, family, and investments automatically every
+                payday.
+              </p>
+            </div>
+          </Reveal>
 
-      <Stagger className="grid grid-cols-1 gap-6 md:grid-cols-3">
-        {stats.map((stat) => (
-          <StaggerItem key={stat.label} className="h-full">
-            <StatCard {...stat} />
-          </StaggerItem>
-        ))}
-      </Stagger>
-
-      <div className="mt-8 text-center">
-        <button
-          className="bg-gradient-to-r from-emerald-500 to-emerald-400 text-black font-bold shadow-[0_0_20px_rgba(16,185,129,0.4)] hover:scale-[1.02] transition-transform px-8 py-3 rounded-full text-lg"
-        >
-          Execute Pay Cycle
-        </button>
+          <Stagger className="grid grid-cols-1 gap-6 md:grid-cols-3">
+            {stats.map((stat) => (
+              <StaggerItem key={stat.label} className="h-full">
+                <StatCard {...stat} />
+              </StaggerItem>
+            ))}
+          </Stagger>
+        </div>
       </div>
 
-      <Reveal delay={0.1}>
-        <SimulatePayCycleForm />
-      </Reveal>
+      {/* 3. Form section: solid dark */}
+      <div className="relative z-10 w-full bg-[#09090b] py-24 px-4 md:px-8">
+        <div className="max-w-2xl mx-auto">
+          <Reveal delay={0.1}>
+            <SimulatePayCycleForm />
+          </Reveal>
+        </div>
+      </div>
 
-      <Reveal delay={0.15}>
-        <PayCycleTable payCycles={payCycles} />
-      </Reveal>
+      {/* 4. History + footer: slightly lighter dark, layered with a top border */}
+      <div className="relative z-10 w-full bg-[#111115] border-t border-white/5 py-24 px-4 md:px-8">
+        <div className="max-w-7xl mx-auto flex flex-col gap-12">
+          <Reveal delay={0.15}>
+            <PayCycleTable payCycles={payCycles} />
+          </Reveal>
 
-      <p className="flex items-center justify-center gap-2 pt-2 text-center text-xs text-gray-500">
-        <Zap className="h-3.5 w-3.5 text-emerald-400/70" />
-        Every payday, PaySplit executes your rules atomically via Paystack.
-      </p>
+          <div className="flex items-center justify-center gap-2 pt-2 text-center text-xs text-gray-500">
+            <Zap className="h-3.5 w-3.5 text-emerald-400/70" />
+            Every payday, PaySplit executes your rules atomically via Paystack.
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

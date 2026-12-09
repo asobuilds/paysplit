@@ -65,16 +65,8 @@ export default function SignupPage() {
         return res.json();
       })
       .then(() => {
-        router.push("/dashboard");
-        router.refresh();
-        toast.success("Account created!");
-
-        // Reset form
-        setName("");
-        setEmail("");
-        setPassword("");
-        setConfirm("");
-        setErrors({});
+        toast.success("Account created! Redirecting...");
+        window.location.href = "/dashboard";
       })
       .catch((err) => {
         toast.error(err?.error || "Sign-up failed");

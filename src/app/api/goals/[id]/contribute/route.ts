@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { prisma, withRetry } from "@/lib/prisma";
+import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 
 const contributeSchema = z.object({
@@ -12,11 +12,13 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const userId = await getSession();
+  const session = await getSession();
 
-  if (!userId) {
+  if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+
+  const { userId } = session;
 
   const { id } = await params;
 
@@ -52,14 +54,10 @@ export async function POST(
       existing.targetAmount
     );
 
-    const goal = await withRetry(
-      () =>
-        prisma.goal.update({
-          where: { id: existing.id },
-          data: { currentAmount: newAmount },
-        }),
-      2
-    );
+    const goal = await prisma.goal.update({
+      where: { id: existing.id },
+      data: { currentAmount: newAmount },
+    });
 
     // Mock a Paystack transfer — real integration is out of scope.
     const transfer = {

@@ -1,3 +1,5 @@
+import Image from "next/image";
+import Link from "next/link";
 import {
   CalendarClock,
   PiggyBank,
@@ -7,6 +9,7 @@ import {
 
 import { ContributeControl } from "@/components/ContributeControl";
 import { CreateGoalModal } from "@/components/CreateGoalModal";
+import { SavingsGoalActions } from "@/components/SavingsGoalActions";
 import {
   Reveal,
   Stagger,
@@ -55,7 +58,13 @@ function GoalCard({
   const overdue = !funded && days < 0;
 
   return (
-    <GlassCard className="flex h-full flex-col p-6">
+    <GlassCard className="group relative flex h-full flex-col p-6 transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_0_20px_rgba(16,185,129,0.1)] hover:border-emerald-500/30">
+      <Link
+        href={`/savings/${goal.id}`}
+        aria-label={`View savings goal ${goal.name}`}
+        className="absolute inset-0 z-10 rounded-2xl"
+      />
+
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-300">
@@ -83,16 +92,19 @@ function GoalCard({
             </p>
           </div>
         </div>
-        <span
-          className={cn(
-            "shrink-0 rounded-full border px-2.5 py-1 text-xs font-medium",
-            funded
-              ? "border-emerald-400/20 bg-emerald-400/10 text-emerald-300"
-              : "border-white/10 bg-white/5 text-gray-300"
-          )}
-        >
-          {pct}%
-        </span>
+        <div className="relative z-20 flex shrink-0 items-center gap-2">
+          <span
+            className={cn(
+              "rounded-full border px-2.5 py-1 text-xs font-medium",
+              funded
+                ? "border-emerald-400/20 bg-emerald-400/10 text-emerald-300"
+                : "border-white/10 bg-white/5 text-white"
+            )}
+          >
+            {pct}%
+          </span>
+          <SavingsGoalActions goalId={goal.id} />
+        </div>
       </div>
 
       <div className="mt-5">
@@ -108,7 +120,7 @@ function GoalCard({
           />
         </div>
         <div className="mt-3 flex items-center justify-between text-sm">
-          <span className="text-white">{money(goal.currentAmount)}</span>
+          <span className="font-semibold text-emerald-300">{money(goal.currentAmount)}</span>
           <span className="text-gray-500">of {money(goal.targetAmount)}</span>
         </div>
       </div>
@@ -128,7 +140,7 @@ function GoalCard({
         </span>
       </div>
 
-      <div className="mt-5 border-t border-white/10 pt-4">
+      <div className="relative z-20 mt-5 border-t border-white/10 pt-4">
         <ContributeControl
           goalId={goal.id}
           goalName={goal.name}
@@ -141,11 +153,13 @@ function GoalCard({
 }
 
 export default async function SavingsPage() {
-  const userId = await getSession();
+  const session = await getSession();
 
-  if (!userId) {
+  if (!session) {
     redirect("/login");
   }
+
+  const { userId } = session;
 
   const goals = await prisma.goal.findMany({
     where: { userId },
@@ -158,28 +172,49 @@ export default async function SavingsPage() {
   );
 
   return (
-    <div className="space-y-8">
-      <Reveal className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="flex items-center gap-2 text-sm font-medium text-emerald-300">
-            <TrendingUp className="h-4 w-4" />
-            Savings
-          </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Savings Goals
-          </h1>
-          <p className="mt-2 max-w-lg text-gray-400">
-            Set a target, watch it fill up over time, and contribute whenever
-            you&apos;re ready.
-          </p>
-        </div>
-        <CreateGoalModal />
-      </Reveal>
+    <div className="flex flex-col min-h-screen pb-32">
+      {/* Hero */}
+      <div className="relative isolate w-full overflow-hidden pb-4 pt-16">
+        <Image
+          src="/images/lagos-market.jpg"
+          fill
+          className="z-0 object-cover object-center opacity-70"
+          alt="Lagos Market Background"
+          priority
+        />
+        <div className="absolute inset-0 z-0 bg-black/40" />
+        <div className="absolute bottom-0 left-0 right-0 h-64 bg-gradient-to-t from-[#09090b] via-[#09090b]/60 to-transparent z-0 pointer-events-none" />
 
-      <Reveal delay={0.05}>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-4 md:px-8">
+          <Reveal>
+            <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 relative z-10 max-w-3xl rounded-3xl border border-white/10 bg-black/40 p-6 backdrop-blur-md md:p-8">
+              <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <p className="flex items-center gap-2 text-sm font-medium text-emerald-300">
+                    <TrendingUp className="h-4 w-4" />
+                    Savings
+                  </p>
+                  <h1 className="mt-2 bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-3xl font-bold tracking-tight text-transparent sm:text-4xl">
+                    Fuel Your Ambition
+                  </h1>
+                  <p className="mt-2 max-w-lg text-gray-300">
+                    The market is loud, but your future deserves a quiet space to
+                    grow. Set your targets, automate your contributions, and let the
+                    system build your legacy.
+                  </p>
+                </div>
+                <CreateGoalModal />
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </div>
+
+      {/* Goals grid on solid dark background */}
+      <div className="relative z-10 w-full bg-[#09090b] px-4 pt-8 pb-32 mt-0 md:px-8">
+        <div className="mx-auto w-full max-w-6xl space-y-8">
           {goals.length === 0 ? (
-            <GlassCard className="col-span-full p-12">
+            <GlassCard className="p-12">
               <div className="mx-auto flex max-w-sm flex-col items-center gap-3 text-center">
                 <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-300">
                   <PiggyBank className="h-7 w-7" />
@@ -194,7 +229,7 @@ export default async function SavingsPage() {
               </div>
             </GlassCard>
           ) : (
-            <Stagger className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <Stagger className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 pb-32">
               {goals.map((goal) => (
                 <StaggerItem key={goal.id} className="h-full">
                   <GoalCard goal={goal} />
@@ -202,20 +237,20 @@ export default async function SavingsPage() {
               ))}
             </Stagger>
           )}
-        </div>
-      </Reveal>
 
-      {goals.length > 0 && (
-        <Reveal delay={0.1}>
-          <p className="text-center text-xs text-gray-500">
-            Total saved across {goals.length}{" "}
-            {goals.length === 1 ? "goal" : "goals"}:{" "}
-            <span className="font-semibold text-emerald-400">
-              {money(totalSaved)}
-            </span>
-          </p>
-        </Reveal>
-      )}
+          {goals.length > 0 && (
+            <Reveal delay={0.1}>
+              <p className="text-center text-xs text-gray-500">
+                Total saved across {goals.length}{" "}
+                {goals.length === 1 ? "goal" : "goals"}:{" "}
+                <span className="font-semibold text-emerald-400">
+                  {money(totalSaved)}
+                </span>
+              </p>
+            </Reveal>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

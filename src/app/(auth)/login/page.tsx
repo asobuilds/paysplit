@@ -53,9 +53,8 @@ export default function LoginPage() {
         return res.json();
       })
       .then(() => {
-        router.push("/dashboard");
-        router.refresh();
-        toast.success("Welcome back!");
+        toast.success("Logged in! Redirecting...");
+        window.location.href = "/dashboard";
       })
       .catch((err) => {
         toast.error(err?.error || "Sign-in failed");

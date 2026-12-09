@@ -11,11 +11,13 @@ const createGoalSchema = z.object({
 });
 
 export async function GET() {
-  const userId = await getSession();
+  const session = await getSession();
 
-  if (!userId) {
+  if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+
+  const { userId } = session;
 
   try {
     const goals = await prisma.goal.findMany({
@@ -51,11 +53,13 @@ export async function POST(request: Request) {
     );
   }
 
-  const userId = await getSession();
+  const session = await getSession();
 
-  if (!userId) {
+  if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+
+  const { userId } = session;
 
   try {
     await prisma.user.upsert({

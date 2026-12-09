@@ -1,73 +1,114 @@
 # PaySplit
 
-Automated salary routing for the Nigerian salary earner.
+**Your salary, on autopilot.**
 
-PaySplit is a fintech application that routes incoming salary into multiple destinations based on user-defined rules. Every pay cycle, the system automatically splits your salary into savings, transfers to other people, and fixed amounts, recording every transaction with full financial integrity.
+PaySplit is a premium fintech application that automatically routes every incoming salary into the places that matter — savings goals, investments, family transfers, and bills — based on user-defined rules. Instead of manually splitting your paycheck each month, you define the destiny of every naira once, and PaySplit executes it atomically every payday.
 
-> **Status:** MVP (built in 6 days)
+Every split is calculated in **kobo (integers)**, recorded, and reconcilable. No floats, no rounding drift, no surprises.
+
+> **Status:** MVP — built in 6 days.
 
 ---
 
 ## Table of Contents
 
-- [How It Works](#how-it-works)
-- [Architecture](#architecture)
-- [Database Architecture](#database-architecture)
+- [Why PaySplit](#why-paysplit)
+- [Tech Stack](#tech-stack)
+- [Features](#features)
+- [Folder Structure](#folder-structure)
 - [Getting Started](#getting-started)
 - [Environment Variables](#environment-variables)
-- [Database Setup](#database-setup)
-- [Troubleshooting](#troubleshooting)
+- [Database](#database)
+- [Design Philosophy](#design-philosophy)
+- [Security & Financial Integrity](#security--financial-integrity)
+- [Available Scripts](#available-scripts)
 - [Agentic Development](#agentic-development)
 - [License](#license)
 
 ---
 
-## How It Works
+## Why PaySplit
 
-### The Rule Engine
+Most people don't fail to earn — they fail to allocate. PaySplit turns salary day from a scramble of ad-hoc transfers into a repeatable, automated system:
 
-Users define split rules that determine how each incoming salary is distributed. Each rule specifies:
-
-- **Destination** — savings account, transfer to another person, or fixed amount.
-- **Amount type** — percentage of salary or fixed kobo amount.
-- **Priority** — the order in which rules are applied.
-
-All monetary calculations are performed in **kobo (integers)** to eliminate floating-point precision errors. The split calculation engine (`src/lib/split-engine.ts`) is a pure function with 100% test coverage, ensuring deterministic and auditable results.
-
-### The Pay Cycle Trigger
-
-Once rules are configured, a pay cycle can be triggered via the Paystack integration (`src/lib/paystack.ts`). The pay cycle endpoint:
-
-1. Receives the incoming salary notification.
-2. Executes the split rules atomically using Prisma `$transaction`.
-3. Initiates Paystack transfers for each destination.
-4. Records the transaction history for auditing.
-
-Endpoints:
-- `src/app/api/rules/` — CRUD endpoints for managing split rules.
-- `src/app/api/paycycle/` — Endpoints for triggering and viewing pay cycles.
+- **Rules, not willpower.** Percentage, fixed, or hybrid rules decide where money goes.
+- **Built for Nigeria.** Naira-first, kobo-accurate, with Paystack-ready transfer flows.
+- **Auditable by design.** Every pay cycle and split is persisted and inspectable.
+- **Beautiful enough to trust.** A calm, premium interface for a stressful money task.
 
 ---
 
-## Architecture
-
-PaySplit is a modern, type-safe full-stack application built with:
+## Tech Stack
 
 | Layer | Technology |
 |-------|------------|
-| **Framework** | Next.js 16 (App Router, Turbopack) |
-| **Language** | TypeScript |
-| **Database** | PostgreSQL (Neon) via Prisma 7 + `@prisma/adapter-pg` |
-| **Styling** | Tailwind CSS |
-| **Payments** | Paystack (Sandbox) |
+| **Framework** | Next.js 16 — App Router, Server Components, Route Handlers |
+| **Language** | TypeScript (strict) |
+| **Styling** | Tailwind CSS v4 + `tw-animate-css` |
+| **Animation** | Framer Motion |
+| **Database** | PostgreSQL (Aiven) |
+| **ORM** | Prisma 7 (standard client singleton) |
+| **Auth** | Stateless JWT via `jose`, stored in an HttpOnly cookie |
+| **Payments** | Paystack (sandbox) |
 | **Testing** | Vitest |
 
-### Architectural Rules
+---
 
-1. **Financial Integrity** — All monetary calculations are in kobo (integer). Never use floats for money.
-2. **Transaction Safety** — Split execution is atomic using Prisma `$transaction`.
-3. **Pure Functions** — The split calculation engine is a pure function with 100% test coverage.
-4. **Security** — API routes validate sessions; Paystack webhooks validate signatures.
+## Features
+
+- **Split rule engine** — Pure, deterministic, 100% test-covered calculation in `src/lib/split-engine.ts`.
+- **Pay cycles** — Trigger a salary split, execute rules in priority order, record every split.
+- **Savings goals** — Set targets, contribute over time, track progress and deadlines.
+- **Rule management** — Create, view, edit, soft-delete rules with per-user scoping.
+- **Savings management** — Create, view, edit, delete goals, and contribute.
+- **Premium dashboard** — Scoped background imagery, glassmorphism cards, and narrative copy.
+- **Session auth** — Login, register, logout with signed JWTs and route-level guards.
+
+---
+
+## Folder Structure
+
+```
+paysplit/
+├── prisma/
+│   ├── schema.prisma          # Data model (User, Rule, PayCycle, SplitRecord, Goal, Pod)
+│   └── migrations/            # Prisma migrations (if used)
+├── public/
+│   └── images/                # Hero/background imagery (desk-calculator, naira-notes, ...)
+├── src/
+│   ├── app/
+│   │   ├── (marketing)/       # Public marketing pages (landing, learn-more)
+│   │   ├── (auth)/            # login, signup, verify-email
+│   │   ├── (dashboard)/       # Authenticated shell + pages
+│   │   │   ├── layout.tsx     # Navbar, footer, page frame
+│   │   │   ├── dashboard/     # Overview + stats + simulate cycle
+│   │   │   ├── rules/         # Rule list, [id] detail, [id]/edit
+│   │   │   ├── savings/       # Goal list, [id] detail
+│   │   │   └── settings/
+│   │   ├── api/
+│   │   │   ├── auth/          # register, login, logout
+│   │   │   ├── rules/         # GET/POST + [id] GET/PATCH/DELETE
+│   │   │   ├── savings/       # [id] GET/PATCH/DELETE (maps to Goal model)
+│   │   │   ├── goals/         # goal CRUD + [id]/contribute
+│   │   │   └── paycycle/      # trigger + listing
+│   │   ├── globals.css
+│   │   └── layout.tsx
+│   ├── components/
+│   │   ├── ui/                # Radix-based primitives (button, dialog, input, ...)
+│   │   ├── motion/            # Reveal, Stagger (Framer Motion)
+│   │   ├── marketing/
+│   │   └── *.tsx              # Feature components (modals, menus, forms, tables)
+│   └── lib/
+│       ├── auth.ts            # hashPassword, createSession, getSession, deleteSession
+│       ├── prisma.ts          # Prisma client singleton
+│       ├── paystack.ts        # Paystack service
+│       ├── split-engine.ts    # Pure split calculation engine
+│       └── utils.ts           # cn() and helpers
+├── .env.example
+├── next.config.ts
+├── package.json
+└── tsconfig.json
+```
 
 ---
 
@@ -75,125 +116,122 @@ PaySplit is a modern, type-safe full-stack application built with:
 
 ### Prerequisites
 
-- Node.js 18+
-- npm or yarn
-- Neon PostgreSQL database
-- Paystack account (sandbox credentials)
+- Node.js 20+
+- npm
+- A PostgreSQL database (Aiven or any Postgres-compatible host)
+- Paystack sandbox keys (optional for rule/savings flows)
 
 ### Installation
 
 ```bash
-# Clone the repository
 git clone https://github.com/your-username/paysplit.git
 cd paysplit
-
-# Install dependencies
 npm install
+```
 
-# Generate Prisma client
-npx prisma generate
+### Configure environment
 
-# Push the database schema
-npx prisma db push
+```bash
+cp .env.example .env
+# edit .env with your DATABASE_URL, JWT_SECRET, and Paystack keys
+```
 
-# Run the development server
+### Set up the database
+
+```bash
+npm run db:generate     # generate the Prisma client
+npm run db:push         # push the schema to your database
+```
+
+### Run locally
+
+```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) to view the application.
+Open [http://localhost:3000](http://localhost:3000).
+
+### Production build
+
+```bash
+npm run build
+npm run start
+```
 
 ---
 
 ## Environment Variables
 
-Copy `.env.example` to `.env` and fill in your Neon and Paystack credentials:
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `DATABASE_URL` | Yes | PostgreSQL connection string. For managed hosts requiring TLS, add `?sslmode=require` (or your provider's recommended mode). |
+| `JWT_SECRET` | Yes | Secret used to sign/verify session JWTs. Use a long random value in production. |
+| `PAYSTACK_SECRET_KEY` | Optional | Paystack secret key (sandbox) for transfers. |
+| `PAYSTACK_PUBLIC_KEY` | Optional | Paystack public key (sandbox). |
+| `NEXT_PUBLIC_APP_URL` | Yes | Public base URL (e.g. `http://localhost:3000`), used for server-side fetches. |
+
+`.env.example`:
 
 ```bash
-cp .env.example .env
+DATABASE_URL="postgresql://user:password@host:5432/dbname?sslmode=require"
+JWT_SECRET="replace-with-a-long-random-secret"
+PAYSTACK_SECRET_KEY="sk_test_..."
+PAYSTACK_PUBLIC_KEY="pk_test_..."
+NEXT_PUBLIC_APP_URL="http://localhost:3000"
 ```
 
-### Required Variables
-
-| Variable | Description |
-|----------|-------------|
-| `DATABASE_URL` | Neon PostgreSQL direct connection string |
-| `POOLED_DATABASE_URL` | Neon PostgreSQL pooled connection string (used by `@prisma/adapter-pg` at runtime) |
-| `PAYSTACK_SECRET_KEY` | Paystack secret key (sandbox) |
-| `PAYSTACK_PUBLIC_KEY` | Paystack public key (sandbox) |
-| `NEXT_PUBLIC_APP_URL` | Application URL |
-
 ---
 
-## Database Setup
+## Database
 
-PaySplit uses **Prisma 7** over PostgreSQL hosted on **Neon**. The runtime client uses `@prisma/adapter-pg` against Neon's connection pooler to avoid exhausting direct connections.
+PaySplit uses **Prisma 7** over **PostgreSQL**. The client is exported as a standard singleton from `src/lib/prisma.ts`:
 
-```bash
-# Generate the Prisma client from schema.prisma
-npx prisma generate
+```ts
+import { PrismaClient } from "@prisma/client";
 
-# Push schema changes to the database
-npx prisma db push
+const globalForPrisma = globalThis as unknown as {
+  prisma: PrismaClient | undefined;
+};
 
-# (Optional) Format the Prisma schema
-npx prisma format
+export const prisma = globalForPrisma.prisma ?? new PrismaClient();
 
-# (Optional) Open Prisma Studio to inspect data
-npx prisma studio
+if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
 ```
 
-### Connection pooling at runtime
+Core models (`prisma/schema.prisma`):
 
-`src/lib/prisma.ts` initializes a `PrismaPg` adapter backed by `POOLED_DATABASE_URL` (falling back to `DATABASE_URL`). A `connect_timeout=15` parameter is appended to the connection string if not already present, so the Neon pooler does not leave the driver hanging on `ETIMEDOUT` during `payCycle.findMany()` or other queries.
+- **User** — account + relations to rules, pay cycles, goals, pods.
+- **Rule** — split instruction (`PERCENTAGE` | `FIXED` | `HYBRID`), destination, priority, `active` flag.
+- **PayCycle** — a salary event (`PENDING` → `COMPLETED`/`FAILED`) with a gross amount in kobo.
+- **SplitRecord** — per-destination split outcome, linked to a rule and pay cycle.
+- **Goal** — savings target with `targetAmount` / `currentAmount` in kobo.
+- **Pod** — optional locked savings grouping.
 
----
-
-## Database Architecture
-
-PaySplit's data layer is built on **Neon PostgreSQL** accessed through **Prisma 7** with the **`@prisma/adapter-pg`** driver adapter.
-
-### Why Prisma 7 + `@prisma/adapter-pg`?
-
-Prisma 7 moved away from the built-in `prisma generate` client step in favor of a contract-based model (`prisma contract emit`). At runtime, the `PrismaClient` is instantiated with a `PrismaPg` adapter, which speaks the PostgreSQL wire protocol directly to Neon's connection pooler. This avoids opening one direct TCP connection per serverless/function invocation — critical on Neon where direct connections are limited and expensive.
-
-### Connection strings
-
-| Variable | Purpose |
-|----------|---------|
-| `DATABASE_URL` | Direct Neon connection (used for Prisma CLI migrations and introspection). Includes `sslmode=require`, `channel_binding=require`, and `connect_timeout=15`. |
-| `POOLED_DATABASE_URL` | Neon pooled connection (used by `@prisma/adapter-pg` at runtime). Falls back to `DATABASE_URL` if unset. |
-
-### Query flow
-
-1. API route calls `prisma.payCycle.findMany(...)` (or `create`, `update`, etc.).
-2. The `PrismaPg` adapter acquires a connection from the Neon pooler via `POOLED_DATABASE_URL`.
-3. The query executes against PostgreSQL and the connection returns to the pool.
-4. All monetary values are stored as `Int` in **kobo**; no floats are used anywhere in the data layer.
+All money fields are `Int` in **kobo**.
 
 ---
 
-## Troubleshooting
+## Design Philosophy
 
-### Next.js 16 Turbopack CSS warnings
+PaySplit is designed to feel like a premium fintech product, not a CRUD dashboard.
 
-When running `npm run dev` under Next.js 16 with Turbopack, you may see CSS-related warnings during compilation. These are **non-blocking** — they do not prevent the dev server from starting or the app from rendering. They typically stem from Tailwind's `@layer` / `@custom-variant` directives interacting with Turbopack's CSS processing. You can safely ignore them; the styles still apply correctly at runtime.
-
-### Database `ETIMEDOUT` on `payCycle.findMany()`
-
-If you see `ETIMEDOUT` errors when querying pay cycles, the pooled Neon connection is likely missing the `connect_timeout` parameter. `src/lib/prisma.ts` appends `connect_timeout=15` automatically, but ensure `POOLED_DATABASE_URL` is set in `.env` and points to the Neon **pooler** endpoint (`-pooler.`), not the direct endpoint.
+- **Premium aesthetic.** Deep near-black surfaces (`#09090b`, `#111115`), emerald/cyan accents, generous spacing, and restrained borders.
+- **Glassmorphism.** Hero copy sits on translucent, blurred panels (`bg-black/40 backdrop-blur-md border border-white/10 rounded-3xl`) so text stays readable over photography.
+- **Seamless gradient image fades.** Background imagery is scoped to each hero, then blended into the page with tall gradient overlays (`bg-gradient-to-t from-[#09090b] via-[#09090b]/60 to-transparent`) — never a hard cut.
+- **Narrative copywriting.** Headlines like *"Architect Your Cashflow"* and *"Fuel Your Ambition"* frame the product around intent, not features.
+- **Motion with purpose.** Framer Motion reveals and staggers guide the eye; hover lift + soft emerald glow signal interactivity.
+- **Layout rhythm.** Scoped image heroes → gradient fade → solid dark content sections → distinct layered footer.
 
 ---
 
-## Agentic Development
+## Security & Financial Integrity
 
-This project was built using **OpenCode** and an **Agent Swarm architecture**:
-
-- **Director** — The human user (Asobuild) makes all final architectural and deployment decisions.
-- **Build Agent** — Writes code; keeps functions small, modular, and well-typed.
-- **Review Agent** — Reviews major features (e.g., split engine, Paystack integration) for financial logic bugs.
-- **Write Agent** — Updates README.md and documentation after major milestones.
-
-See `AGENTS.md` for the full set of architectural rules and agent directives.
+- **Kobo everywhere.** All monetary math uses integer kobo. Never floats.
+- **Atomic splits.** Pay cycle execution uses Prisma `$transaction`.
+- **Pure engine.** `src/lib/split-engine.ts` is a pure function with full test coverage.
+- **Session auth.** JWTs signed with `jose` (HS256) and stored in an HttpOnly cookie named `paysplit_session`. `getSession()` verifies on every protected server route.
+- **User scoping.** Every rule/goal query is filtered by `userId`; users can only read or mutate their own data.
+- **Webhook safety.** Paystack webhooks must validate signatures before acting.
 
 ---
 
@@ -201,13 +239,31 @@ See `AGENTS.md` for the full set of architectural rules and agent directives.
 
 | Command | Description |
 |---------|-------------|
-| `npm run dev` | Start the development server |
-| `npm run test` | Run the test suite |
-| `npx prisma format` | Format the Prisma schema |
-| `npx prisma generate` | Generate the Prisma client |
+| `npm run dev` | Start the dev server (Turbopack) |
+| `npm run build` | Generate Prisma client and build for production |
+| `npm run start` | Start the production server |
+| `npm run lint` | Run ESLint |
+| `npm run typecheck` | Type-check without emitting |
+| `npm run test` | Run the Vitest suite |
+| `npm run db:generate` | Generate the Prisma client |
+| `npm run db:push` | Push the Prisma schema to the database |
+| `npm run db:format` | Format `schema.prisma` |
+
+---
+
+## Agentic Development
+
+PaySplit was built with **OpenCode** using an agent-swarm workflow:
+
+- **Director** — the human (Asobuild) makes final architectural and deployment decisions.
+- **Build Agent** — writes code; keeps functions small, modular, and well-typed.
+- **Review Agent** — reviews financial logic and security-critical changes.
+- **Write Agent** — maintains documentation after milestones.
+
+See [`AGENT.md`](./AGENT.md) for the strict rules future AI agents must follow, and `AGENTS.md` for the original swarm directives.
 
 ---
 
 ## License
 
-MIT License. Built with ❤️ for Nigerian salary earners.
+MIT License. Built with care for Nigerian salary earners.

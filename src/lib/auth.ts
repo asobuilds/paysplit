@@ -14,27 +14,33 @@ export async function verifyPassword(password: string, hash: string) {
 }
 
 export async function createSession(userId: string) {
-  const expires = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
   const secret = new TextEncoder().encode(JWT_SECRET);
 
-  const payload = { userId, exp: Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60 };
-  const token = await new SignJWT(payload).setExpirationTime(expires).sign(secret);
+  const token = await new SignJWT({ userId })
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuedAt()
+    .setExpirationTime("7d")
+    .sign(secret);
 
-  return token;
+  const cookieStore = await cookies();
+  cookieStore.set("paysplit_session", token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge: 60 * 60 * 24 * 7,
+    path: "/",
+  });
 }
 
-export async function getSession(): Promise<string | null> {
+export async function getSession() {
   const cookieStore = await cookies();
-  const sessionCookie = cookieStore.get(COOKIE_NAME)?.value;
+  const token = cookieStore.get("paysplit_session")?.value;
 
-  if (!sessionCookie) return null;
+  if (!token) return null;
 
   try {
-    const { payload } = await jwtVerify(
-      sessionCookie,
-      new TextEncoder().encode(JWT_SECRET)
-    );
-    return payload.userId as string;
+    const { payload } = await jwtVerify(token, new TextEncoder().encode(JWT_SECRET));
+    return payload as { userId: string };
   } catch {
     return null;
   }

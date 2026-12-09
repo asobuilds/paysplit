@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { z } from "zod";
 
+export const dynamic = "force-dynamic";
+
 const ruleTypeSchema = z.enum(["PERCENTAGE", "FIXED", "HYBRID"]);
 
 const createRuleSchema = z.object({
@@ -15,11 +17,13 @@ const createRuleSchema = z.object({
 });
 
 export async function GET() {
-  const userId = await getSession();
+  const session = await getSession();
 
-  if (!userId) {
+  if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+
+  const { userId } = session;
 
   try {
     const rules = await prisma.rule.findMany({
@@ -54,14 +58,15 @@ export async function POST(request: Request) {
     );
   }
 
-  const userId = await getSession();
+  const session = await getSession();
 
-  if (!userId) {
+  if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  const { userId } = session;
+
   try {
-    // Ensure the user exists so the foreign key constraint passes.
     await prisma.user.upsert({
       where: { id: userId },
       update: {
