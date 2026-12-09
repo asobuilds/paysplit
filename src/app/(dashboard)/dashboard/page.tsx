@@ -131,12 +131,29 @@ export default async function DashboardPage() {
     },
   ];
 
-  const rulesInput: RuleInput[] = rules.map((rule) => ({
+  const rulesInput: RuleInput[] = (Array.isArray(rules) ? rules : []).map((rule) => ({
     id: rule.id,
     type: rule.type as "PERCENTAGE" | "FIXED" | "HYBRID",
     value: rule.value,
     destinationName: rule.destinationName,
     priority: rule.priority,
+  }));
+
+  const serializedPayCycles = (Array.isArray(payCycles) ? payCycles : []).map((cycle) => ({
+    id: cycle.id,
+    grossAmount: cycle.grossAmount,
+    status: cycle.status,
+    createdAt: cycle.createdAt instanceof Date ? cycle.createdAt.toISOString() : String(cycle.createdAt),
+    splits: (Array.isArray(cycle.splits) ? cycle.splits : []).map((split) => ({
+      id: split.id,
+      amount: split.amount,
+      status: split.status,
+      paystackReference: split.paystackReference,
+      createdAt: split.createdAt instanceof Date ? split.createdAt.toISOString() : String(split.createdAt),
+      rule: split.rule
+        ? { destinationName: split.rule.destinationName }
+        : null,
+    })),
   }));
 
   return (
@@ -194,7 +211,7 @@ export default async function DashboardPage() {
       <div className="relative z-10 w-full bg-[#111115] border-t border-white/5 py-24 px-4 md:px-8">
         <div className="max-w-7xl mx-auto flex flex-col gap-12">
           <Reveal delay={0.15}>
-            <PayCycleTable payCycles={JSON.parse(JSON.stringify(payCycles))} />
+            <PayCycleTable payCycles={serializedPayCycles} />
           </Reveal>
 
           <div className="flex items-center justify-center gap-2 pt-2 text-center text-xs text-gray-500">

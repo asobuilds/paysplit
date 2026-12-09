@@ -37,19 +37,23 @@ export function SimulatePayCycleForm({ rules, onSuccess }: SimulatePayCycleFormP
   // Run split calculation whenever amount or rules change
   useEffect(() => {
     const salary = Number(amount);
-    if (!amount || isNaN(salary) || salary <= 0 || !rules || rules.length === 0) {
+    if (!amount || isNaN(salary) || salary <= 0 || !rules || !Array.isArray(rules) || rules.length === 0) {
       setSplitPreview([]);
       return;
     }
-    const grossAmountKobo = Math.round(salary * 100);
-    const result = calculateSplits(grossAmountKobo, rules);
-    const preview: SplitPreview[] = result.splits
-      .filter((s) => s.amount > 0)
-      .map((s) => ({
-        destinationName: s.destinationName,
-        amount: Math.round(s.amount / 100), // kobo to NGN
-      }));
-    setSplitPreview(preview);
+    try {
+      const grossAmountKobo = Math.round(salary * 100);
+      const result = calculateSplits(grossAmountKobo, rules);
+      const preview: SplitPreview[] = result.splits
+        .filter((s) => s.amount > 0)
+        .map((s) => ({
+          destinationName: s.destinationName,
+          amount: Math.round(s.amount / 100), // kobo to NGN
+        }));
+      setSplitPreview(preview);
+    } catch {
+      setSplitPreview([]);
+    }
   }, [amount, rules]);
 
   const handleSubmit = async (e: React.FormEvent) => {
