@@ -194,7 +194,7 @@ export default async function DashboardPage() {
       <div className="relative z-10 w-full bg-[#111115] border-t border-white/5 py-24 px-4 md:px-8">
         <div className="max-w-7xl mx-auto flex flex-col gap-12">
           <Reveal delay={0.15}>
-            <PayCycleTable payCycles={payCycles} />
+            <PayCycleTable payCycles={JSON.parse(JSON.stringify(payCycles))} />
           </Reveal>
 
           <div className="flex items-center justify-center gap-2 pt-2 text-center text-xs text-gray-500">
