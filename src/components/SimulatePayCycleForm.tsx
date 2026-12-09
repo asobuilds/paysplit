@@ -70,11 +70,13 @@ export function SimulatePayCycleForm({ rules }: SimulatePayCycleFormProps) {
     setLoading(true);
 
     try {
+      const payload = { grossAmountKobo };
+      console.log("Submitting Pay Cycle payload:", payload);
       const res = await fetch("/api/paycycle/trigger", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ grossAmountKobo }),
+        body: JSON.stringify(payload),
       });
 
       const data = await res.json().catch(() => null);
@@ -122,7 +124,7 @@ export function SimulatePayCycleForm({ rules }: SimulatePayCycleFormProps) {
         </p>
       </div>
 
-      <div className="mt-4 space-y-2">
+      <form onSubmit={handleSubmit} className="mt-4 space-y-2">
         <div className="space-y-2">
           <label
             htmlFor="salaryAmount"
@@ -151,12 +153,17 @@ export function SimulatePayCycleForm({ rules }: SimulatePayCycleFormProps) {
 
         {/* Split Preview Results */}
         {splitPreview.length > 0 && (
-          <div className="mt-3 p-3 rounded-xl border border-emerald-100 bg-emerald-50 text-sm">
-            <strong className="text-emerald-400">Split preview:</strong>
-            <div className="text-gray-300">
+          <div className="mt-2 rounded-lg border border-white/10 bg-black/30 p-4">
+            <strong className="text-sm font-medium text-emerald-400">
+              Split preview:
+            </strong>
+            <div className="mt-2 space-y-1">
               {splitPreview.map((item, index) => (
-                <div key={index} className="mb-1">
-                  {item.destinationName}: ₦{item.amount}
+                <div key={index} className="flex justify-between text-sm">
+                  <span className="text-gray-300">{item.destinationName}</span>
+                  <span className="font-medium text-emerald-400">
+                    ₦{item.amount.toLocaleString("en-NG")}
+                  </span>
                 </div>
               ))}
             </div>
@@ -180,7 +187,7 @@ export function SimulatePayCycleForm({ rules }: SimulatePayCycleFormProps) {
             </div>
           )}
         </button>
-      </div>
+      </form>
 
       <p className="text-center text-xs text-gray-500 mt-3">
         Amounts are converted to kobo (×100) before submission. All splits are
