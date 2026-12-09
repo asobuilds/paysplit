@@ -21,7 +21,7 @@ export default async function DashboardLayout({
 
   return (
     <div className="dark min-h-screen flex flex-col bg-[#09090b] font-sans text-white">
-      <nav className="sticky top-0 z-50 w-full bg-[#09090b]/80 backdrop-blur-md border-b border-white/5">
+      <nav className="fixed top-0 left-0 z-50 w-full bg-[#09090b]/80 backdrop-blur-md border-b border-white/5">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6 py-3">
           <Link
             href="/"
@@ -55,7 +55,7 @@ export default async function DashboardLayout({
         </div>
       </nav>
 
-      <main className="relative flex-1 w-full">{children}</main>
+      <main className="relative flex-1 w-full pt-16">{children}</main>
 
       <footer className="relative border-t border-white/5 bg-[#111115] px-6 py-12">
         <div className="mx-auto flex max-w-6xl flex-col items-center gap-3 text-center">

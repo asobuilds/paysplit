@@ -6,13 +6,13 @@ export default function MarketingLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="dark relative min-h-screen overflow-hidden bg-[#070b14] font-sans text-white">
-      <div aria-hidden className="pointer-events-none absolute inset-0">
+    <div className="dark relative min-h-screen bg-[#070b14] font-sans text-white">
+      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute -top-32 left-1/4 h-96 w-96 rounded-full bg-emerald-500/10 blur-[120px]" />
         <div className="absolute bottom-0 right-1/4 h-96 w-96 rounded-full bg-purple-500/10 blur-[120px]" />
       </div>
 
-      <nav className="sticky top-0 z-50 w-full bg-[#09090b]/80 backdrop-blur-md border-b border-white/5">
+      <nav className="fixed top-0 left-0 z-50 w-full bg-[#09090b]/80 backdrop-blur-md border-b border-white/5">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
           <Link
             href="/"
@@ -40,7 +40,7 @@ export default function MarketingLayout({
         </div>
       </nav>
 
-      <main className="relative z-10">{children}</main>
+      <main className="relative z-10 pt-16">{children}</main>
     </div>
   );
 }
