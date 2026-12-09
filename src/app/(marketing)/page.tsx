@@ -45,15 +45,13 @@ const PIPELINE = [
   },
 ];
 
-const BADGES = ["Rent", "Family", "Investments", "Dreams"];
-
 export default function MarketingPage() {
   return (
     <div className="relative overflow-hidden w-full">
       {/* Hero */}
       <motion.section
         {...reveal}
-        className="relative min-h-[calc(100vh-80px)] flex flex-col items-center justify-center overflow-hidden px-4 pt-10 pb-10"
+        className="relative min-h-[calc(100vh-80px)] flex flex-col items-center justify-center px-4 overflow-hidden"
       >
         <div className="absolute inset-0 z-0">
           <Image
@@ -68,26 +66,24 @@ export default function MarketingPage() {
         </div>
 
         <div className="relative z-10 flex flex-col items-center justify-center w-full">
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-emerald-300 via-cyan-400 to-blue-500 drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)] max-w-4xl text-center mb-6 animate-in fade-in slide-in-from-bottom-8 duration-1000">
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-emerald-300 via-cyan-400 to-blue-500 drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)] text-center mb-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
             Stop managing your money. Start architecting your legacy.
           </h1>
 
-          <div className="w-full max-w-3xl mx-auto bg-black/50 backdrop-blur-xl border border-white/10 rounded-3xl p-6 md:p-8 shadow-2xl flex flex-col gap-6 mb-8 animate-in fade-in slide-in-from-bottom-12 duration-1000 delay-200">
-            <div className="flex flex-wrap justify-center items-center gap-3 md:gap-4 text-white font-semibold text-sm md:text-base tracking-wide">
-              <span>Rent</span>
-              <span className="text-emerald-400">•</span>
-              <span>Family</span>
-              <span className="text-emerald-400">•</span>
-              <span>Investments</span>
-              <span className="text-emerald-400">•</span>
-              <span>Dreams</span>
-            </div>
+          <div className="flex flex-wrap justify-center gap-3 md:gap-4 w-full">
+            <span className="animate-in fade-in slide-in-from-bottom-4 duration-700 delay-100 bg-black/40 backdrop-blur-md border border-emerald-400/30 text-emerald-400 font-semibold px-5 py-2 rounded-full shadow-lg">Rent</span>
+            <span className="animate-in fade-in slide-in-from-bottom-4 duration-700 delay-200 bg-black/40 backdrop-blur-md border border-cyan-400/30 text-cyan-400 font-semibold px-5 py-2 rounded-full shadow-lg">Family</span>
+            <span className="animate-in fade-in slide-in-from-bottom-4 duration-700 delay-300 bg-black/40 backdrop-blur-md border border-purple-400/30 text-purple-400 font-semibold px-5 py-2 rounded-full shadow-lg">Investments</span>
+            <span className="animate-in fade-in slide-in-from-bottom-4 duration-700 delay-400 bg-black/40 backdrop-blur-md border border-pink-400/30 text-pink-400 font-semibold px-5 py-2 rounded-full shadow-lg">Dreams</span>
+          </div>
+
+          <div className="max-w-3xl mx-auto bg-black/50 backdrop-blur-xl border border-white/10 rounded-3xl p-6 md:p-8 shadow-2xl mt-4 animate-in fade-in slide-in-from-bottom-8 duration-700 delay-500">
             <p className="text-gray-200 text-sm md:text-base lg:text-lg leading-relaxed text-balance text-center">
               Your salary is a river of potential. Without a defined path, it evaporates into daily noise. PaySplit acts as your financial gravity. The moment your paycheck lands, we instantly split it—routing funds to your investments, securing your bills, and supporting your loved ones. Before you can even swipe. No spreadsheets. No manual transfers. Just pure, automated intention.
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row justify-center gap-4 w-full animate-in fade-in slide-in-from-bottom-16 duration-1000 delay-400">
+          <div className="flex flex-col sm:flex-row justify-center gap-4 w-full mt-6 animate-in fade-in slide-in-from-bottom-12 duration-700 delay-700">
             <a
               href="/signup"
               className="bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-lg py-3 px-8 rounded-full shadow-[0_0_20px_rgba(16,185,129,0.5)] transition-all hover:-translate-y-1 text-center"
