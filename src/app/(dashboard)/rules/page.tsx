@@ -97,7 +97,7 @@ export default async function RulesPage() {
         </Reveal>
 
         {rules.length === 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full -mt-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 gap-y-12 gap-x-6 mt-4">
             <div className="bg-[#121215] border border-white/10 rounded-2xl p-12 h-full flex flex-col justify-between md:col-span-2 lg:col-span-3">
               <div className="mx-auto flex max-w-sm flex-col items-center gap-3 text-center">
                 <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-purple-400/20 bg-purple-400/10 text-purple-300">
@@ -113,7 +113,7 @@ export default async function RulesPage() {
             </div>
           </div>
         ) : (
-          <Stagger className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full -mt-4">
+          <Stagger className="grid grid-cols-1 md:grid-cols-3 gap-6 gap-y-12 mt-4">
             {rules.map((rule) => {
               const Icon = rule.type === "PERCENTAGE" ? Percent : Banknote;
 
