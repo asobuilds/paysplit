@@ -2,7 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { LogIn } from "lucide-react";
+import Link from "next/link";
+import { LogIn, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 
 import { GlassCard } from "@/components/ui/GlassCard";
@@ -21,6 +22,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<Errors>({});
+  const [showPassword, setShowPassword] = useState(false);
 
   function validate() {
     const next: Errors = {};
@@ -98,26 +100,37 @@ export default function LoginPage() {
             <Label htmlFor="password" className={labelClass}>
               Password
             </Label>
-            <button
-              type="button"
-              onClick={() =>
-                toast.info("Forgot password is not available yet.")
-              }
+            <Link
+              href="/forgot-password"
               className="text-xs text-emerald-400 hover:text-emerald-300"
             >
-              Forgot?
+              Forgot password?
+            </Link>
+          </div>
+          <div className="relative">
+            <Input
+              id="password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
+              placeholder="••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              aria-invalid={Boolean(errors.password)}
+              className={`${inputClass} pr-11`}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 transition-colors hover:text-white"
+            >
+              {showPassword ? (
+                <EyeOff className="h-4 w-4" />
+              ) : (
+                <Eye className="h-4 w-4" />
+              )}
             </button>
           </div>
-          <Input
-            id="password"
-            type="password"
-            autoComplete="current-password"
-            placeholder="••••••••"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            aria-invalid={Boolean(errors.password)}
-            className={inputClass}
-          />
           {errors.password && (
             <p className="text-xs text-red-400">{errors.password}</p>
           )}

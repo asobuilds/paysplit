@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { UserPlus } from "lucide-react";
+import { UserPlus, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 
 import { GlassCard } from "@/components/ui/GlassCard";
@@ -28,6 +28,8 @@ export default function SignupPage() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [errors, setErrors] = useState<Errors>({});
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
 
   function validate() {
     const next: Errors = {};
@@ -120,17 +122,71 @@ export default function SignupPage() {
           placeholder: "you@example.com",
         })}
 
-        {field("password", "Password", password, setPassword, {
-          type: "password",
-          autoComplete: "new-password",
-          placeholder: "At least 8 characters",
-        })}
+        <div className="space-y-2">
+          <Label htmlFor="password" className={labelClass}>
+            Password
+          </Label>
+          <div className="relative">
+            <Input
+              id="password"
+              type={showPassword ? "text" : "password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              aria-invalid={Boolean(errors.password)}
+              className={`${inputClass} pr-11`}
+              autoComplete="new-password"
+              placeholder="At least 8 characters"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 transition-colors hover:text-white"
+            >
+              {showPassword ? (
+                <EyeOff className="h-4 w-4" />
+              ) : (
+                <Eye className="h-4 w-4" />
+              )}
+            </button>
+          </div>
+          {errors.password && (
+            <p className="text-xs text-red-400">{errors.password}</p>
+          )}
+        </div>
 
-        {field("confirm", "Confirm password", confirm, setConfirm, {
-          type: "password",
-          autoComplete: "new-password",
-          placeholder: "Re-enter password",
-        })}
+        <div className="space-y-2">
+          <Label htmlFor="confirm" className={labelClass}>
+            Confirm password
+          </Label>
+          <div className="relative">
+            <Input
+              id="confirm"
+              type={showConfirm ? "text" : "password"}
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+              aria-invalid={Boolean(errors.confirm)}
+              className={`${inputClass} pr-11`}
+              autoComplete="new-password"
+              placeholder="Re-enter password"
+            />
+            <button
+              type="button"
+              onClick={() => setShowConfirm((prev) => !prev)}
+              aria-label={showConfirm ? "Hide password" : "Show password"}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 transition-colors hover:text-white"
+            >
+              {showConfirm ? (
+                <EyeOff className="h-4 w-4" />
+              ) : (
+                <Eye className="h-4 w-4" />
+              )}
+            </button>
+          </div>
+          {errors.confirm && (
+            <p className="text-xs text-red-400">{errors.confirm}</p>
+          )}
+        </div>
 
         <button
           type="submit"
