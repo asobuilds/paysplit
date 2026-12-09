@@ -76,11 +76,11 @@ export default async function RulesPage() {
         <Image
           src="/images/naira-notes.jpg"
           fill
-          className="z-0 object-cover object-center opacity-90"
+          className="z-0 object-cover object-center opacity-100"
           alt="Naira Background"
           priority
         />
-        <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-[#09090b] to-transparent z-0 pointer-events-none" />
+        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#09090b] to-transparent z-0 pointer-events-none" />
 
         <div className="relative z-10 mx-auto w-full max-w-7xl px-4 md:px-8">
           <Reveal>
