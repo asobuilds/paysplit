@@ -59,11 +59,12 @@ export default function MarketingPage() {
           <Image
             src="/images/plan-notebook.jpg"
             fill
-            className="object-cover opacity-40"
+            className="object-cover object-center opacity-100 z-0"
             alt="Plan Notebook Background"
             priority
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#070b14]/60 via-[#070b14]/80 to-[#070b14]"></div>
+          <div className="absolute inset-0 bg-black/30 z-0" />
+          <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#070b14] to-transparent z-0 pointer-events-none" />
         </div>
 
         <div className="relative z-10 text-center max-w-4xl mx-auto">
