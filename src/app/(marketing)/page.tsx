@@ -67,34 +67,34 @@ export default function MarketingPage() {
           <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#070b14] to-transparent z-0 pointer-events-none" />
         </div>
 
-        <div className="relative z-10 text-center max-w-4xl mx-auto">
-          <h1 className={`text-3xl md:text-5xl font-bold tracking-tight mb-4 ${gradientText}`}>
+        <div className="relative z-10 bg-black/40 backdrop-blur-md border border-white/10 rounded-3xl p-8 md:p-12 max-w-3xl mx-auto text-center shadow-2xl animate-in fade-in slide-in-from-bottom-8 duration-700 ease-out">
+          <h1 className="bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-500 text-4xl md:text-6xl font-extrabold tracking-tight mb-6 drop-shadow-lg">
             Keep the promises you made to yourself.
           </h1>
-          <div className="flex flex-wrap justify-center gap-2 mb-6">
+          <div className="flex flex-wrap justify-center gap-2 mb-6 animate-in fade-in slide-in-from-bottom-12 duration-1000 ease-out">
             {BADGES.map((badge) => (
               <span
                 key={badge}
-                className="px-3 py-1 text-sm bg-white/5 border border-white/10 rounded-full text-gray-300"
+                className="bg-white/10 border border-white/20 backdrop-blur-sm px-4 py-2 rounded-full text-sm font-medium text-white transition-all hover:bg-white/20 hover:scale-105"
               >
                 {badge}
               </span>
             ))}
           </div>
-          <p className="max-w-2xl mx-auto text-center text-gray-400 text-base md:text-lg leading-relaxed">
+          <p className="max-w-2xl mx-auto text-center text-gray-200 text-lg md:text-xl mb-8 drop-shadow-md">
             Your salary arrives and immediately routes to where it matters. No
             manual transfers. Just effortless automation.
           </p>
-          <div className="flex items-center justify-center gap-4 mt-8">
+          <div className="flex items-center justify-center gap-4 mt-8 animate-in fade-in slide-in-from-bottom-12 duration-1000 ease-out">
             <a
               href="/signup"
-              className="px-6 py-3 rounded-lg font-medium bg-gradient-to-r from-emerald-500 to-emerald-400 text-black shadow-[0_0_24px_rgba(16,185,129,0.45)] hover:scale-[1.03] hover:shadow-[0_0_36px_rgba(16,185,129,0.6)] active:scale-[0.98] transition-all"
+              className="bg-emerald-500 hover:bg-emerald-400 text-white font-bold py-3 px-8 rounded-full transition-all shadow-[0_0_20px_rgba(16,185,129,0.4)] hover:shadow-[0_0_30px_rgba(16,185,129,0.6)]"
             >
               Get Started
             </a>
             <a
               href="/learn-more"
-              className="px-6 py-3 rounded-lg font-medium bg-white/5 border border-white/10 text-white hover:bg-white/10 hover:scale-[1.03] active:scale-[0.98] transition-all"
+              className="bg-transparent border border-white/30 text-white hover:bg-white/10 font-semibold py-3 px-8 rounded-full transition-all"
             >
               Learn More
             </a>
