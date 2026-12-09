@@ -121,11 +121,11 @@ export default async function DashboardPage() {
         <Image
           src="/images/desk-calculator.jpg"
           fill
-          className="object-cover object-center z-0 opacity-80"
+          className="object-cover object-center z-0 opacity-100"
           alt="Background"
           priority
         />
-        <div className="absolute inset-0 bg-black/30 z-0" />
+        <div className="absolute inset-0 bg-black/10 z-0" />
         <div className="absolute bottom-0 left-0 right-0 h-48 bg-gradient-to-t from-[#09090b] to-transparent z-0 pointer-events-none" />
 
         <div className="relative z-10 flex flex-col gap-12 max-w-7xl mx-auto px-4 md:px-8">
