@@ -29,7 +29,6 @@ interface RuleInput {
 
 interface SimulatePayCycleFormProps {
   rules: RuleInput[];
-  onSuccess?: () => void;
 }
 
 interface StatCardProps {
@@ -202,7 +201,7 @@ export default async function DashboardPage() {
       <div className="relative z-10 w-full bg-[#09090b] py-24 px-4 md:px-8">
         <div className="max-w-2xl mx-auto">
           <Reveal delay={0.1}>
-            <SimulatePayCycleForm rules={rulesInput} onSuccess={() => {}} />
+            <SimulatePayCycleForm rules={rulesInput} />
           </Reveal>
         </div>
       </div>

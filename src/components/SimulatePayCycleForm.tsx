@@ -18,7 +18,6 @@ interface RuleInput {
 
 interface SimulatePayCycleFormProps {
   rules: RuleInput[];
-  onSuccess?: () => void;
 }
 
 type SplitPreview = {
@@ -28,7 +27,7 @@ type SplitPreview = {
 
 type SplitResult = { status: string };
 
-export function SimulatePayCycleForm({ rules, onSuccess }: SimulatePayCycleFormProps) {
+export function SimulatePayCycleForm({ rules }: SimulatePayCycleFormProps) {
   const router = useRouter();
   const [amount, setAmount] = useState("");
   const [loading, setLoading] = useState(false);
@@ -100,7 +99,6 @@ export function SimulatePayCycleForm({ rules, onSuccess }: SimulatePayCycleFormP
       } else {
         toast.success("Pay cycle completed successfully.");
         setAmount("");
-        onSuccess?.();
         router.refresh();
       }
     } catch {
