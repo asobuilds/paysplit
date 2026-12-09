@@ -73,6 +73,12 @@ export function CreateRuleModal() {
       return;
     }
 
+    const trimmedAccount = form.destinationAccount.trim();
+    if (!/^\d{10}$/.test(trimmedAccount)) {
+      toast.error("Account number must be exactly 10 digits");
+      return;
+    }
+
     // Convert user-facing units to the stored integer units:
     // - PERCENTAGE: percent -> basis points (20% -> 2000), matching split-engine
     // - FIXED: NGN -> kobo (500 -> 50000)
@@ -89,7 +95,7 @@ export function CreateRuleModal() {
           type: form.type,
           value,
           destinationName: form.destinationName.trim(),
-          destinationAccount: form.destinationAccount.trim(),
+          destinationAccount: trimmedAccount,
           destinationBank: form.destinationBank.trim(),
           priority,
         }),

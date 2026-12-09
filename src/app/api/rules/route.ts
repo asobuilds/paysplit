@@ -11,7 +11,7 @@ const createRuleSchema = z.object({
   type: ruleTypeSchema,
   value: z.number().int().positive(),
   destinationName: z.string().min(1),
-  destinationAccount: z.string().min(1),
+  destinationAccount: z.string().regex(/^\d{10}$/, "Account number must be exactly 10 digits"),
   destinationBank: z.string().min(1),
   priority: z.number().int().nonnegative().optional(),
 });
