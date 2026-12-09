@@ -118,11 +118,24 @@ export async function POST(req: NextRequest) {
 
         // External destination: mock Paystack transfer.
         const recipientCode = `RCP_mock_${split.ruleId}`;
+        console.log("[PayCycle] Initiating transfer:", {
+          ruleId: split.ruleId,
+          amount: split.amount,
+          recipientCode,
+          reason: `PaySplit transfer for ${split.destinationName}`,
+        });
         const paystackResponse = await initiateTransfer(
           split.amount,
           recipientCode,
           `PaySplit transfer for ${split.destinationName}`
         );
+
+        console.log("[PayCycle] Paystack response:", {
+          ruleId: split.ruleId,
+          status: paystackResponse.status,
+          message: paystackResponse.message,
+          reference: paystackResponse.data?.reference,
+        });
 
         const status: "COMPLETED" | "FAILED" = paystackResponse.status
           ? "COMPLETED"
@@ -176,6 +189,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(result, { status: 200 });
   } catch (error) {
+    console.error("[PayCycle] Error:", error);
     return NextResponse.json(
       {
         error:

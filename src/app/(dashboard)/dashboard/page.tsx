@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import Image from "next/image";
-import { Sparkles, TrendingUp, Wallet, Zap } from "lucide-react";
+import Link from "next/link";
+import { Sparkles, TrendingUp, Wallet, Zap, ExternalLink } from "lucide-react";
 
 import { PayCycleTable } from "@/components/PayCycleTable";
 import { SimulatePayCycleForm } from "@/components/SimulatePayCycleForm";
@@ -22,10 +23,13 @@ interface StatCardProps {
   value: string | number;
   icon: LucideIcon;
   accent: string;
+  href?: string;
 }
 
-function StatCard({ label, value, icon: Icon, accent }: StatCardProps) {
-  return (
+function StatCard({ label, value, icon: Icon, accent, href }: StatCardProps) {
+  const cardClasses = "cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:bg-white/[0.05] hover:border-white/20 group";
+  
+  const CardContent = (
     <GlassCard className="h-full p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md">
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0">
@@ -43,8 +47,21 @@ function StatCard({ label, value, icon: Icon, accent }: StatCardProps) {
           <Icon className="h-6 w-6" />
         </span>
       </div>
+      <div className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity text-white/50">
+        <ExternalLink className="h-4 w-4" />
+      </div>
     </GlassCard>
   );
+
+  if (href) {
+    return (
+      <Link href={href} className="block">
+        {CardContent}
+      </Link>
+    );
+  }
+
+  return CardContent;
 }
 
 export default async function DashboardPage() {
@@ -79,18 +96,21 @@ export default async function DashboardPage() {
       value: totalCycles,
       icon: Wallet,
       accent: "border-blue-400/20 bg-blue-400/10 text-blue-300",
+      href: "/dashboard#history",
     },
     {
       label: "Total Routed",
       value: `₦${(totalRouted / 100).toLocaleString("en-NG")}`,
       icon: TrendingUp,
       accent: "border-emerald-400/20 bg-emerald-400/10 text-emerald-300",
+      href: "/dashboard#history",
     },
     {
       label: "Active Rules",
       value: activeRules,
       icon: Sparkles,
       accent: "border-purple-400/20 bg-purple-400/10 text-purple-300",
+      href: "/rules",
     },
   ];
 

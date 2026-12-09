@@ -71,7 +71,7 @@ export function PayCycleTable({ payCycles }: PayCycleTableProps) {
   const isOpen = (id: string) => openId === id;
 
   return (
-    <GlassCard className="overflow-hidden p-0">
+    <GlassCard className="overflow-hidden p-0" id="history">
       <div className="flex items-center justify-between border-b border-white/10 px-6 py-5">
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-300">
