@@ -174,7 +174,7 @@ export default async function SavingsPage() {
   return (
     <div className="flex flex-col min-h-screen pb-32">
       {/* Hero */}
-      <div className="relative isolate w-full overflow-hidden pb-4 pt-16">
+      <div className="relative isolate w-full overflow-hidden py-12 md:py-20">
         <Image
           src="/images/lagos-market.jpg"
           fill
@@ -194,7 +194,7 @@ export default async function SavingsPage() {
                     <TrendingUp className="h-4 w-4" />
                     Savings
                   </p>
-                  <h1 className="mt-2 bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-3xl font-bold tracking-tight text-transparent sm:text-4xl">
+                  <h1 className="mt-2 bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-3xl font-bold tracking-tight text-transparent md:text-5xl">
                     Fuel Your Ambition
                   </h1>
                   <p className="mt-2 max-w-lg text-gray-300">

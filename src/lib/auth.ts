@@ -23,7 +23,7 @@ export async function createSession(userId: string) {
     .sign(secret);
 
   const cookieStore = await cookies();
-  cookieStore.set("paysplit_session", token, {
+  cookieStore.set(COOKIE_NAME, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
@@ -50,6 +50,8 @@ export async function deleteSession() {
   const cookieStore = await cookies();
   cookieStore.set(COOKIE_NAME, "", {
     httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
     path: "/",
     expires: new Date(0),
   });

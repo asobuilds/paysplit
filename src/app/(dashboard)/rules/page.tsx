@@ -89,7 +89,7 @@ export default async function RulesPage() {
   return (
     <div className="flex flex-col min-h-screen pb-32 w-full">
       {/* Hero */}
-      <div className="relative isolate w-full overflow-hidden pb-4 pt-20">
+      <div className="relative isolate w-full overflow-hidden py-12 md:py-20">
         <Image
           src="/images/naira-notes.jpg"
           fill
@@ -109,7 +109,7 @@ export default async function RulesPage() {
                     <Sparkles className="h-4 w-4" />
                     Automation
                   </p>
-                  <h1 className="mt-2 bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-3xl font-bold tracking-tight text-transparent sm:text-4xl">
+                  <h1 className="mt-2 bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-3xl font-bold tracking-tight text-transparent md:text-5xl">
                     Architect Your Cashflow
                   </h1>
                   <p className="mt-2 max-w-lg text-gray-300">

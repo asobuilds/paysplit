@@ -36,6 +36,7 @@ export function SimulatePayCycleForm({ onSuccess }: SimulatePayCycleFormProps) {
       const res = await fetch("/api/paycycle/trigger", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({ grossAmountKobo }),
       });
 

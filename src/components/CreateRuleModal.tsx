@@ -37,7 +37,7 @@ const initialState = {
 };
 
 const fieldClass =
-  "border-white/10 bg-white/5 text-white placeholder:text-gray-500 focus-visible:ring-purple-400/30";
+  "w-full border-white/10 bg-white/5 text-white placeholder:text-gray-500 focus-visible:ring-purple-400/30";
 
 export function CreateRuleModal() {
   const router = useRouter();
@@ -84,6 +84,7 @@ export function CreateRuleModal() {
       const response = await fetch("/api/rules", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({
           type: form.type,
           value,
@@ -120,7 +121,7 @@ export function CreateRuleModal() {
           Create Rule
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[90vh] overflow-y-auto border-white/10 bg-[#0a0f1c]/95 text-white shadow-[0_24px_80px_-20px_rgba(0,0,0,0.85)] backdrop-blur-2xl">
+      <DialogContent className="mx-auto max-h-[90vh] w-full max-w-md overflow-y-auto border-white/10 bg-[#0a0f1c]/95 p-4 text-white shadow-[0_24px_80px_-20px_rgba(0,0,0,0.85)] backdrop-blur-2xl sm:p-6">
         <DialogHeader>
           <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-purple-400/20 bg-purple-400/10 text-purple-300">
             <Sparkles className="h-5 w-5" />
@@ -131,7 +132,7 @@ export function CreateRuleModal() {
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4 pb-8 mb-8">
           <div className="space-y-2">
             <Label htmlFor="type" className="text-gray-300">
               Type
@@ -144,7 +145,7 @@ export function CreateRuleModal() {
             >
               <SelectTrigger
                 id="type"
-                className="border-white/10 bg-white/5 text-white focus:ring-purple-400/30"
+                className="w-full border-white/10 bg-white/5 text-white focus:ring-purple-400/30"
               >
                 <SelectValue placeholder="Select a type" />
               </SelectTrigger>

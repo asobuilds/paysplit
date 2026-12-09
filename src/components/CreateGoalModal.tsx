@@ -25,7 +25,7 @@ const initialState = {
 };
 
 const fieldClass =
-  "border-white/10 bg-white/5 text-white placeholder:text-gray-500 focus-visible:ring-emerald-400/30";
+  "w-full border-white/10 bg-white/5 text-white placeholder:text-gray-500 focus-visible:ring-emerald-400/30";
 
 export function CreateGoalModal() {
   const router = useRouter();
@@ -63,6 +63,7 @@ export function CreateGoalModal() {
       const response = await fetch("/api/goals", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({
           name: form.name.trim(),
           targetAmount: Math.round(ngn * 100), // NGN -> kobo
@@ -96,7 +97,7 @@ export function CreateGoalModal() {
           New Goal
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[90vh] overflow-y-auto border-white/10 bg-[#0a0f1c]/95 text-white backdrop-blur-2xl">
+      <DialogContent className="mx-auto max-h-[90vh] w-full max-w-md overflow-y-auto border-white/10 bg-[#0a0f1c]/95 p-4 text-white backdrop-blur-2xl sm:p-6">
         <DialogHeader>
           <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-300">
             <PiggyBank className="h-5 w-5" />
@@ -107,7 +108,7 @@ export function CreateGoalModal() {
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4 pb-8 mb-8">
           <div className="space-y-2">
             <Label htmlFor="goalName" className="text-gray-300">
               Goal Name

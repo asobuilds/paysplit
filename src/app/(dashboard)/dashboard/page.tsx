@@ -117,7 +117,7 @@ export default async function DashboardPage() {
   return (
     <div className="flex flex-col w-full min-h-screen">
       {/* 1 + 2. Hero + Stat Cards with scoped background image and gradient fade */}
-      <div className="relative isolate overflow-hidden w-full pt-20 pb-48">
+      <div className="relative isolate overflow-hidden w-full py-12 md:py-20 pb-48">
         <Image
           src="/images/desk-calculator.jpg"
           fill
@@ -136,7 +136,7 @@ export default async function DashboardPage() {
                 Autopilot active
               </span>
 
-              <h1 className="mt-5 max-w-2xl bg-gradient-to-r from-emerald-400 to-purple-500 bg-clip-text text-5xl font-bold tracking-tight text-transparent sm:text-5xl">
+              <h1 className="mt-5 max-w-2xl bg-gradient-to-r from-emerald-400 to-purple-500 bg-clip-text text-3xl font-bold tracking-tight text-transparent md:text-5xl">
                 PaySplit. Your salary, on autopilot.
               </h1>
               <p className="mt-4 max-w-xl text-base leading-relaxed text-gray-400">
@@ -146,7 +146,7 @@ export default async function DashboardPage() {
             </div>
           </Reveal>
 
-          <Stagger className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          <Stagger className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {stats.map((stat) => (
               <StaggerItem key={stat.label} className="h-full">
                 <StatCard {...stat} />
