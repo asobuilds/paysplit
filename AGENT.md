@@ -98,11 +98,11 @@ The authenticated shell lives in `src/app/(dashboard)/layout.tsx`.
 - **Scoped background images:** background photos belong to a specific hero, never the whole layout. Wrap hero content in:
 
   ```tsx
-  <div className="relative isolate overflow-hidden w-full pb-24 pt-16">
+  <div className="relative isolate overflow-hidden w-full pb-6 pt-8">
     <Image src="/images/<asset>.jpg" fill priority
-      className="object-cover object-center z-0 opacity-70" alt="..." />
-    <div className="absolute inset-0 z-0 bg-black/40" />
-    <div className="absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-t from-[#09090b] via-[#09090b]/60 to-transparent z-0 pointer-events-none" />
+      className="object-cover object-center opacity-70" alt="..." />
+    <div className="absolute inset-0 z-0 bg-black/20" />
+    <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-[#09090b] to-transparent z-0 pointer-events-none" />
     <div className="relative z-10 ..."> {/* content */} </div>
   </div>
   ```

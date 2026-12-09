@@ -222,6 +222,12 @@ PaySplit is designed to feel like a premium fintech product, not a CRUD dashboar
 - **Motion with purpose.** Framer Motion reveals and staggers guide the eye; hover lift + soft emerald glow signal interactivity.
 - **Layout rhythm.** Scoped image heroes → gradient fade → solid dark content sections → distinct layered footer.
 
+
+
+## UI/UX
+
+Hero sections use scoped background images with a compact `h-24` gradient fade (`from-[#09090b] to-transparent`) to maximize image visibility while maintaining a seamless transition into the dark grid below. Glassmorphism cards use `bg-black/20` overlays so the photography remains vibrant. Page wrappers retain `pb-32` to prevent clipping when scrolled, and card grids pull up with minimal top padding (`pt-4`) so the first card is visible immediately on load.
+
 ---
 
 ## Security & Financial Integrity

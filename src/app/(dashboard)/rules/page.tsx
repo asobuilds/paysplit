@@ -72,7 +72,7 @@ export default async function RulesPage() {
   return (
     <div className="flex flex-col w-full pb-32">
       {/* Hero */}
-      <div className="relative isolate w-full overflow-hidden pt-8 pb-12">
+      <div className="relative isolate w-full overflow-hidden pt-8 pb-6">
         <Image
           src="/images/naira-notes.jpg"
           fill
@@ -80,8 +80,8 @@ export default async function RulesPage() {
           alt="Naira Background"
           priority
         />
-        <div className="absolute inset-0 z-0 bg-black/40" />
-        <div className="absolute bottom-0 left-0 right-0 h-64 bg-gradient-to-t from-[#09090b] via-[#09090b]/60 to-transparent z-0 pointer-events-none" />
+        <div className="absolute inset-0 z-0 bg-black/20" />
+        <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-[#09090b] to-transparent z-0 pointer-events-none" />
 
         <div className="relative z-10 mx-auto w-full max-w-6xl px-4 md:px-8">
           <Reveal>
@@ -109,7 +109,7 @@ export default async function RulesPage() {
       </div>
 
       {/* Rules grid on solid dark background */}
-      <div className="relative z-10 w-full bg-[#09090b] px-4 pt-8 pb-20 mt-0 md:px-8">
+      <div className="relative z-10 w-full bg-[#09090b] px-4 pt-4 pb-20 mt-0 md:px-8">
         <div className="mx-auto w-full max-w-6xl">
           {rules.length === 0 ? (
             <GlassCard className="p-12">
