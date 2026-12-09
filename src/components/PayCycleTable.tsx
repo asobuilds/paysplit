@@ -6,9 +6,12 @@ import {
   Activity,
   ChevronDown,
   ChevronUp,
+  Download,
   Landmark,
   ReceiptText,
 } from "lucide-react";
+
+import { exportToCSV } from "@/lib/export-csv";
 
 import {
   Table,
@@ -70,6 +73,23 @@ export function PayCycleTable({ payCycles }: PayCycleTableProps) {
 
   const isOpen = (id: string) => openId === id;
 
+  function handleExportCSV() {
+    const rows = payCycles.map((cycle) => ({
+      Date: new Date(cycle.createdAt).toLocaleDateString("en-NG", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      }),
+      "Gross Amount (NGN)": (cycle.grossAmount / 100).toFixed(2),
+      Status: cycle.status,
+      Splits: cycle.splits.map((s) => {
+        const name = s.destinationName ?? s.rule?.destinationName ?? "Unknown";
+        return `${name}: NGN ${(s.amount / 100).toFixed(2)}`;
+      }).join("; "),
+    }));
+    exportToCSV(rows, `paysplit-history-${new Date().toISOString().slice(0, 10)}.csv`);
+  }
+
   return (
     <GlassCard className="overflow-hidden p-0" id="history">
       <div className="flex items-center justify-between border-b border-white/10 px-6 py-5">
@@ -86,9 +106,21 @@ export function PayCycleTable({ payCycles }: PayCycleTableProps) {
             </p>
           </div>
         </div>
-        <span className="hidden rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-gray-400 sm:inline-flex">
-          {payCycles.length} {payCycles.length === 1 ? "cycle" : "cycles"}
-        </span>
+        <div className="flex items-center gap-3">
+          <span className="hidden rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-gray-400 sm:inline-flex">
+            {payCycles.length} {payCycles.length === 1 ? "cycle" : "cycles"}
+          </span>
+          {payCycles.length > 0 && (
+            <button
+              type="button"
+              onClick={handleExportCSV}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/30 bg-emerald-400/10 px-3 py-1.5 text-xs font-medium text-emerald-300 transition-all hover:bg-emerald-400/20 hover:shadow-[0_0_12px_rgba(16,185,129,0.25)]"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Export CSV
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="overflow-x-auto">
