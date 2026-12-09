@@ -72,7 +72,7 @@ export default async function RulesPage() {
   return (
     <div className="flex flex-col w-full bg-[#09090b]">
       {/* Hero */}
-      <div className="relative isolate w-full overflow-hidden pt-16 pb-6">
+      <div className="relative isolate w-full overflow-hidden py-24 min-h-[400px]">
         <Image
           src="/images/naira-notes.jpg"
           fill
@@ -80,7 +80,7 @@ export default async function RulesPage() {
           alt="Naira Background"
           priority
         />
-        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#09090b] to-transparent z-0 pointer-events-none" />
+        <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-[#09090b] to-transparent z-0 pointer-events-none" />
 
         <div className="relative z-10 mx-auto w-full max-w-7xl px-4 md:px-8">
           <Reveal>
