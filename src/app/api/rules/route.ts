@@ -67,24 +67,19 @@ export async function POST(request: Request) {
   const { userId } = session;
 
   try {
-    await prisma.user.upsert({
+    const user = await prisma.user.findUnique({
       where: { id: userId },
-      update: {
-        email: "user@paysplit.ng",
-        password: "password123",
-      },
-      create: {
-        id: userId,
-        email: "user@paysplit.ng",
-        name: "User",
-        password: "password123",
-      },
+      select: { id: true },
     });
+
+    if (!user) {
+      return NextResponse.json({ error: "User not found" }, { status: 404 });
+    }
 
     const rule = await prisma.rule.create({
       data: {
         ...parsed.data,
-        userId,
+        userId: user.id,
       },
     });
 
