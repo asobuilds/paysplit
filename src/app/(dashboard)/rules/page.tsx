@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import {
   Banknote,
   Percent,
@@ -16,6 +16,8 @@ import {
   StaggerItem,
 } from "@/components/motion/Reveal";
 import { GlassCard } from "@/components/ui/GlassCard";
+import { prisma } from "@/lib/prisma";
+import { getSession } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +32,7 @@ interface Rule {
   destinationBank: string;
   priority: number;
   active: boolean;
-  createdAt: string;
+  createdAt: Date;
 }
 
 function formatNaira(kobo: number) {
@@ -40,7 +42,7 @@ function formatNaira(kobo: number) {
   }).format(kobo / 100);
 }
 
-function describeRule(rule: Rule) {
+function describeRule(rule: Pick<Rule, "type" | "value">) {
   if (rule.type === "PERCENTAGE") {
     // Stored as basis points (100 = 1%).
     return `${rule.value / 100}% of salary`;
@@ -55,41 +57,22 @@ function maskAccount(account: string) {
   return `•••• ${trimmed.slice(-4)}`;
 }
 
-async function getRules(): Promise<Rule[] | null> {
-  try {
-    const baseUrl =
-      process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
-
-    // Server-side fetches do NOT forward the browser's cookies automatically.
-    // Forward the session cookie so the /api/rules GET auth check passes.
-    const cookieStore = await cookies();
-    const cookieHeader = cookieStore
-      .getAll()
-      .map((cookie) => `${cookie.name}=${cookie.value}`)
-      .join("; ");
-
-    const response = await fetch(`${baseUrl}/api/rules`, {
-      cache: "no-store",
-      headers: cookieHeader ? { cookie: cookieHeader } : undefined,
-    });
-
-    if (!response.ok) {
-      return null;
-    }
-
-    return response.json();
-  } catch {
-    return null;
-  }
-}
-
 export default async function RulesPage() {
-  const rules = await getRules();
+  const session = await getSession();
+
+  if (!session) {
+    redirect("/login");
+  }
+
+  const rules = await prisma.rule.findMany({
+    where: { userId: session.userId, active: true },
+    orderBy: { priority: "asc" },
+  });
 
   return (
-    <div className="flex flex-col w-full">
+    <div className="flex flex-col w-full pb-32">
       {/* Hero */}
-      <div className="relative isolate w-full overflow-hidden pt-8 pb-8">
+      <div className="relative isolate w-full overflow-hidden pt-8 pb-12">
         <Image
           src="/images/naira-notes.jpg"
           fill
@@ -126,18 +109,9 @@ export default async function RulesPage() {
       </div>
 
       {/* Rules grid on solid dark background */}
-      <div className="relative z-10 w-full bg-[#09090b] px-4 pt-6 pb-20 mt-0 md:px-8">
+      <div className="relative z-10 w-full bg-[#09090b] px-4 pt-8 pb-20 mt-0 md:px-8">
         <div className="mx-auto w-full max-w-6xl">
-          {rules === null ? (
-            <GlassCard className="border-red-400/20 bg-red-500/5 p-6">
-              <p className="text-sm font-medium text-red-300">
-                We couldn&apos;t load your rules right now.
-              </p>
-              <p className="mt-1 text-sm text-gray-400">
-                Please refresh the page to try again.
-              </p>
-            </GlassCard>
-          ) : rules.length === 0 ? (
+          {rules.length === 0 ? (
             <GlassCard className="p-12">
               <div className="mx-auto flex max-w-sm flex-col items-center gap-3 text-center">
                 <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-purple-400/20 bg-purple-400/10 text-purple-300">
