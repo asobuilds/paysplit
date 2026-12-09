@@ -67,26 +67,28 @@ export default function MarketingPage() {
           <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#070b14] to-transparent z-0 pointer-events-none" />
         </div>
 
-        <div className="flex flex-col items-center justify-center text-center max-w-4xl mx-auto gap-8 md:gap-10 relative z-10 px-4 pt-20 pb-16 animate-in fade-in duration-1000">
-          <div className="w-fit max-w-3xl mx-auto bg-black/60 backdrop-blur-xl border border-white/10 rounded-3xl px-6 py-6 md:px-12 md:py-8 shadow-2xl animate-in slide-in-from-bottom-8 duration-700 delay-100">
-            <h1 className="bg-clip-text text-transparent bg-gradient-to-br from-emerald-300 via-cyan-400 to-blue-600 text-4xl md:text-6xl lg:text-7xl font-extrabold tracking-tight leading-tight">
+        <div className="flex flex-col items-center justify-center text-center max-w-4xl mx-auto gap-6 md:gap-8 relative z-10 px-4 pt-32 pb-24 animate-in fade-in duration-1000">
+          <div className="animate-in slide-in-from-bottom-8 duration-700 delay-100">
+            <h1 className="text-4xl md:text-6xl lg:text-7xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-emerald-300 via-cyan-400 to-blue-500 drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)]">
               Stop managing your money. Start architecting your legacy.
             </h1>
           </div>
 
-          <div className="flex flex-wrap justify-center gap-3 md:gap-4 animate-in slide-in-from-bottom-8 duration-700 delay-300">
-            {BADGES.map((badge) => (
-              <span
-                key={badge}
-                className="bg-black/50 backdrop-blur-md border border-white/20 px-5 py-2.5 rounded-full text-sm md:text-base font-medium text-white shadow-lg transition-all hover:bg-white/20 hover:scale-105 hover:-translate-y-1"
-              >
-                {badge}
+          <div className="flex flex-wrap justify-center gap-4 md:gap-8 animate-in slide-in-from-bottom-8 duration-700 delay-300">
+            {BADGES.map((badge, i) => (
+              <span key={badge} className="flex items-center gap-4 md:gap-8">
+                <span className="text-white font-semibold text-lg md:text-xl tracking-wide drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
+                  {badge}
+                </span>
+                {i < BADGES.length - 1 && (
+                  <span className="text-emerald-400 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">•</span>
+                )}
               </span>
             ))}
           </div>
 
-          <div className="w-fit max-w-2xl mx-auto bg-black/60 backdrop-blur-xl border border-white/10 rounded-2xl px-6 py-5 md:px-8 md:py-6 shadow-xl animate-in slide-in-from-bottom-8 duration-700 delay-500">
-            <p className="text-gray-200 text-base md:text-lg leading-relaxed text-balance">
+          <div className="animate-in slide-in-from-bottom-8 duration-700 delay-500">
+            <p className="text-gray-100 text-lg md:text-2xl max-w-3xl mx-auto leading-relaxed drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] font-medium text-balance">
               Your salary is a river of potential. Without a defined path, it evaporates into daily noise. PaySplit acts as your financial gravity. The moment your paycheck lands, we instantly split it—routing funds to your investments, securing your bills, and supporting your loved ones. Before you can even swipe. No spreadsheets. No manual transfers. Just pure, automated intention.
             </p>
           </div>
@@ -94,13 +96,13 @@ export default function MarketingPage() {
           <div className="flex flex-col sm:flex-row justify-center gap-4 mt-2 animate-in slide-in-from-bottom-8 duration-700 delay-700">
             <a
               href="/signup"
-              className="bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-lg py-4 px-10 rounded-full transition-all shadow-[0_0_30px_rgba(16,185,129,0.5)] hover:shadow-[0_0_40px_rgba(16,185,129,0.8)] hover:-translate-y-1"
+              className="bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-lg py-3 px-8 rounded-full transition-all shadow-[0_0_20px_rgba(16,185,129,0.6)] hover:shadow-[0_0_30px_rgba(16,185,129,0.9)] hover:-translate-y-1"
             >
               Get Started
             </a>
             <a
               href="/learn-more"
-              className="bg-white/5 backdrop-blur-md border border-white/20 text-white font-semibold text-lg py-4 px-10 rounded-full hover:bg-white/10 transition-all hover:-translate-y-1"
+              className="bg-transparent border-2 border-white/50 text-white font-semibold text-lg py-3 px-8 rounded-full hover:bg-white/10 transition-all hover:-translate-y-1 drop-shadow-md"
             >
               Learn More
             </a>
