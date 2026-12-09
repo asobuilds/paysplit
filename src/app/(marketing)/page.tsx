@@ -45,7 +45,7 @@ const PIPELINE = [
   },
 ];
 
-const BADGES = ["Rent", "Investments", "Family", "Dreams"];
+const BADGES = ["Rent", "Family", "Investments", "Dreams"];
 
 export default function MarketingPage() {
   return (
@@ -69,8 +69,8 @@ export default function MarketingPage() {
 
         <div className="relative z-10 flex flex-col items-center justify-center text-center max-w-4xl mx-auto gap-6 md:gap-8">
           <div className="inline-block bg-black/50 backdrop-blur-md border border-white/10 rounded-2xl px-6 py-4 md:px-10 md:py-6 shadow-2xl animate-in fade-in slide-in-from-bottom-8 duration-700">
-            <h1 className="bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-500 text-4xl md:text-6xl font-extrabold tracking-tight">
-              Keep the promises you made to yourself.
+            <h1 className="bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-500 text-4xl md:text-6xl font-extrabold tracking-tight max-w-4xl mx-auto text-balance">
+              Stop managing your money. Start architecting your legacy.
             </h1>
           </div>
 
@@ -87,8 +87,7 @@ export default function MarketingPage() {
 
           <div className="inline-block bg-black/50 backdrop-blur-md border border-white/10 rounded-xl px-6 py-4 shadow-xl animate-in fade-in slide-in-from-bottom-12 duration-1000">
             <p className="max-w-2xl mx-auto text-center text-gray-200 text-base md:text-lg">
-              Your salary arrives and immediately routes to where it matters. No
-              manual transfers. Just effortless automation.
+              Your salary is a river of potential. Without a defined path, it evaporates into daily noise. PaySplit acts as your financial gravity. The moment your paycheck lands, we instantly split it—routing funds to your investments, securing your bills, and supporting your loved ones. Before you can even swipe. No spreadsheets. No manual transfers. Just pure, automated intention.
             </p>
           </div>
 
