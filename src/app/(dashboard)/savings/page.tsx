@@ -172,9 +172,9 @@ export default async function SavingsPage() {
   );
 
   return (
-    <div className="flex flex-col min-h-screen pb-32">
+    <div className="flex flex-col pb-32">
       {/* Hero */}
-      <div className="relative isolate w-full overflow-hidden py-12 md:py-20">
+      <div className="relative isolate w-full overflow-hidden pt-8 pb-8">
         <Image
           src="/images/lagos-market.jpg"
           fill
@@ -211,7 +211,7 @@ export default async function SavingsPage() {
       </div>
 
       {/* Goals grid on solid dark background */}
-      <div className="relative z-10 w-full bg-[#09090b] px-4 pt-8 pb-32 mt-0 md:px-8">
+      <div className="relative z-10 w-full bg-[#09090b] px-4 pt-6 pb-20 mt-0 md:px-8">
         <div className="mx-auto w-full max-w-6xl space-y-8">
           {goals.length === 0 ? (
             <GlassCard className="p-12">

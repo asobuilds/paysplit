@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { z } from "zod";
 
+export const dynamic = "force-dynamic";
+
 const createGoalSchema = z.object({
   name: z.string().min(1),
   // Money is stored in kobo (integer), never floats.
@@ -18,6 +20,15 @@ export async function GET() {
   }
 
   const { userId } = session;
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true },
+  });
+
+  if (!user) {
+    return NextResponse.json({ error: "User not found" }, { status: 404 });
+  }
 
   try {
     const goals = await prisma.goal.findMany({

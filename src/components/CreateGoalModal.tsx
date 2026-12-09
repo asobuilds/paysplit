@@ -78,8 +78,8 @@ export function CreateGoalModal() {
 
       toast.success("Savings goal created");
       setForm(initialState);
-      setOpen(false);
       router.refresh();
+      setOpen(false);
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Failed to create goal"

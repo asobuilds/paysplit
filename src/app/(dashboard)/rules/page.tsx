@@ -87,9 +87,9 @@ export default async function RulesPage() {
   const rules = await getRules();
 
   return (
-    <div className="flex flex-col min-h-screen pb-32 w-full">
+    <div className="flex flex-col w-full">
       {/* Hero */}
-      <div className="relative isolate w-full overflow-hidden py-12 md:py-20">
+      <div className="relative isolate w-full overflow-hidden pt-8 pb-8">
         <Image
           src="/images/naira-notes.jpg"
           fill
@@ -126,7 +126,7 @@ export default async function RulesPage() {
       </div>
 
       {/* Rules grid on solid dark background */}
-      <div className="relative z-10 w-full bg-[#09090b] px-4 pt-8 pb-32 mt-0 md:px-8">
+      <div className="relative z-10 w-full bg-[#09090b] px-4 pt-6 pb-20 mt-0 md:px-8">
         <div className="mx-auto w-full max-w-6xl">
           {rules === null ? (
             <GlassCard className="border-red-400/20 bg-red-500/5 p-6">

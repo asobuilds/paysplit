@@ -102,8 +102,8 @@ export function CreateRuleModal() {
 
       toast.success("Rule created successfully");
       setForm(initialState);
-      setOpen(false);
       router.refresh();
+      setOpen(false);
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Failed to create rule"

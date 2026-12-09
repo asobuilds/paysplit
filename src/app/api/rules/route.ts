@@ -25,6 +25,15 @@ export async function GET() {
 
   const { userId } = session;
 
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true },
+  });
+
+  if (!user) {
+    return NextResponse.json({ error: "User not found" }, { status: 404 });
+  }
+
   try {
     const rules = await prisma.rule.findMany({
       where: { userId, active: true },
