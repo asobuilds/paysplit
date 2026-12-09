@@ -174,7 +174,7 @@ export default async function SavingsPage() {
   return (
     <div className="flex flex-col w-full bg-[#09090b]">
       {/* Hero */}
-      <div className="relative isolate w-full overflow-hidden py-24 min-h-[400px]">
+      <div className="relative isolate w-full overflow-hidden py-8 min-h-[400px]">
         <Image
           src="/images/lagos-market.jpg"
           fill

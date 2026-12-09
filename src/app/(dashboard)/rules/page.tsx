@@ -72,7 +72,7 @@ export default async function RulesPage() {
   return (
     <div className="flex flex-col w-full bg-[#09090b]">
       {/* Hero */}
-      <div className="relative isolate w-full overflow-hidden py-24 min-h-[400px]">
+      <div className="relative isolate w-full overflow-hidden py-8 min-h-[400px]">
         <Image
           src="/images/naira-notes.jpg"
           fill
@@ -109,7 +109,7 @@ export default async function RulesPage() {
 
       {/* Rules grid */}
       {rules.length === 0 ? (
-        <div className="w-full max-w-7xl mx-auto px-4 md:px-8 mt-8 pb-32">
+        <div className="w-full max-w-7xl mx-auto px-4 md:px-8 mt-4 pb-32">
           <GlassCard className="p-12">
             <div className="mx-auto flex max-w-sm flex-col items-center gap-3 text-center">
               <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-purple-400/20 bg-purple-400/10 text-purple-300">
@@ -125,7 +125,7 @@ export default async function RulesPage() {
           </GlassCard>
         </div>
       ) : (
-        <Stagger className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-7xl mx-auto px-4 md:px-8 mt-8 pb-32">
+        <Stagger className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-7xl mx-auto px-4 md:px-8 mt-4 pb-32">
           {rules.map((rule) => {
             const Icon = rule.type === "PERCENTAGE" ? Percent : Banknote;
 
