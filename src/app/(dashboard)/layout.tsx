@@ -21,7 +21,7 @@ export default async function DashboardLayout({
 
   return (
     <div className="dark min-h-screen flex flex-col bg-[#09090b] font-sans text-white">
-      <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#09090b]/80 backdrop-blur-md">
+      <nav className="sticky top-0 z-50 w-full bg-[#09090b]/80 backdrop-blur-md border-b border-white/5">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6 py-3">
           <Link
             href="/"

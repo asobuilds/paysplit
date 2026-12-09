@@ -12,7 +12,7 @@ export default function MarketingLayout({
         <div className="absolute bottom-0 right-1/4 h-96 w-96 rounded-full bg-purple-500/10 blur-[120px]" />
       </div>
 
-      <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#070b14]/70 backdrop-blur-md">
+      <nav className="sticky top-0 z-50 w-full bg-[#09090b]/80 backdrop-blur-md border-b border-white/5">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
           <Link
             href="/"
