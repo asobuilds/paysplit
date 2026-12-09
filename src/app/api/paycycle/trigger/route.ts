@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod"
 import { prisma } from "@/lib/prisma";
 import { calculateSplits } from "@/lib/split-engine";
 import { initiateTransfer } from "@/lib/paystack";
@@ -189,7 +190,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(result, { status: 200 });
   } catch (error) {
-    console.error("Database operation failed:", error instanceof Error ? error.message : "Unknown error");
+      console.error("DATABASE ERROR:", error);
     return NextResponse.json(
       { error: "Internal Server Error" },
       { status: 500 }

@@ -1,12 +1,18 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { verifyPassword, createSession } from "@/lib/auth";
+import { z } from "zod";
+import { verifyPassword, createSession } from "@/lib/auth"
 
 export async function POST(request: Request) {
   let body: unknown;
 
   try {
     body = await request.json();
+
+const loginUserSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(8),
+})
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }

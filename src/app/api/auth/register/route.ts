@@ -1,7 +1,14 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { hashPassword, createSession } from "@/lib/auth";
+import { z } from "zod";
+import { hashPassword, createSession } from "@/lib/auth"
 
+
+const registerUserSchema = z.object({
+  name: z.string().min(1),
+  email: z.string().email(),
+  password: z.string().min(8),
+})
 export async function POST(req: Request) {
   try {
     const { name, email, password } = await req.json();

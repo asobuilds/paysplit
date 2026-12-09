@@ -24,6 +24,7 @@ export async function GET() {
   }
 
   const { userId } = session;
+  // Ensure userId is available for DB queries
 
   const user = await prisma.user.findUnique({
     where: { id: userId },
@@ -74,6 +75,7 @@ export async function POST(request: Request) {
   }
 
   const { userId } = session;
+  // Ensure userId is available for DB queries
 
   try {
     const user = await prisma.user.findUnique({
