@@ -13,7 +13,6 @@ export async function POST(request: Request) {
 
   const { email, password } = body as { email: string; password: string };
 
-  console.log("Login attempt for:", email);
 
   if (!email || !password) {
     return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
@@ -25,7 +24,6 @@ export async function POST(request: Request) {
       where: { email },
     });
 
-    console.log("User found:", !!user);
 
     if (!user) {
       return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
@@ -34,7 +32,6 @@ export async function POST(request: Request) {
     // Verify password
     const isValid = await verifyPassword(password, user.password as string);
 
-    console.log("Password match:", isValid);
 
     if (!isValid) {
       return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
@@ -45,7 +42,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ success: true, user: { id: user.id, email } });
   } catch (error) {
-    console.error("Login Error:", error);
-    return NextResponse.json({ error: error instanceof Error ? error.message : "Login failed" }, { status: 500 });
+    console.error("Database operation failed:", error instanceof Error ? error.message : "Unknown error");
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }

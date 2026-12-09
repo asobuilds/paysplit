@@ -178,8 +178,8 @@ export async function POST(req: NextRequest) {
 
         results.push({ userId, status: finalStatus });
       } catch (userError) {
-        console.error(`[Cron] Error processing user ${userId}:`, userError);
-        results.push({ userId, status: "failed", error: (userError as Error).message });
+        console.error("Database operation failed:", userError instanceof Error ? userError.message : "Unknown error");
+        results.push({ userId, status: "failed", error: "Internal Server Error" });
       }
     }
 
@@ -188,9 +188,9 @@ export async function POST(req: NextRequest) {
       results,
     }, { status: 200 });
   } catch (error) {
-    console.error("[Cron] Fatal error:", error);
+    console.error("Database operation failed:", error instanceof Error ? error.message : "Unknown error");
     return NextResponse.json(
-      { error: (error as Error).message || "Internal server error" },
+      { error: "Internal Server Error" },
       { status: 500 }
     );
   }

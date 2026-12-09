@@ -14,13 +14,12 @@ export async function POST(req: Request) {
 
     await createSession(user.id);
     return NextResponse.json({ success: true });
-  } catch (error: any) {
-    console.error("Registration Error:", error);
+  } catch (error: unknown) {
+    console.error("Database operation failed:", error instanceof Error ? error.message : "Unknown error");
     // Prisma P2002 = Unique constraint failed (email already exists)
-    if (error.code === 'P2002') {
+    if (typeof error === "object" && error !== null && "code" in error && (error as { code?: unknown }).code === "P2002") {
       return NextResponse.json({ error: "Email already exists" }, { status: 400 });
     }
-    // Return the actual error message to the frontend
-    return NextResponse.json({ error: error.message || "Registration failed" }, { status: 400 });
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }

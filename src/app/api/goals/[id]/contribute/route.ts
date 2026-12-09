@@ -71,9 +71,9 @@ export async function POST(
 
     return NextResponse.json({ goal, transfer });
   } catch (error) {
-    console.error("Error contributing to goal:", error);
+    console.error("Database operation failed:", error instanceof Error ? error.message : "Unknown error");
     return NextResponse.json(
-      { error: "Failed to contribute to goal" },
+      { error: "Internal Server Error" },
       { status: 500 }
     );
   }

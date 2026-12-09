@@ -189,12 +189,9 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(result, { status: 200 });
   } catch (error) {
-    console.error("[PayCycle] Error:", error);
+    console.error("Database operation failed:", error instanceof Error ? error.message : "Unknown error");
     return NextResponse.json(
-      {
-        error:
-          error instanceof Error ? error.message : "Internal server error",
-      },
+      { error: "Internal Server Error" },
       { status: 500 }
     );
   }
