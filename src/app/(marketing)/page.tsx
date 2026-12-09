@@ -66,11 +66,11 @@ export default function MarketingPage() {
         </div>
 
         <div className="relative z-10 flex flex-col items-center justify-center w-full">
-          <h1 className="text-5xl md:text-7xl leading-tight text-center mb-8">
-            <span className="block text-transparent bg-clip-text bg-gradient-to-r from-pink-400 via-rose-400 to-red-500 font-extrabold tracking-tight drop-shadow-2xl animate-in fade-in slide-in-from-bottom-8 duration-700 ease-out fill-mode-both">
+          <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight leading-tight text-center mb-8">
+            <span className="block text-transparent bg-clip-text bg-gradient-to-r from-slate-200 via-white to-slate-400 drop-shadow-[0_4px_15px_rgba(0,0,0,0.9)] animate-[fade-up_0.8s_ease-out_forwards] opacity-0">
               Stop managing your money.
             </span>
-            <span className="block text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-500 font-extrabold tracking-tight drop-shadow-2xl animate-in fade-in slide-in-from-bottom-12 duration-1000 ease-out delay-200 fill-mode-both">
+            <span className="block text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-500 drop-shadow-[0_4px_15px_rgba(0,0,0,0.9)] animate-[fade-up_0.8s_ease-out_0.3s_forwards] opacity-0">
               Start architecting your legacy.
             </span>
           </h1>
