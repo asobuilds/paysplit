@@ -53,7 +53,7 @@ export default function MarketingPage() {
       {/* Hero */}
       <motion.section
         {...reveal}
-        className="relative min-h-screen flex flex-col justify-center items-center overflow-hidden px-6"
+        className="relative min-h-[calc(100vh-80px)] flex flex-col items-center justify-center overflow-hidden px-4 pt-10 pb-10"
       >
         <div className="absolute inset-0 z-0">
           <Image
@@ -67,42 +67,36 @@ export default function MarketingPage() {
           <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#070b14] to-transparent z-0 pointer-events-none" />
         </div>
 
-        <div className="flex flex-col items-center justify-center text-center max-w-4xl mx-auto gap-6 md:gap-8 relative z-10 px-4 pt-32 pb-24 animate-in fade-in duration-1000">
-          <div className="animate-in slide-in-from-bottom-8 duration-700 delay-100">
-            <h1 className="text-4xl md:text-6xl lg:text-7xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-emerald-300 via-cyan-400 to-blue-500 drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)]">
-              Stop managing your money. Start architecting your legacy.
-            </h1>
-          </div>
+        <div className="relative z-10 flex flex-col items-center justify-center w-full">
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-emerald-300 via-cyan-400 to-blue-500 drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)] max-w-4xl text-center mb-6 animate-in fade-in slide-in-from-bottom-8 duration-1000">
+            Stop managing your money. Start architecting your legacy.
+          </h1>
 
-          <div className="flex flex-wrap justify-center gap-4 md:gap-8 animate-in slide-in-from-bottom-8 duration-700 delay-300">
-            {BADGES.map((badge, i) => (
-              <span key={badge} className="flex items-center gap-4 md:gap-8">
-                <span className="text-white font-semibold text-lg md:text-xl tracking-wide drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
-                  {badge}
-                </span>
-                {i < BADGES.length - 1 && (
-                  <span className="text-emerald-400 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">•</span>
-                )}
-              </span>
-            ))}
-          </div>
-
-          <div className="animate-in slide-in-from-bottom-8 duration-700 delay-500">
-            <p className="text-gray-100 text-lg md:text-2xl max-w-3xl mx-auto leading-relaxed drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] font-medium text-balance">
+          <div className="w-full max-w-3xl mx-auto bg-black/50 backdrop-blur-xl border border-white/10 rounded-3xl p-6 md:p-8 shadow-2xl flex flex-col gap-6 mb-8 animate-in fade-in slide-in-from-bottom-12 duration-1000 delay-200">
+            <div className="flex flex-wrap justify-center items-center gap-3 md:gap-4 text-white font-semibold text-sm md:text-base tracking-wide">
+              <span>Rent</span>
+              <span className="text-emerald-400">•</span>
+              <span>Family</span>
+              <span className="text-emerald-400">•</span>
+              <span>Investments</span>
+              <span className="text-emerald-400">•</span>
+              <span>Dreams</span>
+            </div>
+            <p className="text-gray-200 text-sm md:text-base lg:text-lg leading-relaxed text-balance text-center">
               Your salary is a river of potential. Without a defined path, it evaporates into daily noise. PaySplit acts as your financial gravity. The moment your paycheck lands, we instantly split it—routing funds to your investments, securing your bills, and supporting your loved ones. Before you can even swipe. No spreadsheets. No manual transfers. Just pure, automated intention.
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row justify-center gap-4 mt-2 animate-in slide-in-from-bottom-8 duration-700 delay-700">
+          <div className="flex flex-col sm:flex-row justify-center gap-4 w-full animate-in fade-in slide-in-from-bottom-16 duration-1000 delay-400">
             <a
               href="/signup"
-              className="bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-lg py-3 px-8 rounded-full transition-all shadow-[0_0_20px_rgba(16,185,129,0.6)] hover:shadow-[0_0_30px_rgba(16,185,129,0.9)] hover:-translate-y-1"
+              className="bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-lg py-3 px-8 rounded-full shadow-[0_0_20px_rgba(16,185,129,0.5)] transition-all hover:-translate-y-1 text-center"
             >
               Get Started
             </a>
             <a
               href="/learn-more"
-              className="bg-transparent border-2 border-white/50 text-white font-semibold text-lg py-3 px-8 rounded-full hover:bg-white/10 transition-all hover:-translate-y-1 drop-shadow-md"
+              className="bg-white/5 border border-white/20 text-white font-semibold text-lg py-3 px-8 rounded-full hover:bg-white/10 transition-all hover:-translate-y-1 text-center"
             >
               Learn More
             </a>
