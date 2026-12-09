@@ -5,6 +5,7 @@ import { Sparkles, TrendingUp, Wallet, Zap, ExternalLink } from "lucide-react";
 
 import { PayCycleTable } from "@/components/PayCycleTable";
 import { SimulatePayCycleForm } from "@/components/SimulatePayCycleForm";
+import { calculateSplits } from "@/lib/split-engine";
 import {
   Reveal,
   Stagger,
@@ -17,6 +18,19 @@ import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
+
+interface RuleInput {
+  id: string;
+  type: "PERCENTAGE" | "FIXED" | "HYBRID";
+  value: number;
+  destinationName: string;
+  priority: number;
+}
+
+interface SimulatePayCycleFormProps {
+  rules: RuleInput[];
+  onSuccess?: () => void;
+}
 
 interface StatCardProps {
   label: string;
@@ -73,13 +87,16 @@ export default async function DashboardPage() {
 
   const { userId } = session;
 
-  const [payCycles, activeRules] = await Promise.all([
+  const [payCycles, rules] = await Promise.all([
     prisma.payCycle.findMany({
       where: { userId },
       include: { splits: { include: { rule: true } } },
       orderBy: { createdAt: "desc" },
     }),
-    prisma.rule.count({ where: { userId, active: true } })
+    prisma.rule.findMany({
+      where: { userId, active: true },
+      orderBy: [{ priority: "asc" }, { createdAt: "asc" }],
+    }),
   ]);
 
   const totalCycles = payCycles.length;
@@ -107,12 +124,20 @@ export default async function DashboardPage() {
     },
     {
       label: "Active Rules",
-      value: activeRules,
+      value: rules.length,
       icon: Sparkles,
       accent: "border-purple-400/20 bg-purple-400/10 text-purple-300",
       href: "/rules",
     },
   ];
+
+  const rulesInput: RuleInput[] = rules.map((rule) => ({
+    id: rule.id,
+    type: rule.type as "PERCENTAGE" | "FIXED" | "HYBRID",
+    value: rule.value,
+    destinationName: rule.destinationName,
+    priority: rule.priority,
+  }));
 
   return (
     <div className="flex flex-col w-full min-h-screen">
@@ -160,7 +185,7 @@ export default async function DashboardPage() {
       <div className="relative z-10 w-full bg-[#09090b] py-24 px-4 md:px-8">
         <div className="max-w-2xl mx-auto">
           <Reveal delay={0.1}>
-            <SimulatePayCycleForm />
+            <SimulatePayCycleForm rules={rulesInput} onSuccess={() => {}} />
           </Reveal>
         </div>
       </div>

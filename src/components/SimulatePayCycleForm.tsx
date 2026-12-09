@@ -1,22 +1,55 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Loader2, Sparkles, Zap } from "lucide-react";
 import { toast } from "sonner";
 
 import { GlassCard } from "@/components/ui/GlassCard";
+import { calculateSplits } from "@/lib/split-engine";
+
+interface RuleInput {
+  id: string;
+  type: "PERCENTAGE" | "FIXED" | "HYBRID";
+  value: number;
+  destinationName: string;
+  priority: number;
+}
 
 interface SimulatePayCycleFormProps {
+  rules: RuleInput[];
   onSuccess?: () => void;
 }
 
+type SplitPreview = {
+  destinationName: string;
+  amount: number;
+};
+
 type SplitResult = { status: string };
 
-export function SimulatePayCycleForm({ onSuccess }: SimulatePayCycleFormProps) {
+export function SimulatePayCycleForm({ rules, onSuccess }: SimulatePayCycleFormProps) {
   const router = useRouter();
   const [amount, setAmount] = useState("");
   const [loading, setLoading] = useState(false);
+  const [splitPreview, setSplitPreview] = useState<SplitPreview[]>([]);
+
+  // Run split calculation whenever amount or rules change
+  useEffect(() => {
+    if (!amount || rules.length === 0) {
+      setSplitPreview([]);
+      return;
+    }
+    const grossAmountKobo = Math.round(Number(amount) * 100);
+    const result = calculateSplits(grossAmountKobo, rules);
+    const preview: SplitPreview[] = result.splits
+      .filter((s) => s.amount > 0)
+      .map((s) => ({
+        destinationName: s.destinationName,
+        amount: Math.round(s.amount / 100), // kobo to NGN
+      }));
+    setSplitPreview(preview);
+  }, [amount, rules]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,10 +95,9 @@ export function SimulatePayCycleForm({ onSuccess }: SimulatePayCycleFormProps) {
       } else {
         toast.success("Pay cycle completed successfully.");
         setAmount("");
+        onSuccess?.();
+        router.refresh();
       }
-
-      onSuccess?.();
-      router.refresh();
     } catch {
       toast.error("An unexpected error occurred. Please try again.");
     } finally {
@@ -87,7 +119,7 @@ export function SimulatePayCycleForm({ onSuccess }: SimulatePayCycleFormProps) {
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="mt-8 space-y-4">
+      <div className="mt-4 space-y-2">
         <div className="space-y-2">
           <label
             htmlFor="salaryAmount"
@@ -114,29 +146,43 @@ export function SimulatePayCycleForm({ onSuccess }: SimulatePayCycleFormProps) {
           </div>
         </div>
 
+        {/* Split Preview Results */}
+        {splitPreview.length > 0 && (
+          <div className="mt-3 p-3 rounded-xl border border-emerald-100 bg-emerald-50 text-sm">
+            <strong className="text-emerald-400">Split preview:</strong>
+            <div className="text-gray-300">
+              {splitPreview.map((item, index) => (
+                <div key={index} className="mb-1">
+                  {item.destinationName}: ₦{item.amount}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         <button
           type="submit"
           disabled={loading}
           className="group flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-400 text-base font-bold text-black shadow-[0_0_20px_rgba(16,185,129,0.4)] transition-all hover:scale-[1.02] active:scale-[0.98] hover:shadow-[0_0_30px_rgba(16,185,129,0.6)] focus:outline-none focus:ring-2 focus:ring-emerald-400/40 disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none disabled:hover:scale-100"
         >
           {loading ? (
-            <>
+            <div className="flex items-center gap-2">
               <Loader2 className="h-5 w-5 animate-spin" />
-              Processing...
-            </>
+              <span>Processing...</span>
+            </div>
           ) : (
-            <>
+            <div className="flex items-center gap-2">
               <Sparkles className="h-5 w-5 transition-transform group-hover:scale-110" />
-              Execute Pay Cycle
-            </>
+              <span>Execute Pay Cycle</span>
+            </div>
           )}
         </button>
+      </div>
 
-        <p className="text-center text-xs text-gray-500">
-          Amounts are converted to kobo (×100) before submission. All splits are
-          executed atomically via Paystack.
-        </p>
-      </form>
+      <p className="text-center text-xs text-gray-500 mt-3">
+        Amounts are converted to kobo (×100) before submission. All splits are
+        executed atomically via Paystack.
+      </p>
     </GlassCard>
   );
 }

@@ -10,6 +10,7 @@ import {
 
 import { CreateRuleModal } from "@/components/CreateRuleModal";
 import { RuleCardActions } from "@/components/RuleCardActions";
+import { RuleActiveToggle } from "@/components/RuleActiveToggle";
 import {
   Reveal,
   Stagger,
@@ -63,8 +64,8 @@ export default async function RulesPage() {
   }
 
   const rules = await prisma.rule.findMany({
-    where: { userId: session.userId, active: true },
-    orderBy: { priority: "asc" },
+    where: { userId: session.userId },
+    orderBy: [{ active: "desc" }, { priority: "asc" }],
   });
 
   return (
@@ -119,7 +120,7 @@ export default async function RulesPage() {
 
               return (
                 <StaggerItem key={rule.id} className="h-full">
-                  <div className="group relative h-full flex flex-col justify-between bg-[#121215] border border-white/10 rounded-2xl p-6 transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_0_20px_rgba(16,185,129,0.1)] hover:border-emerald-500/30">
+                  <div className={`group relative h-full flex flex-col justify-between bg-[#121215] border rounded-2xl p-6 transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_0_20px_rgba(16,185,129,0.1)] ${rule.active ? "border-white/10 hover:border-emerald-500/30" : "border-white/5 opacity-70"}`}>
                     <Link
                       href={`/rules/${rule.id}`}
                       aria-label={`View rule for ${rule.destinationName}`}
@@ -128,15 +129,19 @@ export default async function RulesPage() {
 
                     <div>
                       <div className="flex items-start justify-between gap-4">
-                        <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-purple-400/20 bg-purple-400/10 text-purple-300">
+                        <span className={`flex h-11 w-11 items-center justify-center rounded-xl border ${rule.active ? "border-purple-400/20 bg-purple-400/10 text-purple-300" : "border-white/10 bg-white/5 text-gray-400"}`}>
                           <Icon className="h-5 w-5" />
                         </span>
-                        <div className="relative z-20">
+                        <div className="relative z-20 flex items-center gap-2">
+                          <span className={`text-xs font-medium ${rule.active ? "text-emerald-400" : "text-gray-500"}`}>
+                            {rule.active ? "Active" : "Paused"}
+                          </span>
+                          <RuleActiveToggle ruleId={rule.id} initialActive={rule.active} />
                           <RuleCardActions ruleId={rule.id} />
                         </div>
                       </div>
 
-                      <h3 className="mt-4 text-lg font-semibold text-white">
+                      <h3 className={`mt-4 text-lg font-semibold ${rule.active ? "text-white" : "text-gray-300"}`}>
                         {rule.destinationName}
                       </h3>
                       <p className="mt-1 text-sm text-gray-400">
