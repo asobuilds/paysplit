@@ -172,9 +172,9 @@ export default async function SavingsPage() {
   );
 
   return (
-    <div className="flex flex-col w-full bg-[#09090b]">
+    <div className="flex flex-col min-h-screen bg-[#09090b]">
       {/* Hero */}
-      <div className="relative isolate w-full overflow-hidden py-8 min-h-[400px]">
+      <div className="relative isolate flex h-[55vh] min-h-[400px] max-h-[55vh] w-full items-center overflow-hidden py-6">
         <Image
           src="/images/lagos-market.jpg"
           fill
@@ -186,7 +186,7 @@ export default async function SavingsPage() {
 
         <div className="relative z-10 mx-auto w-full max-w-7xl px-4 md:px-8">
           <Reveal>
-            <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 relative z-10 max-w-3xl rounded-3xl border border-white/10 bg-black/40 p-6 backdrop-blur-md md:p-8">
+            <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 relative z-10 max-w-3xl rounded-3xl border border-white/10 bg-black/40 p-4 backdrop-blur-md md:p-6">
               <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                   <p className="flex items-center gap-2 text-sm font-medium text-emerald-300">
