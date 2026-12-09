@@ -44,7 +44,6 @@ function formatNaira(kobo: number) {
 
 function describeRule(rule: Pick<Rule, "type" | "value">) {
   if (rule.type === "PERCENTAGE") {
-    // Stored as basis points (100 = 1%).
     return `${rule.value / 100}% of salary`;
   }
 
@@ -70,21 +69,20 @@ export default async function RulesPage() {
   });
 
   return (
-    <div className="flex flex-col w-full bg-[#09090b] pb-32">
-      {/* Hero */}
-      <div className="relative flex h-[450px] min-h-[400px] max-h-[450px] w-full items-center justify-center overflow-hidden">
+    <div className="w-full min-h-screen bg-[#09090b]">
+      <div className="relative w-full pt-16 pb-12 px-4 md:px-8">
         <Image
           src="/images/naira-notes.jpg"
           fill
-          className="absolute inset-0 z-0 object-cover object-center opacity-100"
+          className="object-cover object-center z-0 opacity-80"
           alt="Naira Background"
           priority
         />
-        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#09090b] to-transparent z-0 pointer-events-none" />
+        <div className="absolute inset-0 bg-black/40 z-0" />
 
-        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 md:px-8">
+        <div className="relative z-10 max-w-7xl mx-auto flex flex-col gap-12">
           <Reveal>
-              <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 relative z-10 max-w-3xl rounded-3xl border border-white/10 bg-black/40 p-4 backdrop-blur-md md:p-6">
+            <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 relative z-10 max-w-3xl rounded-3xl border border-white/10 bg-black/40 p-4 backdrop-blur-md md:p-6">
               <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                   <p className="flex items-center gap-2 text-sm font-medium text-emerald-300">
@@ -104,71 +102,68 @@ export default async function RulesPage() {
               </div>
             </div>
           </Reveal>
+
+          {rules.length === 0 ? (
+            <GlassCard className="p-12">
+              <div className="mx-auto flex max-w-sm flex-col items-center gap-3 text-center">
+                <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-purple-400/20 bg-purple-400/10 text-purple-300">
+                  <Target className="h-7 w-7" />
+                </span>
+                <h2 className="text-xl font-semibold text-white">
+                  No rules yet
+                </h2>
+                <p className="text-sm text-gray-400">
+                  Create your first rule to put your salary on autopilot.
+                </p>
+              </div>
+            </GlassCard>
+          ) : (
+            <Stagger className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
+              {rules.map((rule) => {
+                const Icon = rule.type === "PERCENTAGE" ? Percent : Banknote;
+
+                return (
+                  <StaggerItem key={rule.id} className="h-full">
+                    <GlassCard className="group relative h-full flex flex-col p-6 transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_0_20px_rgba(16,185,129,0.1)] hover:border-emerald-500/30">
+                      <Link
+                        href={`/rules/${rule.id}`}
+                        aria-label={`View rule for ${rule.destinationName}`}
+                        className="absolute inset-0 z-10 rounded-2xl"
+                      />
+
+                      <div className="flex items-start justify-between gap-4">
+                        <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-purple-400/20 bg-purple-400/10 text-purple-300">
+                          <Icon className="h-5 w-5" />
+                        </span>
+                        <div className="relative z-20">
+                          <RuleCardActions ruleId={rule.id} />
+                        </div>
+                      </div>
+
+                      <h3 className="mt-4 text-lg font-semibold text-white">
+                        {rule.destinationName}
+                      </h3>
+                      <p className="mt-1 text-sm text-gray-400">
+                        {describeRule(rule)}
+                      </p>
+
+                      <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4 text-xs text-gray-500">
+                        <span className="truncate">
+                          {rule.destinationBank} •{" "}
+                          {maskAccount(rule.destinationAccount)}
+                        </span>
+                        <span className="shrink-0 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-gray-200">
+                          Priority {rule.priority}
+                        </span>
+                      </div>
+                    </GlassCard>
+                  </StaggerItem>
+                );
+              })}
+            </Stagger>
+          )}
         </div>
       </div>
-
-      {/* Rules grid */}
-      {rules.length === 0 ? (
-        <div className="w-full max-w-7xl mx-auto px-4 md:px-8 mt-4 pb-32">
-          <GlassCard className="p-12">
-            <div className="mx-auto flex max-w-sm flex-col items-center gap-3 text-center">
-              <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-purple-400/20 bg-purple-400/10 text-purple-300">
-                <Target className="h-7 w-7" />
-              </span>
-              <h2 className="text-xl font-semibold text-white">
-                No rules yet
-              </h2>
-              <p className="text-sm text-gray-400">
-                Create your first rule to put your salary on autopilot.
-              </p>
-            </div>
-          </GlassCard>
-        </div>
-      ) : (
-        <Stagger className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-7xl mx-auto px-4 md:px-8 mt-4 pb-32">
-          {rules.map((rule) => {
-            const Icon = rule.type === "PERCENTAGE" ? Percent : Banknote;
-
-            return (
-                <StaggerItem key={rule.id} className="h-full">
-                <GlassCard className="group relative h-full flex flex-col p-6 transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_0_20px_rgba(16,185,129,0.1)] hover:border-emerald-500/30">
-                  <Link
-                    href={`/rules/${rule.id}`}
-                    aria-label={`View rule for ${rule.destinationName}`}
-                    className="absolute inset-0 z-10 rounded-2xl"
-                  />
-
-                  <div className="flex items-start justify-between gap-4">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-purple-400/20 bg-purple-400/10 text-purple-300">
-                      <Icon className="h-5 w-5" />
-                    </span>
-                    <div className="relative z-20">
-                      <RuleCardActions ruleId={rule.id} />
-                    </div>
-                  </div>
-
-                  <h3 className="mt-4 text-lg font-semibold text-white">
-                    {rule.destinationName}
-                  </h3>
-                  <p className="mt-1 text-sm text-gray-400">
-                    {describeRule(rule)}
-                  </p>
-
-                  <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4 text-xs text-gray-500">
-                    <span className="truncate">
-                      {rule.destinationBank} •{" "}
-                      {maskAccount(rule.destinationAccount)}
-                    </span>
-                    <span className="shrink-0 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-gray-200">
-                      Priority {rule.priority}
-                    </span>
-                  </div>
-                </GlassCard>
-              </StaggerItem>
-            );
-          })}
-        </Stagger>
-      )}
     </div>
   );
 }

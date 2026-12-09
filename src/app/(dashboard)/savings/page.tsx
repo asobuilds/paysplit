@@ -172,19 +172,18 @@ export default async function SavingsPage() {
   );
 
   return (
-    <div className="flex flex-col w-full bg-[#09090b] pb-32">
-      {/* Hero */}
-      <div className="relative flex h-[450px] min-h-[400px] max-h-[450px] w-full items-center justify-center overflow-hidden">
+    <div className="w-full min-h-screen bg-[#09090b]">
+      <div className="relative w-full pt-16 pb-12 px-4 md:px-8">
         <Image
           src="/images/lagos-market.jpg"
           fill
-          className="absolute inset-0 z-0 object-cover object-center opacity-100"
+          className="object-cover object-center z-0 opacity-80"
           alt="Lagos Market Background"
           priority
         />
-        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#09090b] to-transparent z-0 pointer-events-none" />
+        <div className="absolute inset-0 bg-black/40 z-0" />
 
-        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 md:px-8">
+        <div className="relative z-10 max-w-7xl mx-auto flex flex-col gap-12">
           <Reveal>
             <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 relative z-10 max-w-3xl rounded-3xl border border-white/10 bg-black/40 p-4 backdrop-blur-md md:p-6">
               <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
@@ -206,48 +205,45 @@ export default async function SavingsPage() {
               </div>
             </div>
           </Reveal>
+
+          {goals.length === 0 ? (
+            <GlassCard className="p-12">
+              <div className="mx-auto flex max-w-sm flex-col items-center gap-3 text-center">
+                <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-300">
+                  <PiggyBank className="h-7 w-7" />
+                </span>
+                <h2 className="text-xl font-semibold text-white">
+                  No goals yet
+                </h2>
+                <p className="text-sm text-gray-400">
+                  Create your first savings goal to start putting your money to
+                  work.
+                </p>
+              </div>
+            </GlassCard>
+          ) : (
+            <>
+              <Stagger className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
+                {goals.map((goal) => (
+                  <StaggerItem key={goal.id} className="h-full">
+                    <GoalCard goal={goal} />
+                  </StaggerItem>
+                ))}
+              </Stagger>
+
+              <Reveal delay={0.1}>
+                <p className="text-center text-xs text-gray-500">
+                  Total saved across {goals.length}{" "}
+                  {goals.length === 1 ? "goal" : "goals"}:{" "}
+                  <span className="font-semibold text-emerald-400">
+                    {money(totalSaved)}
+                  </span>
+                </p>
+              </Reveal>
+            </>
+          )}
         </div>
       </div>
-
-      {/* Goals grid */}
-      {goals.length === 0 ? (
-        <div className="w-full max-w-7xl mx-auto px-4 md:px-8 mt-6 pb-32">
-          <GlassCard className="p-12">
-            <div className="mx-auto flex max-w-sm flex-col items-center gap-3 text-center">
-              <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-300">
-                <PiggyBank className="h-7 w-7" />
-              </span>
-              <h2 className="text-xl font-semibold text-white">
-                No goals yet
-              </h2>
-              <p className="text-sm text-gray-400">
-                Create your first savings goal to start putting your money to
-                work.
-              </p>
-            </div>
-          </GlassCard>
-        </div>
-      ) : (
-        <div className="w-full max-w-7xl mx-auto px-4 md:px-8 mt-6 pb-32">
-          <Stagger className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full">
-            {goals.map((goal) => (
-              <StaggerItem key={goal.id} className="h-full">
-                <GoalCard goal={goal} />
-              </StaggerItem>
-            ))}
-          </Stagger>
-
-          <Reveal delay={0.1}>
-            <p className="mt-8 text-center text-xs text-gray-500">
-              Total saved across {goals.length}{" "}
-              {goals.length === 1 ? "goal" : "goals"}:{" "}
-              <span className="font-semibold text-emerald-400">
-                {money(totalSaved)}
-              </span>
-            </p>
-          </Reveal>
-        </div>
-      )}
     </div>
   );
 }
