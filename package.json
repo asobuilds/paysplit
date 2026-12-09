@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:paystack": "npx tsx scripts/test-paystack.ts",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:format": "prisma format",
