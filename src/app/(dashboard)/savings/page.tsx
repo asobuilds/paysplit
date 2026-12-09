@@ -172,17 +172,17 @@ export default async function SavingsPage() {
   );
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#09090b]">
+    <div className="flex flex-col w-full bg-[#09090b] pb-32">
       {/* Hero */}
-      <div className="relative isolate flex h-[55vh] min-h-[400px] max-h-[55vh] w-full items-center overflow-hidden py-6">
+      <div className="relative flex h-[450px] min-h-[400px] max-h-[450px] w-full items-center justify-center overflow-hidden">
         <Image
           src="/images/lagos-market.jpg"
           fill
-          className="z-0 object-cover object-center opacity-100"
+          className="absolute inset-0 z-0 object-cover object-center opacity-100"
           alt="Lagos Market Background"
           priority
         />
-        <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-[#09090b] to-transparent z-0 pointer-events-none" />
+        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#09090b] to-transparent z-0 pointer-events-none" />
 
         <div className="relative z-10 mx-auto w-full max-w-7xl px-4 md:px-8">
           <Reveal>
