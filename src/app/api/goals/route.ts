@@ -87,6 +87,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json(goal, { status: 201 });
   } catch (error) {
+    console.error("DATABASE ERROR:", error);
     console.error("Error creating goal:", error);
     return NextResponse.json(
       { error: "Failed to create goal" },
