@@ -67,40 +67,40 @@ export default function MarketingPage() {
           <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#070b14] to-transparent z-0 pointer-events-none" />
         </div>
 
-        <div className="relative z-10 flex flex-col items-center justify-center text-center max-w-4xl mx-auto gap-6 md:gap-8">
-          <div className="inline-block bg-black/50 backdrop-blur-md border border-white/10 rounded-2xl px-6 py-4 md:px-10 md:py-6 shadow-2xl animate-in fade-in slide-in-from-bottom-8 duration-700">
-            <h1 className="bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-500 text-4xl md:text-6xl font-extrabold tracking-tight max-w-4xl mx-auto text-balance">
+        <div className="flex flex-col items-center justify-center text-center max-w-4xl mx-auto gap-8 md:gap-10 relative z-10 px-4 pt-20 pb-16 animate-in fade-in duration-1000">
+          <div className="w-fit max-w-3xl mx-auto bg-black/60 backdrop-blur-xl border border-white/10 rounded-3xl px-6 py-6 md:px-12 md:py-8 shadow-2xl animate-in slide-in-from-bottom-8 duration-700 delay-100">
+            <h1 className="bg-clip-text text-transparent bg-gradient-to-br from-emerald-300 via-cyan-400 to-blue-600 text-4xl md:text-6xl lg:text-7xl font-extrabold tracking-tight leading-tight">
               Stop managing your money. Start architecting your legacy.
             </h1>
           </div>
 
-          <div className="flex flex-wrap justify-center gap-3 animate-in fade-in slide-in-from-bottom-10 duration-1000">
+          <div className="flex flex-wrap justify-center gap-3 md:gap-4 animate-in slide-in-from-bottom-8 duration-700 delay-300">
             {BADGES.map((badge) => (
               <span
                 key={badge}
-                className="bg-black/50 backdrop-blur-md border border-white/20 text-white font-medium px-4 py-2 rounded-full shadow-lg transition-all hover:bg-white/10 hover:scale-105"
+                className="bg-black/50 backdrop-blur-md border border-white/20 px-5 py-2.5 rounded-full text-sm md:text-base font-medium text-white shadow-lg transition-all hover:bg-white/20 hover:scale-105 hover:-translate-y-1"
               >
                 {badge}
               </span>
             ))}
           </div>
 
-          <div className="inline-block bg-black/50 backdrop-blur-md border border-white/10 rounded-xl px-6 py-4 shadow-xl animate-in fade-in slide-in-from-bottom-12 duration-1000">
-            <p className="max-w-2xl mx-auto text-center text-gray-200 text-base md:text-lg">
+          <div className="w-fit max-w-2xl mx-auto bg-black/60 backdrop-blur-xl border border-white/10 rounded-2xl px-6 py-5 md:px-8 md:py-6 shadow-xl animate-in slide-in-from-bottom-8 duration-700 delay-500">
+            <p className="text-gray-200 text-base md:text-lg leading-relaxed text-balance">
               Your salary is a river of potential. Without a defined path, it evaporates into daily noise. PaySplit acts as your financial gravity. The moment your paycheck lands, we instantly split it—routing funds to your investments, securing your bills, and supporting your loved ones. Before you can even swipe. No spreadsheets. No manual transfers. Just pure, automated intention.
             </p>
           </div>
 
-          <div className="flex items-center justify-center gap-4 mt-2 animate-in fade-in slide-in-from-bottom-16 duration-1000">
+          <div className="flex flex-col sm:flex-row justify-center gap-4 mt-2 animate-in slide-in-from-bottom-8 duration-700 delay-700">
             <a
               href="/signup"
-              className="bg-emerald-500 hover:bg-emerald-400 text-white font-bold py-3 px-8 rounded-full shadow-[0_0_20px_rgba(16,185,129,0.4)] transition-all"
+              className="bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-lg py-4 px-10 rounded-full transition-all shadow-[0_0_30px_rgba(16,185,129,0.5)] hover:shadow-[0_0_40px_rgba(16,185,129,0.8)] hover:-translate-y-1"
             >
               Get Started
             </a>
             <a
               href="/learn-more"
-              className="bg-black/40 backdrop-blur-md border border-white/30 text-white hover:bg-white/10 font-semibold py-3 px-8 rounded-full transition-all shadow-lg"
+              className="bg-white/5 backdrop-blur-md border border-white/20 text-white font-semibold text-lg py-4 px-10 rounded-full hover:bg-white/10 transition-all hover:-translate-y-1"
             >
               Learn More
             </a>
