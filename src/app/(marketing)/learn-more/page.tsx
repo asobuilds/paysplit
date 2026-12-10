@@ -7,11 +7,11 @@ export default function LearnMorePage() {
       <Image
         src="/coins.jpg"
         fill
-        className="object-cover object-center z-0 opacity-20"
+        className="object-cover object-center z-0 opacity-80"
         alt="Coins Background"
         priority
       />
-      <div className="absolute inset-0 bg-[#09090b]/80 z-0" />
+      <div className="absolute inset-0 bg-[#09090b]/40 z-0" />
 
       <div className="relative z-10 py-24 px-6 md:px-12">
         <h1 className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-emerald-400 to-purple-500 bg-clip-text text-transparent mb-6">
