@@ -202,7 +202,7 @@ export default async function DashboardPage() {
   return (
     <div className="flex flex-col w-full min-h-screen">
       {/* 1 + 2. Hero + Stat Cards with scoped background image and gradient fade */}
-      <div className="relative isolate overflow-hidden w-full py-6 md:py-8 pb-32">
+      <div className="relative isolate overflow-hidden w-full py-6 md:py-8 pb-12">
         <Image
           src="/images/desk-calculator.jpg"
           fill
@@ -254,7 +254,7 @@ export default async function DashboardPage() {
             </Reveal>
           </div>
 
-          <Stagger className="-mt-12 md:-mt-16 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <Stagger className="mt-8 md:mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {stats.map((stat) => (
               <StaggerItem key={stat.label} className="h-full">
                 <StatCard {...stat} />
