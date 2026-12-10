@@ -35,16 +35,29 @@ export default async function MePage() {
     redirect("/login");
   }
 
+  const serializedRules = rules.map((r) => ({
+    type: r.type,
+    value: r.value,
+    destinationName: r.destinationName,
+    active: r.active,
+  }));
+
   const serializedGoals = goals.map((g) => ({
     name: g.name,
     targetAmount: g.targetAmount,
     currentAmount: g.currentAmount,
   }));
 
+  const serializedUser = {
+    name: user.name ?? "",
+    email: user.email,
+    avatarUrl: user.avatarUrl ?? "",
+  };
+
   return (
     <MeHub
-      user={{ name: user.name ?? "", email: user.email, avatarUrl: user.avatarUrl ?? "" }}
-      rules={rules}
+      user={serializedUser}
+      rules={serializedRules}
       goals={serializedGoals}
       userId={userId}
     />
