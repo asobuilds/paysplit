@@ -155,21 +155,24 @@ export default async function DashboardPage() {
     priority: rule.priority,
   }));
 
+  // Build chart data from the RAW Prisma records and convert every value to a
+  // primitive. Prisma `Date` objects are not serializable across the
+  // Server -> Client boundary and would trigger React error #441.
   const serializedChartData = JSON.parse(
     JSON.stringify(
-      serializedCycles
+      (Array.isArray(payCycles) ? payCycles : [])
         .slice()
         .reverse()
         .map(
-          (cycle: { createdAt: string | Date; grossAmount: number }) => ({
+          (cycle: { createdAt: Date | string; grossAmount: number }) => ({
             date: new Date(cycle.createdAt).toISOString().split("T")[0],
-            amount: cycle.grossAmount,
+            amount: Number(cycle.grossAmount),
           })
         )
     )
   );
 
-  const serializedPayCycles = (Array.isArray(serializedCycles) ? serializedCycles : []).map((cycle: {
+  const serializedPayCyclesMapped = (Array.isArray(serializedCycles) ? serializedCycles : []).map((cycle: {
     id: string;
     grossAmount: number;
     status: string;
@@ -198,6 +201,13 @@ export default async function DashboardPage() {
         : null,
     })),
   }));
+
+  // Strictly round-trip the remaining client props so they can only contain
+  // plain primitives before crossing the Server -> Client boundary.
+  const serializedPayCycles = JSON.parse(
+    JSON.stringify(serializedPayCyclesMapped)
+  );
+  const serializedRulesInput = JSON.parse(JSON.stringify(rulesInput));
 
   return (
     <div className="flex flex-col w-full min-h-screen">
@@ -268,7 +278,7 @@ export default async function DashboardPage() {
       <div className="relative z-10 w-full bg-[#09090b] py-24 px-4 md:px-8">
         <div className="max-w-2xl mx-auto">
           <Reveal delay={0.1}>
-            <SimulatePayCycleForm rules={rulesInput} />
+            <SimulatePayCycleForm rules={serializedRulesInput} />
           </Reveal>
         </div>
       </div>
