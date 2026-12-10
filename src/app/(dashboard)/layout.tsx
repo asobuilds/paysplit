@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 
 import { DashboardNav } from "@/components/DashboardNav";
 
@@ -20,9 +21,19 @@ export default async function DashboardLayout({
     redirect("/login");
   }
 
+  const user = await prisma.user.findUnique({
+    where: { id: session.userId },
+    select: { name: true, avatarUrl: true },
+  });
+
+  const navUser = {
+    name: user?.name ?? "",
+    avatarUrl: user?.avatarUrl ?? "",
+  };
+
   return (
     <div className="dark min-h-screen flex flex-col bg-[#09090b] font-sans text-white">
-      <DashboardNav />
+      <DashboardNav user={navUser} />
 
       <main className="relative flex-1 w-full pt-16">{children}</main>
 

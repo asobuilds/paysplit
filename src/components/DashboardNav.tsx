@@ -12,7 +12,11 @@ const navLinks = [
   { href: "/savings", label: "Savings", icon: PiggyBank },
 ];
 
-export function DashboardNav() {
+interface DashboardNavProps {
+  user?: { name: string; avatarUrl: string };
+}
+
+export function DashboardNav({ user }: DashboardNavProps) {
   const router = useRouter();
   const pathname = usePathname();
   const [loggingOut, setLoggingOut] = useState(false);
@@ -91,9 +95,17 @@ export function DashboardNav() {
               <Link
                 href="/me"
                 aria-label="Me"
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-gray-400 transition-colors hover:border-white/20 hover:text-white"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-white/5 overflow-hidden transition-colors hover:border-emerald-400/40"
               >
-                <User className="h-4 w-4" />
+                {user?.avatarUrl ? (
+                  <img
+                    src={user.avatarUrl}
+                    alt="Avatar"
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <User className="h-4 w-4 text-gray-400" />
+                )}
               </Link>
             )}
 
@@ -169,8 +181,12 @@ export function DashboardNav() {
               onClick={closeMobileMenu}
               className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium text-gray-300 transition-colors hover:bg-white/5 hover:text-white"
             >
-              <User className="h-4 w-4" />
-              Me
+              {user?.avatarUrl ? (
+                <img src={user.avatarUrl} alt="" className="h-5 w-5 rounded-full object-cover" />
+              ) : (
+                <User className="h-4 w-4" />
+              )}
+              {user?.name || "Me"}
             </Link>
           )}
         </div>

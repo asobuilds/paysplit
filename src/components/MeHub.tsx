@@ -56,28 +56,50 @@ export function MeHub({ user, rules, goals, userId }: MeHubProps) {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (file.size > 2 * 1024 * 1024) {
-      toast.error("Image must be under 2MB.");
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select an image file.");
       return;
     }
 
     const reader = new FileReader();
-    reader.onload = async () => {
-      const base64 = reader.result as string;
-      setAvatarUrl(base64);
-      try {
-        const res = await fetch("/api/user", {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({ avatarUrl: base64 }),
-        });
-        if (!res.ok) throw new Error();
-        toast.success("Profile picture updated.");
-      } catch {
-        toast.error("Failed to upload avatar.");
-        setAvatarUrl(user.avatarUrl);
-      }
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = async () => {
+        const canvas = document.createElement("canvas");
+        const maxSize = 200;
+        let width = img.width;
+        let height = img.height;
+        if (width > height) {
+          height = Math.round((height * maxSize) / width);
+          width = maxSize;
+        } else {
+          width = Math.round((width * maxSize) / height);
+          height = maxSize;
+        }
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        ctx.drawImage(img, 0, 0, width, height);
+        const base64 = canvas.toDataURL("image/jpeg", 0.8);
+
+        setAvatarUrl(base64);
+        try {
+          const res = await fetch("/api/user", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({ avatarUrl: base64 }),
+          });
+          const data = await res.json().catch(() => null);
+          if (!res.ok) throw new Error(data?.error ?? "Upload failed");
+          toast.success("Profile picture updated.");
+        } catch (err) {
+          toast.error(err instanceof Error ? err.message : "Failed to upload avatar.");
+          setAvatarUrl(user.avatarUrl);
+        }
+      };
+      img.src = reader.result as string;
     };
     reader.readAsDataURL(file);
   }
