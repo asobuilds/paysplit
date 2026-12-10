@@ -78,7 +78,11 @@ function StatCard({ label, value, icon: Icon, accent, href }: StatCardProps) {
   return CardContent;
 }
 
-export default async function DashboardPage() {
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string | string[] }>;
+}) {
   const session = await getSession();
 
   if (!session) {
@@ -87,16 +91,41 @@ export default async function DashboardPage() {
 
   const { userId } = session;
 
-  const [payCycles, chartPayCycles, rules, user] = await Promise.all([
+  const resolvedSearchParams = await searchParams;
+  const rawPage = Array.isArray(resolvedSearchParams?.page)
+    ? resolvedSearchParams?.page[0]
+    : resolvedSearchParams?.page;
+  const parsedPage = Number.parseInt(rawPage ?? "1", 10);
+  const currentPage = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
+
+  const take = 5;
+  const skip = (currentPage - 1) * take;
+
+  const [
+    payCycles,
+    chartPayCycles,
+    totalCycleCount,
+    routedAggregate,
+    rules,
+    user,
+  ] = await Promise.all([
     prisma.payCycle.findMany({
       where: { userId },
       include: { splits: { include: { rule: true } } },
       orderBy: { createdAt: "desc" },
+      skip,
+      take,
     }),
     prisma.payCycle.findMany({
       where: { userId },
       select: { createdAt: true, grossAmount: true },
-      orderBy: { createdAt: "asc" },
+      orderBy: { createdAt: "desc" },
+      take: 30,
+    }),
+    prisma.payCycle.count({ where: { userId } }),
+    prisma.payCycle.aggregate({
+      where: { userId, status: "COMPLETED" },
+      _sum: { grossAmount: true },
     }),
     prisma.rule.findMany({
       where: { userId, active: true },
@@ -107,6 +136,8 @@ export default async function DashboardPage() {
       select: { name: true, avatarUrl: true },
     }),
   ]);
+
+  const totalPages = Math.max(1, Math.ceil(totalCycleCount / take));
 
   // Strictly serialize every server value before it can reach a Client
   // Component. JSON round-tripping strips raw Prisma Date objects (and any
@@ -120,13 +151,9 @@ export default async function DashboardPage() {
   const userName: string = serializedUser?.name ?? "";
   const userAvatar: string = serializedUser?.avatarUrl ?? "";
 
-  const totalCycles = serializedCycles.length;
-  const totalRouted = serializedCycles
-    .filter((cycle: { status: string }) => cycle.status === "COMPLETED")
-    .reduce(
-      (sum: number, cycle: { grossAmount: number }) => sum + cycle.grossAmount,
-      0
-    );
+  // Stats reflect the FULL history, not just the current page.
+  const totalCycles = totalCycleCount;
+  const totalRouted = routedAggregate._sum.grossAmount ?? 0;
 
   const stats: StatCardProps[] = [
     {
@@ -165,15 +192,18 @@ export default async function DashboardPage() {
   // Naira at this boundary so the client only ever receives display values.
   const serializedChartData = JSON.parse(
     JSON.stringify(
-      (Array.isArray(chartPayCycles) ? chartPayCycles : []).map(
-        (cycle: { createdAt: Date | string; grossAmount: number }) => ({
-          date: new Date(cycle.createdAt).toLocaleDateString("en-NG", {
-            month: "short",
-            day: "numeric",
-          }),
-          amount: cycle.grossAmount / 100,
-        })
-      )
+      (Array.isArray(chartPayCycles) ? chartPayCycles : [])
+        .slice()
+        .reverse()
+        .map(
+          (cycle: { createdAt: Date | string; grossAmount: number }) => ({
+            date: new Date(cycle.createdAt).toLocaleDateString("en-NG", {
+              month: "short",
+              day: "numeric",
+            }),
+            amount: cycle.grossAmount / 100,
+          })
+        )
     )
   );
 
@@ -292,7 +322,11 @@ export default async function DashboardPage() {
       <div className="relative z-10 w-full bg-[#111115] border-t border-white/5 py-24 px-4 md:px-8">
         <div className="max-w-7xl mx-auto flex flex-col gap-12">
           <Reveal delay={0.15}>
-            <PayCycleTable payCycles={JSON.parse(JSON.stringify(serializedPayCycles))} />
+            <PayCycleTable
+              payCycles={JSON.parse(JSON.stringify(serializedPayCycles))}
+              currentPage={currentPage}
+              totalPages={totalPages}
+            />
           </Reveal>
 
           <div className="flex items-center justify-center gap-2 pt-2 text-center text-xs text-gray-500">

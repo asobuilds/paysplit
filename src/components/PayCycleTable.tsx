@@ -1,10 +1,13 @@
 "use client";
 
 import React from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import {
   Activity,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
   Download,
   Landmark,
@@ -44,6 +47,8 @@ interface PayCycle {
 
 interface PayCycleTableProps {
   payCycles: PayCycle[];
+  currentPage: number;
+  totalPages: number;
 }
 
 const STATUS_STYLES: Record<string, string> = {
@@ -68,10 +73,23 @@ function StatusBadge({ status, small }: { status: string; small?: boolean }) {
   );
 }
 
-export function PayCycleTable({ payCycles }: PayCycleTableProps) {
+export function PayCycleTable({
+  payCycles,
+  currentPage,
+  totalPages,
+}: PayCycleTableProps) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [openId, setOpenId] = React.useState<string | null>(null);
 
   const isOpen = (id: string) => openId === id;
+
+  function goToPage(page: number) {
+    if (page < 1 || page > totalPages || page === currentPage) return;
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("page", String(page));
+    router.push(`/dashboard?${params.toString()}#history`);
+  }
 
   function handleExportCSV() {
     const rows = payCycles.map((cycle) => ({
@@ -270,6 +288,32 @@ export function PayCycleTable({ payCycles }: PayCycleTableProps) {
             )}
           </TableBody>
         </Table>
+      </div>
+
+      <div className="mt-4 flex items-center justify-between border-t border-white/10 px-6 py-4">
+        <button
+          type="button"
+          onClick={() => goToPage(currentPage - 1)}
+          disabled={currentPage <= 1}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-gray-300 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white/5 disabled:hover:text-gray-300"
+        >
+          <ChevronLeft className="h-3.5 w-3.5" />
+          Previous
+        </button>
+
+        <span className="text-xs text-gray-400">
+          Page {currentPage} of {totalPages}
+        </span>
+
+        <button
+          type="button"
+          onClick={() => goToPage(currentPage + 1)}
+          disabled={currentPage >= totalPages}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-gray-300 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white/5 disabled:hover:text-gray-300"
+        >
+          Next
+          <ChevronRight className="h-3.5 w-3.5" />
+        </button>
       </div>
     </GlassCard>
   );
