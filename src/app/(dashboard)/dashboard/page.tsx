@@ -177,19 +177,19 @@ export default async function DashboardPage() {
           <Reveal>
             <div className="relative flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
               <div>
-                <div className="flex items-center gap-3 mb-3">
+                <div className="flex items-center gap-3 md:gap-4 mb-4">
                   {user?.avatarUrl ? (
                     <img
                       src={user.avatarUrl}
                       alt={user.name || "User"}
-                      className="h-10 w-10 rounded-full object-cover border-2 border-emerald-400/30"
+                      className="h-12 w-12 md:h-16 md:w-16 rounded-full object-cover border-2 border-white/20 shadow-lg"
                     />
                   ) : (
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-emerald-400/30 bg-emerald-400/10 text-lg font-bold text-emerald-300">
+                    <span className="flex h-12 w-12 md:h-16 md:w-16 items-center justify-center rounded-full border-2 border-white/20 bg-emerald-400/10 shadow-lg text-xl md:text-2xl font-bold text-emerald-300">
                       {(user?.name || "U")[0]?.toUpperCase()}
                     </span>
                   )}
-                  <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1 text-xs font-medium text-emerald-300">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1.5 text-xs md:text-sm font-medium text-emerald-300">
                     <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
                     Welcome back{user?.name ? `, ${user.name}` : ""}
                   </span>
