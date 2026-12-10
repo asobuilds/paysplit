@@ -192,11 +192,11 @@ export function MeHub({ user, rules, goals, userId }: MeHubProps) {
       <NextImage
         src="/coins.jpg"
         fill
-        className="object-cover object-center z-0 opacity-30"
+        className="object-cover object-center z-0 opacity-60 scale-110"
         alt="Coins Background"
         priority
       />
-      <div className="absolute inset-0 bg-[#09090b]/80 z-0" />
+      <div className="absolute inset-0 bg-[#09090b]/60 z-0" />
       <div className="relative z-10 mx-auto max-w-2xl px-4 md:px-8 py-12">
         {/* Header: Avatar + Name + Email */}
         <div className="flex flex-col items-center mb-10">
