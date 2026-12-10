@@ -20,9 +20,11 @@ export default async function EditRulePage({ params }: PageProps) {
 
   const { id } = await params;
 
-  const rule = await prisma.rule.findFirst({
-    where: { id, userId: session.userId },
-  });
+  const rule = await prisma.rule
+    .findFirst({
+      where: { id, userId: session.userId },
+    })
+    .catch(() => null);
 
   if (!rule) {
     notFound();

@@ -63,10 +63,12 @@ export default async function RulesPage() {
     redirect("/login");
   }
 
-  const rules = await prisma.rule.findMany({
-    where: { userId: session.userId },
-    orderBy: [{ active: "desc" }, { priority: "asc" }],
-  });
+  const rules = await prisma.rule
+    .findMany({
+      where: { userId: session.userId },
+      orderBy: [{ active: "desc" }, { priority: "asc" }],
+    })
+    .catch(() => []);
 
   return (
     <div className="relative overflow-hidden flex flex-col min-h-screen w-full pb-32 bg-[#09090b]">

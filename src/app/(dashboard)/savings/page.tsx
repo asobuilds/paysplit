@@ -162,10 +162,12 @@ export default async function SavingsPage() {
 
   const { userId } = session;
 
-  const goals = await prisma.goal.findMany({
-    where: { userId },
-    orderBy: { createdAt: "desc" },
-  });
+  const goals = await prisma.goal
+    .findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+    })
+    .catch(() => []);
 
   const totalSaved = goals.reduce(
     (sum, goal) => sum + goal.currentAmount,

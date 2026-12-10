@@ -22,10 +22,12 @@ export default async function DashboardLayout({
     redirect("/login");
   }
 
-  const user = await prisma.user.findUnique({
-    where: { id: session.userId },
-    select: { name: true, avatarUrl: true },
-  });
+  const user = await prisma.user
+    .findUnique({
+      where: { id: session.userId },
+      select: { name: true, avatarUrl: true },
+    })
+    .catch(() => null);
 
   const navUser = {
     name: user?.name ?? "",

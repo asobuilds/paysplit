@@ -42,8 +42,8 @@ function describeRule(rule: { type: string; value: number; destinationName: stri
 
 export function MeHub({ user, rules, goals, userId }: MeHubProps) {
   const router = useRouter();
-  const [name, setName] = useState(user.name);
-  const [avatarUrl, setAvatarUrl] = useState(user.avatarUrl);
+  const [name, setName] = useState(user?.name ?? "");
+  const [avatarUrl, setAvatarUrl] = useState(user?.avatarUrl ?? "");
   const [savingProfile, setSavingProfile] = useState(false);
 
   const [currentPassword, setCurrentPassword] = useState("");
@@ -52,6 +52,13 @@ export function MeHub({ user, rules, goals, userId }: MeHubProps) {
 
   const [loggingOut, setLoggingOut] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Bulletproof guard (after hooks so the Rules of Hooks are respected). If a
+  // failed Prisma fetch left any prop undefined/null, degrade gracefully
+  // instead of crashing to the generic error screen.
+  if (!user || !rules || !goals) {
+    return <div className="p-8 text-center text-white">Loading...</div>;
+  }
 
   function handleAvatarChange(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];

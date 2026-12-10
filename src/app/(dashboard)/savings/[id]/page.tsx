@@ -38,9 +38,11 @@ export default async function SavingsGoalDetailPage({ params }: PageProps) {
 
   const { id } = await params;
 
-  const goal = await prisma.goal.findFirst({
-    where: { id, userId: session.userId },
-  });
+  const goal = await prisma.goal
+    .findFirst({
+      where: { id, userId: session.userId },
+    })
+    .catch(() => null);
 
   if (!goal) {
     notFound();

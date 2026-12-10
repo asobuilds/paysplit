@@ -15,20 +15,26 @@ export default async function MePage() {
   const { userId } = session;
 
   const [user, rules, goals] = await Promise.all([
-    prisma.user.findUnique({
-      where: { id: userId },
-      select: { name: true, email: true, avatarUrl: true },
-    }),
-    prisma.rule.findMany({
-      where: { userId, active: true },
-      orderBy: { priority: "asc" },
-      select: { type: true, value: true, destinationName: true, active: true },
-    }),
-    prisma.goal.findMany({
-      where: { userId },
-      orderBy: { createdAt: "desc" },
-      select: { name: true, targetAmount: true, currentAmount: true },
-    }),
+    prisma.user
+      .findUnique({
+        where: { id: userId },
+        select: { name: true, email: true, avatarUrl: true },
+      })
+      .catch(() => null),
+    prisma.rule
+      .findMany({
+        where: { userId, active: true },
+        orderBy: { priority: "asc" },
+        select: { type: true, value: true, destinationName: true, active: true },
+      })
+      .catch(() => []),
+    prisma.goal
+      .findMany({
+        where: { userId },
+        orderBy: { createdAt: "desc" },
+        select: { name: true, targetAmount: true, currentAmount: true },
+      })
+      .catch(() => []),
   ]);
 
   if (!user) {
