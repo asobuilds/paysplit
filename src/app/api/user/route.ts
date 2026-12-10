@@ -8,12 +8,13 @@ export const dynamic = "force-dynamic";
 const updateUserSchema = z
   .object({
     name: z.string().min(1).max(100).optional(),
+    avatarUrl: z.string().max(500000).optional(),
     currentPassword: z.string().min(1).optional(),
     newPassword: z.string().min(8).optional(),
   })
   .refine(
-    (data) => data.name !== undefined || (data.currentPassword && data.newPassword),
-    { message: "Must provide a name update or both passwords" }
+    (data) => data.name !== undefined || data.avatarUrl !== undefined || (data.currentPassword && data.newPassword),
+    { message: "Must provide a name, avatar, or both passwords" }
   );
 
 export async function PATCH(request: Request) {
@@ -70,11 +71,15 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ success: true, message: "Password updated" });
     }
 
-    // Update name
-    if (data.name !== undefined) {
-      const updated = await prisma.user.update({
+    // Update name and/or avatar
+    if (data.name !== undefined || data.avatarUrl !== undefined) {
+      const updateData: Record<string, unknown> = {};
+      if (data.name !== undefined) updateData.name = data.name;
+      if (data.avatarUrl !== undefined) updateData.avatarUrl = data.avatarUrl;
+
+      await prisma.user.update({
         where: { id: userId },
-        data: { name: data.name },
+        data: updateData,
       });
 
       return NextResponse.json({ success: true, message: "Profile updated" });

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-import { ArrowLeft, LogOut, Menu, Settings, X, LayoutDashboard, Zap, PiggyBank } from "lucide-react";
+import { ArrowLeft, LogOut, Menu, User, X, LayoutDashboard, Zap, PiggyBank } from "lucide-react";
 import { toast } from "sonner";
 
 const navLinks = [
@@ -23,7 +23,7 @@ export function DashboardNav() {
     pathname.startsWith("/dashboard") ||
     pathname.startsWith("/rules") ||
     pathname.startsWith("/savings") ||
-    pathname.startsWith("/settings");
+    pathname.startsWith("/me");
 
   async function handleLogout() {
     setLoggingOut(true);
@@ -89,11 +89,11 @@ export function DashboardNav() {
 
             {isLoggedIn && (
               <Link
-                href="/settings"
-                aria-label="Settings"
+                href="/me"
+                aria-label="Me"
                 className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-gray-400 transition-colors hover:border-white/20 hover:text-white"
               >
-                <Settings className="h-4 w-4" />
+                <User className="h-4 w-4" />
               </Link>
             )}
 
@@ -165,12 +165,12 @@ export function DashboardNav() {
 
           {isLoggedIn && (
             <Link
-              href="/settings"
+              href="/me"
               onClick={closeMobileMenu}
               className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium text-gray-300 transition-colors hover:bg-white/5 hover:text-white"
             >
-              <Settings className="h-4 w-4" />
-              Settings
+              <User className="h-4 w-4" />
+              Me
             </Link>
           )}
         </div>
