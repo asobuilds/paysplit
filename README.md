@@ -2,26 +2,29 @@
 
 **Your salary, on autopilot.**
 
-PaySplit is a premium fintech application that automatically routes every incoming salary into the places that matter — savings goals, investments, family transfers, and bills — based on user-defined rules. Instead of manually splitting your paycheck each month, you define the destiny of every naira once, and PaySplit executes it atomically every payday.
+PaySplit is a premium fintech application that automatically routes every incoming salary into the places that matter — savings goals, investments, family transfers, and bills — based on user-defined rules. Instead of manually splitting your paycheck each month, you define the destiny of every naira once and PaySplit executes it atomically every payday.
 
 Every split is calculated in **kobo (integers)**, recorded, and reconcilable. No floats, no rounding drift, no surprises.
 
-> **Status:** MVP — built in 6 days.
+> **Status:** Feature-complete MVP — built in 6 days for submission.
 
 ---
 
 ## Table of Contents
 
 - [Why PaySplit](#why-paysplit)
-- [Tech Stack](#tech-stack)
 - [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Architecture](#architecture)
 - [Folder Structure](#folder-structure)
 - [Getting Started](#getting-started)
 - [Environment Variables](#environment-variables)
 - [Database](#database)
+- [Deploying to Vercel](#deploying-to-vercel)
 - [Design Philosophy](#design-philosophy)
 - [Security & Financial Integrity](#security--financial-integrity)
 - [Available Scripts](#available-scripts)
+- [Roadmap & Future Features](#roadmap--future-features)
 - [Agentic Development](#agentic-development)
 - [License](#license)
 
@@ -31,10 +34,70 @@ Every split is calculated in **kobo (integers)**, recorded, and reconcilable. No
 
 Most people don't fail to earn — they fail to allocate. PaySplit turns salary day from a scramble of ad-hoc transfers into a repeatable, automated system:
 
-- **Rules, not willpower.** Percentage, fixed, or hybrid rules decide where money goes.
+- **Rules, not willpower.** Percentage and fixed rules decide where money goes, in priority order.
 - **Built for Nigeria.** Naira-first, kobo-accurate, with Paystack-ready transfer flows.
 - **Auditable by design.** Every pay cycle and split is persisted and inspectable.
 - **Beautiful enough to trust.** A calm, premium interface for a stressful money task.
+
+---
+
+## Features
+
+### Authentication
+
+- **JWT authentication** with stateless sessions signed via `jose` (HS256).
+- **HttpOnly cookies** (`paysplit_session`) — tokens are never readable by client JavaScript.
+- **Password visibility toggles** on login and signup for faster, less error-prone entry.
+- Registration, login, logout, email verification, and forgot-password flows.
+- Route-level guards: protected server pages redirect to `/login`; API routes return `401`.
+
+### Rules Engine
+
+- **Percentage rules** (e.g. "20% to savings") and **fixed rules** (e.g. "₦50,000 to family").
+- Hybrid-ready `RuleType` enum (`PERCENTAGE`, `FIXED`, `HYBRID`).
+- Priority ordering so higher-priority destinations are funded first.
+- **Active/inactive toggles** to pause a rule without deleting it.
+- Full CRUD: create, view, edit, and delete rules — all scoped to the signed-in user.
+
+### Real-Time Split Preview
+
+- **Instant split math** on the dashboard as you type a salary amount — no submit required.
+- Renders each destination, amount, and rule type as the calculation updates.
+- Powered by the same **pure split engine** used for real pay-cycle execution.
+
+### Pay Cycle Execution
+
+- Trigger a salary split from the dashboard or automatically via **Vercel Cron**.
+- Rules execute in priority order inside a Prisma `$transaction` for atomicity.
+- **Mock Paystack API** with graceful fallback for Paystack starter-tier accounts, so demos and local development always work.
+- Every cycle and split outcome is recorded for history and reconciliation.
+
+### Savings Goals
+
+- Create goals with a target amount (kobo) and target date.
+- Contribute toward a goal over time with progress tracking and a live progress bar.
+- **No overfunding** — contributions are clamped to the target amount.
+- Full CRUD: create, view, edit, delete, and contribute.
+- Mock transfer reference returned for each contribution.
+
+### Dashboard & Analytics
+
+- Overview stats: total cycles, total routed, and active rules.
+- **History table** of every pay cycle with per-split breakdowns.
+- **CSV export** of pay-cycle history for offline analysis and reporting.
+
+### "Me" Hub
+
+- **Profile picture upload** with client-side resizing and persistence.
+- Profile name updates and password changes.
+- **Referral funnel** — copy a personalized signup link to invite friends.
+- Read-only views of active rules and savings goals.
+
+### Responsive Design
+
+- **Mobile sidebar navigation** with overlay, slide-in drawer, and body-safe layout.
+- Seamless, premium UI across mobile, tablet, and desktop.
+- Scoped background imagery, glassmorphism panels, and solid charcoal cards.
 
 ---
 
@@ -42,27 +105,29 @@ Most people don't fail to earn — they fail to allocate. PaySplit turns salary 
 
 | Layer | Technology |
 |-------|------------|
-| **Framework** | Next.js 16 — App Router, Server Components, Route Handlers |
+| **Framework** | Next.js 16.5.1 — App Router, Server Components, Route Handlers |
 | **Language** | TypeScript (strict) |
-| **Styling** | Tailwind CSS v4 + `tw-animate-css` |
+| **Styling** | Tailwind CSS v4.3.3 + `tw-animate-css` |
 | **Animation** | Framer Motion |
-| **Database** | PostgreSQL (Aiven) |
-| **ORM** | Prisma 7 (standard client singleton) |
+| **Database** | PostgreSQL on Aiven |
+| **ORM** | Prisma 7.10.1 |
 | **Auth** | Stateless JWT via `jose`, stored in an HttpOnly cookie |
-| **Payments** | Paystack (sandbox) |
+| **Validation** | Zod |
+| **Payments** | Paystack (sandbox + starter-tier fallback) |
 | **Testing** | Vitest |
+| **Deployment** | Vercel (+ Vercel Cron) |
 
 ---
 
-## Features
+## Architecture
 
-- **Split rule engine** — Pure, deterministic, 100% test-covered calculation in `src/lib/split-engine.ts`.
-- **Pay cycles** — Trigger a salary split, execute rules in priority order, record every split.
-- **Savings goals** — Set targets, contribute over time, track progress and deadlines.
-- **Rule management** — Create, view, edit, soft-delete rules with per-user scoping.
-- **Savings management** — Create, view, edit, delete goals, and contribute.
-- **Premium dashboard** — Scoped background imagery, glassmorphism cards, and narrative copy.
-- **Session auth** — Login, register, logout with signed JWTs and route-level guards.
+- **Server Components** fetch data directly from Prisma and render on the server.
+- **Route Handlers** under `src/app/api/*` handle mutations and JSON responses.
+- **Pure split engine** (`src/lib/split-engine.ts`) has no I/O and is 100% unit-tested.
+- **Prisma singleton** (`src/lib/prisma.ts`) prevents connection exhaustion across serverless invocations.
+- **Atomic execution** — pay-cycle writes run inside Prisma `$transaction`.
+
+> For strict rules future AI agents must follow, see [`AGENT.md`](./AGENT.md). For tool rationale, see [`TOOLS.md`](./TOOLS.md).
 
 ---
 
@@ -71,43 +136,45 @@ Most people don't fail to earn — they fail to allocate. PaySplit turns salary 
 ```
 paysplit/
 ├── prisma/
-│   ├── schema.prisma          # Data model (User, Rule, PayCycle, SplitRecord, Goal, Pod)
-│   └── migrations/            # Prisma migrations (if used)
+│   └── schema.prisma          # User, Rule, PayCycle, SplitRecord, Goal, Pod
 ├── public/
-│   └── images/                # Hero/background imagery (desk-calculator, naira-notes, ...)
+│   └── images/                # Scoped hero/background imagery
 ├── src/
 │   ├── app/
-│   │   ├── (marketing)/       # Public marketing pages (landing, learn-more)
-│   │   ├── (auth)/            # login, signup, verify-email
-│   │   ├── (dashboard)/       # Authenticated shell + pages
-│   │   │   ├── layout.tsx     # Navbar, footer, page frame
-│   │   │   ├── dashboard/     # Overview + stats + simulate cycle
-│   │   │   ├── rules/         # Rule list, [id] detail, [id]/edit
-│   │   │   ├── savings/       # Goal list, [id] detail
+│   │   ├── (marketing)/       # Landing page, learn-more
+│   │   ├── (auth)/            # Login, signup, verify-email, forgot-password
+│   │   ├── (dashboard)/       # Authenticated shell
+│   │   │   ├── dashboard/     # Stats, preview, history, simulate cycle
+│   │   │   ├── rules/         # Rule list, detail, edit
+│   │   │   ├── savings/       # Goal list, detail, edit
+│   │   │   ├── me/            # Profile, referral, security, read-only views
 │   │   │   └── settings/
 │   │   ├── api/
 │   │   │   ├── auth/          # register, login, logout
 │   │   │   ├── rules/         # GET/POST + [id] GET/PATCH/DELETE
-│   │   │   ├── savings/       # [id] GET/PATCH/DELETE (maps to Goal model)
-│   │   │   ├── goals/         # goal CRUD + [id]/contribute
-│   │   │   └── paycycle/      # trigger + listing
+│   │   │   ├── savings/       # [id] GET/PATCH/DELETE (maps to Goal)
+│   │   │   ├── goals/         # CRUD + [id]/contribute
+│   │   │   ├── paycycle/      # trigger + listing
+│   │   │   ├── cron/          # scheduled payroll execution
+│   │   │   └── user/          # profile + password updates
 │   │   ├── globals.css
 │   │   └── layout.tsx
 │   ├── components/
-│   │   ├── ui/                # Radix-based primitives (button, dialog, input, ...)
-│   │   ├── motion/            # Reveal, Stagger (Framer Motion)
+│   │   ├── ui/                # Radix-based primitives
+│   │   ├── motion/            # Reveal, Stagger
 │   │   ├── marketing/
-│   │   └── *.tsx              # Feature components (modals, menus, forms, tables)
+│   │   └── *.tsx              # Feature components
 │   └── lib/
-│       ├── auth.ts            # hashPassword, createSession, getSession, deleteSession
-│       ├── prisma.ts          # Prisma client singleton
-│       ├── paystack.ts        # Paystack service
-│       ├── split-engine.ts    # Pure split calculation engine
-│       └── utils.ts           # cn() and helpers
+│       ├── auth.ts            # Session + password helpers
+│       ├── prisma.ts          # Prisma singleton
+│       ├── paystack.ts        # Paystack transfers + fallback
+│       ├── split-engine.ts    # Pure split calculation
+│       └── export-csv.ts      # CSV export helper
 ├── .env.example
 ├── next.config.ts
 ├── package.json
-└── tsconfig.json
+├── tsconfig.json
+└── vercel.json                # Cron schedule
 ```
 
 ---
@@ -119,12 +186,12 @@ paysplit/
 - Node.js 20+
 - npm
 - A PostgreSQL database (Aiven or any Postgres-compatible host)
-- Paystack sandbox keys (optional for rule/savings flows)
+- Paystack keys (optional — the app falls back to mock transfers)
 
 ### Installation
 
 ```bash
-git clone https://github.com/your-username/paysplit.git
+git clone https://github.com/asobuilds/paysplit.git
 cd paysplit
 npm install
 ```
@@ -139,8 +206,8 @@ cp .env.example .env
 ### Set up the database
 
 ```bash
-npm run db:generate     # generate the Prisma client
-npm run db:push         # push the schema to your database
+npx prisma generate     # generate the Prisma client
+npx prisma db push      # push the schema to your database
 ```
 
 ### Run locally
@@ -164,50 +231,71 @@ npm run start
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `DATABASE_URL` | Yes | PostgreSQL connection string. For managed hosts requiring TLS, add `?sslmode=require` (or your provider's recommended mode). |
+| `DATABASE_URL` | Yes | PostgreSQL connection string. For Aiven on Vercel, use `?sslmode=no-verify&connection_limit=1`. |
 | `JWT_SECRET` | Yes | Secret used to sign/verify session JWTs. Use a long random value in production. |
-| `PAYSTACK_SECRET_KEY` | Optional | Paystack secret key (sandbox) for transfers. |
-| `PAYSTACK_PUBLIC_KEY` | Optional | Paystack public key (sandbox). |
-| `NEXT_PUBLIC_APP_URL` | Yes | Public base URL (e.g. `http://localhost:3000`), used for server-side fetches. |
+| `PAYSTACK_SECRET_KEY` | Optional | Paystack secret key. When absent, transfers are simulated. |
+| `PAYSTACK_PUBLIC_KEY` | Optional | Paystack public key. |
+| `NEXT_PUBLIC_APP_URL` | Yes | Public base URL (e.g. `http://localhost:3000`). |
+| `CRON_SECRET` | Optional | Shared secret required by the pay-cycle cron endpoint. |
 
 `.env.example`:
 
 ```bash
-DATABASE_URL="postgresql://user:password@host:5432/dbname?sslmode=require"
+# PostgreSQL connection string (Aiven)
+DATABASE_URL="postgresql://user:password@host:5432/dbname?sslmode=no-verify&connection_limit=1"
+
+# Auth
 JWT_SECRET="replace-with-a-long-random-secret"
+
+# Paystack
 PAYSTACK_SECRET_KEY="sk_test_..."
 PAYSTACK_PUBLIC_KEY="pk_test_..."
+
+# App
 NEXT_PUBLIC_APP_URL="http://localhost:3000"
+
+# Cron (production)
+CRON_SECRET="replace-with-a-long-random-secret"
 ```
 
 ---
 
 ## Database
 
-PaySplit uses **Prisma 7** over **PostgreSQL**. The client is exported as a standard singleton from `src/lib/prisma.ts`:
-
-```ts
-import { PrismaClient } from "@prisma/client";
-
-const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClient | undefined;
-};
-
-export const prisma = globalForPrisma.prisma ?? new PrismaClient();
-
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
-```
+PaySplit uses **Prisma 7** over **PostgreSQL** (Aiven). The client is exported as a singleton from `src/lib/prisma.ts` to avoid connection exhaustion in serverless environments.
 
 Core models (`prisma/schema.prisma`):
 
-- **User** — account + relations to rules, pay cycles, goals, pods.
+- **User** — account + relations to rules, pay cycles, goals, and pods.
 - **Rule** — split instruction (`PERCENTAGE` | `FIXED` | `HYBRID`), destination, priority, `active` flag.
 - **PayCycle** — a salary event (`PENDING` → `COMPLETED`/`FAILED`) with a gross amount in kobo.
-- **SplitRecord** — per-destination split outcome, linked to a rule and pay cycle.
+- **SplitRecord** — per-destination split outcome, linked to a rule and pay cycle. Deletes cascade from rules and pay cycles.
 - **Goal** — savings target with `targetAmount` / `currentAmount` in kobo.
 - **Pod** — optional locked savings grouping.
 
-All money fields are `Int` in **kobo**.
+All money fields are `Int` in **kobo**. Relational deletes use `onDelete: Cascade` (and `SetNull` for `Rule → Pod`) to keep referential integrity without 500s.
+
+---
+
+## Deploying to Vercel
+
+1. Push the repository to GitHub.
+2. Import the project into Vercel.
+3. Add the environment variables above in **Project → Settings → Environment Variables**.
+4. Set `DATABASE_URL` to your Aiven connection string with `?sslmode=no-verify&connection_limit=1`.
+5. Deploy. Vercel runs `npm run build` (which includes `prisma generate`).
+6. `vercel.json` registers the monthly pay-cycle cron at `/api/cron/paycycle`. Set `CRON_SECRET` and pass it via the `x-cron-secret` header.
+
+```json
+{
+  "crons": [
+    {
+      "path": "/api/cron/paycycle",
+      "schedule": "0 0 1 * *"
+    }
+  ]
+}
+```
 
 ---
 
@@ -215,29 +303,24 @@ All money fields are `Int` in **kobo**.
 
 PaySplit is designed to feel like a premium fintech product, not a CRUD dashboard.
 
-- **Premium aesthetic.** Deep near-black surfaces (`#09090b`, `#111115`), emerald/cyan accents, generous spacing, and restrained borders.
-- **Glassmorphism.** Hero copy sits on translucent, blurred panels (`bg-black/40 backdrop-blur-md border border-white/10 rounded-3xl`) so text stays readable over photography.
-- **Seamless gradient image fades.** Background imagery is scoped to each hero, then blended into the page with tall gradient overlays (`bg-gradient-to-t from-[#09090b] via-[#09090b]/60 to-transparent`) — never a hard cut.
+- **Premium aesthetic.** Deep near-black surfaces (`#09090b`, `#111115`, `#121215`), emerald/cyan accents, generous spacing, and restrained borders.
+- **Solid charcoal cards.** Primary content cards use `bg-[#121215] border border-white/10 shadow-2xl rounded-2xl` for a readable, premium look.
+- **Glassmorphism with intent.** Hero copy sits on translucent, blurred panels over photography; content cards stay solid.
+- **Scoped background imagery.** Each hero owns its image, blended into the page with tall gradient overlays — never a hard cut.
 - **Narrative copywriting.** Headlines like *"Architect Your Cashflow"* and *"Fuel Your Ambition"* frame the product around intent, not features.
-- **Motion with purpose.** Framer Motion reveals and staggers guide the eye; hover lift + soft emerald glow signal interactivity.
-- **Layout rhythm.** Scoped image heroes → gradient fade → solid dark content sections → distinct layered footer.
-
-
-
-## UI/UX
-
-Hero sections use scoped background images with a compact `h-24` gradient fade (`from-[#09090b] to-transparent`) to maximize image visibility while maintaining a seamless transition into the dark grid below. Glassmorphism cards use `bg-black/20` overlays so the photography remains vibrant. Page wrappers retain `pb-32` to prevent clipping when scrolled, and card grids pull up with minimal top padding (`pt-4`) so the first card is visible immediately on load.
+- **Motion with purpose.** Framer Motion reveals and staggers guide the eye; hover lift and soft emerald glow signal interactivity.
 
 ---
 
 ## Security & Financial Integrity
 
 - **Kobo everywhere.** All monetary math uses integer kobo. Never floats.
-- **Atomic splits.** Pay cycle execution uses Prisma `$transaction`.
+- **Atomic splits.** Pay-cycle execution uses Prisma `$transaction`.
 - **Pure engine.** `src/lib/split-engine.ts` is a pure function with full test coverage.
 - **Session auth.** JWTs signed with `jose` (HS256) and stored in an HttpOnly cookie named `paysplit_session`. `getSession()` verifies on every protected server route.
 - **User scoping.** Every rule/goal query is filtered by `userId`; users can only read or mutate their own data.
 - **Webhook safety.** Paystack webhooks must validate signatures before acting.
+- **Graceful failures.** Prisma errors are mapped to clean client messages; raw database errors never leak.
 
 ---
 
@@ -251,9 +334,40 @@ Hero sections use scoped background images with a compact `h-24` gradient fade (
 | `npm run lint` | Run ESLint |
 | `npm run typecheck` | Type-check without emitting |
 | `npm run test` | Run the Vitest suite |
+| `npm run test:paystack` | Exercise the Paystack integration |
 | `npm run db:generate` | Generate the Prisma client |
 | `npm run db:push` | Push the Prisma schema to the database |
 | `npm run db:format` | Format `schema.prisma` |
+
+---
+
+## Roadmap & Future Features
+
+PaySplit is built to grow beyond the MVP. Planned expansions:
+
+### Real Paystack Production Integration
+
+Move from the sandbox/starter-tier fallback to a registered business account for real third-party payouts, recipient verification, and production webhook reconciliation.
+
+### Open Banking / Bank Account Validation
+
+Integrate a service like **Okra** or **Mono** to automatically validate destination account numbers and bank codes before a rule is saved, reducing failed transfers.
+
+### AI Financial Advisor
+
+Use GPT-4 to analyze spending and routing patterns, then suggest rule optimizations — for example, nudging a user to increase savings before a recurring bill.
+
+### Multi-Currency Support
+
+Expand beyond NGN to support **USD, GBP, and EUR**, with per-currency balances, FX-aware routing, and localized formatting.
+
+### Notification System
+
+Send **email and SMS alerts** via Resend or Twilio when a pay cycle completes, a transfer fails, or a savings goal is reached.
+
+### Mobile App
+
+Ship a **React Native companion app** for on-the-go rule management, contribution tracking, and instant transfer notifications.
 
 ---
 
@@ -266,7 +380,7 @@ PaySplit was built with **OpenCode** using an agent-swarm workflow:
 - **Review Agent** — reviews financial logic and security-critical changes.
 - **Write Agent** — maintains documentation after milestones.
 
-See [`AGENT.md`](./AGENT.md) for the strict rules future AI agents must follow, and `AGENTS.md` for the original swarm directives.
+See [`AGENT.md`](./AGENT.md) for the strict rules future AI agents must follow, and [`AGENTS.md`](./AGENTS.md) for the original swarm directives.
 
 ---
 

@@ -4,30 +4,120 @@ This file is the contract for **future AI agents** working on PaySplit. Read it 
 
 ---
 
-## 1. Strict Rule: Standard Prisma Singleton — No Custom PG Adapters
+## 1. Next.js 16 Async APIs
 
-Use a **standard Prisma client singleton**. Do **not** introduce `@prisma/adapter-pg`, `pg.Pool`, or custom SSL/driver wiring.
+This project uses **Next.js 16** (App Router). The request APIs are asynchronous:
 
 ```ts
-// src/lib/prisma.ts — the ONLY acceptable pattern
-import { PrismaClient } from "@prisma/client";
+import { cookies, headers } from "next/headers";
 
-const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClient | undefined;
-};
-
-export const prisma = globalForPrisma.prisma ?? new PrismaClient();
-
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
+const cookieStore = await cookies();
+const headerList = await headers();
 ```
 
-- All components and route handlers import `prisma` from `@/lib/prisma`. Never instantiate `new PrismaClient()` elsewhere.
-- Configure TLS/SSL through the `DATABASE_URL` connection string (e.g. `?sslmode=require`) — **not** through a custom adapter or `Pool` options.
-- If `src/lib/prisma.ts` currently contains a `PrismaPg` adapter or `pg.Pool`, treat it as **legacy** and migrate it to the standard singleton above.
+- **Always `await cookies()` and `await headers()`.** A missing `await` is a bug.
+- Dynamic route params are asynchronous too:
+
+```ts
+type RouteContext = { params: Promise<{ id: string }> };
+const { id } = await params;
+```
+
+- Route handlers that read cookies/sessions/live data must declare:
+
+```ts
+export const dynamic = "force-dynamic";
+```
 
 ---
 
-## 2. Authentication Flow
+## 2. Data Fetching: Server Components + Prisma, Never Internal fetch()
+
+- **Fetch data in Server Components by calling Prisma directly.** Do not route server rendering through your own HTTP API.
+- **NEVER use server-side `fetch()` to internal API routes** (`/api/...`). It breaks on Vercel (no ambient cookies, deployment-origin assumptions, extra round-trips) and is an anti-pattern.
+- Writes and mutations belong in Route Handlers under `src/app/api/*`; Server Components should query Prisma for reads.
+- Every query must be scoped by `userId` (`where: { id, userId }`) so users cannot read or mutate another user's data.
+- Read the session with `getSession()` and `redirect("/login")` when absent in server pages; return `401` from API routes.
+
+---
+
+## 3. Serialization: Server → Client
+
+Prisma returns non-plain values (e.g. `Date`, `Decimal`, `BigInt`). When passing data from a Server Component to a Client Component:
+
+- **Always serialize with `JSON.parse(JSON.stringify(data))`** (or an equivalent explicit mapping that converts every non-plain value) before it crosses the boundary.
+- Never pass raw Prisma objects or `Date` instances into `"use client"` components.
+- Keep serialized shapes stable and typed in the receiving component's props.
+
+---
+
+## 4. Prisma Singleton
+
+Use a single shared Prisma client exported from `src/lib/prisma.ts`.
+
+```ts
+import { prisma } from "@/lib/prisma";
+```
+
+- **Never instantiate `new PrismaClient()` anywhere else.**
+- Retain the global-singleton pattern so hot reloads and serverless invocations reuse the connection instead of exhausting the pool.
+- Configure TLS/connection limits through the `DATABASE_URL` (see §6), not per-query.
+
+---
+
+## 5. Error Handling & Validation
+
+- **Never leak raw Prisma or database errors to the client.** Map them to clean, user-safe messages.
+- Validate every request body with **Zod** (`safeParse`) and return `400` with `parsed.error.issues`.
+- Map known Prisma failures explicitly. For example, a foreign-key violation (`P2003`) should return a readable `409` message, not a `500`:
+
+```ts
+if (
+  error instanceof Prisma.PrismaClientKnownRequestError &&
+  error.code === "P2003"
+) {
+  return NextResponse.json(
+    { error: "Cannot delete because it is linked to existing records." },
+    { status: 409 }
+  );
+}
+```
+
+- Ownership check order in handlers:
+  1. Parse/validate JSON.
+  2. `const session = await getSession();` → `401` if null.
+  3. `const { userId } = session;`
+  4. `findFirst({ where: { id, userId } })` → `404` if not found.
+  5. Mutate/query and return JSON.
+- Never log secrets. Avoid exposing stack traces.
+
+---
+
+## 6. Database URL (Aiven on Vercel)
+
+For Aiven PostgreSQL behind Vercel's serverless runtime, use:
+
+```bash
+DATABASE_URL="postgresql://user:password@host:port/dbname?sslmode=no-verify&connection_limit=1"
+```
+
+- `sslmode=no-verify` is required for the Aiven certificate chain in this setup.
+- `connection_limit=1` prevents serverless connection exhaustion.
+- Keep the Prisma client singleton (see §4) and avoid ad-hoc pools.
+
+---
+
+## 7. Financial Integrity
+
+- **Money is integer kobo.** Never use floats for money. Convert at the UI boundary (`value * 100`) and store integers.
+- **Atomic execution.** Split execution must run inside Prisma `$transaction`.
+- **Pure engine.** `src/lib/split-engine.ts` stays a pure function with 100% test coverage. Do not add I/O to it.
+- **No overfunding.** Clamp goal contributions to `targetAmount`.
+- **Cascading deletes.** Relational cleanup relies on `onDelete: Cascade` (and `SetNull` where appropriate). Do not reintroduce orphaned foreign keys.
+
+---
+
+## 8. Authentication
 
 - **Session token:** a stateless JWT signed with `jose` (HS256), stored in an **HttpOnly cookie named `paysplit_session`**.
 - **Source of truth:** `src/lib/auth.ts`
@@ -35,90 +125,26 @@ if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
   - `createSession(userId)` — signs `{ userId }` with a 7-day expiry and sets the cookie.
   - `getSession()` — reads and verifies the cookie; returns `{ userId } | null`.
   - `deleteSession()` — clears the cookie.
-- **Next.js 15/16 async cookies:** `cookies()` is asynchronous. **Always `await` it.**
-
-  ```ts
-  const cookieStore = await cookies();
-  const token = cookieStore.get("paysplit_session")?.value;
-  ```
-
-  A missing `await` (or `cookies().get(...)`) is a bug.
-
-- **Server components:** read the session with `getSession()` and `redirect("/login")` if absent.
 - **API route handlers:** call `await getSession()` and return `401 Unauthorized` if absent. Never trust client-supplied user IDs.
-- **Server-side fetches to internal APIs do NOT forward cookies automatically.** If a server component must call a sibling API route, forward the cookie header explicitly (see `src/app/(dashboard)/rules/page.tsx`), or query Prisma directly.
-- **User scoping:** every query must filter by `userId` (`where: { id, userId }`) so users cannot read or mutate another user's data.
+- **Server components:** use `getSession()` + `redirect("/login")`, or query Prisma directly.
 
 ---
 
-## 3. API Route Pattern
+## 9. UI/UX Conventions
 
-- **Always** add the dynamic directive to route handlers that read cookies, sessions, or live data:
+Maintain the premium fintech aesthetic across every change.
 
-  ```ts
-  export const dynamic = "force-dynamic";
-  ```
-
-  This prevents Next.js from caching a `GET` (and from serving a stale/401 response).
-
-- Validate request bodies with **Zod** (`safeParse`) and return `400` with `parsed.error.issues`.
-- Order of operations in handlers:
-  1. Parse/validate JSON body.
-  2. `const session = await getSession();` → `401` if null.
-  3. `const { userId } = session;`
-  4. Ownership check (`findFirst({ where: { id, userId } })`) → `404` if not found.
-  5. Perform the mutation/query; return JSON.
-- Never log secrets. Avoid exposing stack traces to clients.
-- Dynamic route params are async in Next 15/16:
-
-  ```ts
-  type RouteContext = { params: Promise<{ id: string }> };
-  const { id } = await params;
-  ```
-
-- Existing route families: `auth/*`, `rules/*`, `savings/[id]` (maps to the `Goal` model), `goals/*`, `paycycle/*`.
+- **Premium glassmorphism.** Hero copy sits on translucent, blurred panels (`bg-black/40 backdrop-blur-md border border-white/10 rounded-3xl`).
+- **Solid dark cards.** Primary content cards use charcoal: `bg-[#121215] border border-white/10 shadow-2xl rounded-2xl`. Do not regress these to translucent white overlays.
+- **Scoped background images.** Background photos belong to a specific hero, never the whole layout. Keep the image at `z-0`, content at `z-10`, and use `isolate` so stacking works. Fade into the section color with a tall gradient (`from-[#09090b] to-transparent`), never a hard cut.
+- **Accent palette.** Emerald/cyan for positive actions and gradients, purple for rules/automation, red for destructive actions.
+- **Motion.** Reuse `Reveal` / `Stagger` from `src/components/motion/Reveal.tsx`.
+- **Interactive cards.** Use an absolute overlay `<Link>` for the whole-card target and elevate nested controls (menus, forms) with `relative z-20`.
+- **Responsive.** Preserve the mobile sidebar and ensure layouts work from small phones to desktop. Inputs inside dark cards should use `bg-black/50 border-white/10`.
 
 ---
 
-## 4. Financial Integrity
-
-- **Money is integer kobo.** Never use floats for money. Convert at the UI boundary (`value * 100`) and store integers.
-- **Atomic execution.** Split execution must run inside Prisma `$transaction`.
-- **Pure engine.** `src/lib/split-engine.ts` stays a pure function with 100% test coverage. Do not add I/O to it.
-- **No overfunding.** Clamp goal contributions to `targetAmount`.
-- **Never hardcode seeds/users in production paths.** (Some MVP POST handlers upsert a placeholder user — do not replicate this pattern in new code.)
-
----
-
-## 5. Layout & UI Structure
-
-The authenticated shell lives in `src/app/(dashboard)/layout.tsx`.
-
-- **Page frame:** `relative flex-1 w-full` `<main>` inside a `min-h-screen flex flex-col bg-[#09090b]` wrapper. Footer uses `bg-[#111115] border-t border-white/5 py-12`.
-- **Scoped background images:** background photos belong to a specific hero, never the whole layout. Wrap hero content in:
-
-  ```tsx
-  <div className="relative isolate overflow-hidden w-full pb-6 pt-8">
-    <Image src="/images/<asset>.jpg" fill priority
-      className="object-cover object-center opacity-70" alt="..." />
-    <div className="absolute inset-0 z-0 bg-black/20" />
-    <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-[#09090b] to-transparent z-0 pointer-events-none" />
-    <div className="relative z-10 ..."> {/* content */} </div>
-  </div>
-  ```
-
-  - Keep the image at `z-0` and content at `z-10`; `isolate` creates a stacking context so the image isn't hidden behind the page background.
-  - The gradient must fade into the section's solid background color (`#09090b`). Use `h-40`/`h-64` and `from-[#09090b] via-[#09090b]/60` for a soft blend — avoid hard cuts.
-  - Solid content sections below the hero use `bg-[#09090b]`.
-- **Cards:** glassmorphism via `GlassCard` (`bg-white/5 border border-white/10 backdrop-blur`), with `transition-all duration-300 hover:scale-[1.02] hover:border-emerald-500/30`.
-- **Readability:** hero copy sits on a translucent panel (`bg-black/40 backdrop-blur-md border border-white/10 rounded-3xl`).
-- **Accent palette:** emerald/cyan for positive actions and gradients, purple for rules/automation, red for destructive.
-- **Animation:** reuse `Reveal` / `Stagger` from `src/components/motion/Reveal.tsx`. `tw-animate-css` is imported in `globals.css` for `animate-in fade-in slide-in-from-bottom-4` utilities.
-- **Interactive cards:** use an absolute overlay `<Link>` for the whole-card click target and elevate nested controls (menus, contribution forms) with `relative z-20` so they remain clickable.
-
----
-
-## 6. Commands
+## 10. Commands
 
 ```bash
 npm run dev          # dev server (Turbopack)
@@ -134,12 +160,15 @@ npm run db:format    # prisma format
 
 ---
 
-## 7. Definition of Done
+## 11. Definition of Done
 
 Before handing work back:
 
 1. `npm run build` passes (TypeScript + routing).
 2. Money is in kobo; no floats.
-3. New API routes use `export const dynamic = "force-dynamic"` and session checks.
-4. User data is scoped by `userId`.
-5. UI changes respect the layout/background/gradient conventions above.
+3. Server Components query Prisma directly — no server-side `fetch()` to internal APIs.
+4. Prisma objects are serialized before crossing into Client Components.
+5. New API routes use `export const dynamic = "force-dynamic"` and session checks.
+6. User data is scoped by `userId`.
+7. Prisma errors are mapped to clean messages; Zod validates input.
+8. UI changes respect the card, background, and gradient conventions above.
