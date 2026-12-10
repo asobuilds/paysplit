@@ -5,6 +5,7 @@ import { Sparkles, TrendingUp, Wallet, Zap, ExternalLink } from "lucide-react";
 
 import { PayCycleTable } from "@/components/PayCycleTable";
 import { SimulatePayCycleForm } from "@/components/SimulatePayCycleForm";
+import { CashflowChart } from "@/components/CashflowChart";
 import { calculateSplits } from "@/lib/split-engine";
 import {
   Reveal,
@@ -154,6 +155,20 @@ export default async function DashboardPage() {
     priority: rule.priority,
   }));
 
+  const serializedChartData = JSON.parse(
+    JSON.stringify(
+      serializedCycles
+        .slice()
+        .reverse()
+        .map(
+          (cycle: { createdAt: string | Date; grossAmount: number }) => ({
+            date: new Date(cycle.createdAt).toISOString().split("T")[0],
+            amount: cycle.grossAmount,
+          })
+        )
+    )
+  );
+
   const serializedPayCycles = (Array.isArray(serializedCycles) ? serializedCycles : []).map((cycle: {
     id: string;
     grossAmount: number;
@@ -238,6 +253,10 @@ export default async function DashboardPage() {
               </StaggerItem>
             ))}
           </Stagger>
+
+          <Reveal delay={0.05}>
+            <CashflowChart data={serializedChartData} />
+          </Reveal>
         </div>
       </div>
 
