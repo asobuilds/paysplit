@@ -1,9 +1,19 @@
+import Image from "next/image";
 import { Shield, TrendingUp, ShieldCheck, Zap, CheckCircle, Clock, Search } from "lucide-react";
 
 export default function LearnMorePage() {
   return (
-    <main className="min-h-screen bg-background">
-      <div className="relative py-24 px-6 md:px-12">
+    <main className="relative min-h-screen overflow-hidden bg-background">
+      <Image
+        src="/coins.jpg"
+        fill
+        className="object-cover object-center z-0 opacity-20"
+        alt="Coins Background"
+        priority
+      />
+      <div className="absolute inset-0 bg-[#09090b]/80 z-0" />
+
+      <div className="relative z-10 py-24 px-6 md:px-12">
         <h1 className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-emerald-400 to-purple-500 bg-clip-text text-transparent mb-6">
           PaySplit Architecture
         </h1>
@@ -14,7 +24,7 @@ export default function LearnMorePage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {/* Event-Driven Triggers */}
-          <div className="group bg-[#181f2e] border border-white/10 rounded-2xl p-6 backdrop-blur-xl hover:border-emerald-500/30 transition-colors">
+          <div className="group bg-[#121215] border border-white/10 rounded-2xl p-6 shadow-2xl hover:border-emerald-500/30 transition-colors">
             <div className="h-12 w-12 group-rounded-full bg-emerald-500/20 group-hover:bg-emerald-500/30 group-hover/rounded-full flex items-center justify-center mb-4">
               <Zap className="h-6 w-6 text-emerald-400" />
             </div>
@@ -27,7 +37,7 @@ export default function LearnMorePage() {
           </div>
 
           {/* Direct Bucket Spending */}
-          <div className="group bg-[#181f2e] border border-white/10 rounded-2xl p-6 backdrop-blur-xl hover:border-purple-500/30 transition-colors">
+          <div className="group bg-[#121215] border border-white/10 rounded-2xl p-6 shadow-2xl hover:border-purple-500/30 transition-colors">
             <div className="h-12 w-12 group-rounded-full bg-purple-500/20 group-hover:bg-purple-500/30 group-hover/rounded-full flex items-center justify-center mb-4">
               <CheckCircle className="h-6 w-6 text-purple-400" />
             </div>
@@ -40,7 +50,7 @@ export default function LearnMorePage() {
           </div>
 
           {/* Safe Locks */}
-          <div className="group bg-[#181f2e] border border-white/10 rounded-2xl p-6 backdrop-blur-xl hover:border-emerald-500/30 transition-colors">
+          <div className="group bg-[#121215] border border-white/10 rounded-2xl p-6 shadow-2xl hover:border-emerald-500/30 transition-colors">
             <div className="h-12 w-12 group-rounded-full bg-emerald-500/20 group-hover:bg-emerald-500/30 group-hover/rounded-full flex items-center justify-center mb-4">
               <ShieldCheck className="h-6 w-6 text-emerald-400" />
             </div>
