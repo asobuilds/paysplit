@@ -149,12 +149,12 @@ export default function MarketingPage() {
       {/* Financial Peace of Mind */}
       <motion.section
         {...reveal}
-        className="relative isolate overflow-hidden py-24 px-4 md:px-8 flex flex-col justify-center min-h-[auto]"
+        className="relative isolate overflow-hidden bg-[#09090b] py-24 px-4 md:px-8 flex flex-col justify-center min-h-[auto]"
       >
         <Image
           src="/naira-notes.jpg"
           fill
-          className="object-cover object-center z-0 opacity-40"
+          className="object-contain object-center z-0 opacity-40"
           alt="Naira Notes"
         />
         <div className="absolute inset-0 bg-[#09090b]/70 z-0" />
