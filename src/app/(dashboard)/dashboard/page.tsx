@@ -213,50 +213,54 @@ export default async function DashboardPage() {
         <div className="absolute inset-0 bg-black/10 z-0" />
         <div className="absolute bottom-0 left-0 right-0 h-48 bg-gradient-to-t from-[#09090b] to-transparent z-0 pointer-events-none" />
 
-        <div className="relative z-10 flex flex-col gap-12 max-w-7xl mx-auto px-4 md:px-8">
-          <Reveal>
-            <div className="relative flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-              <div>
-                <div className="flex items-center gap-3 md:gap-4 mb-4">
-                  {userAvatar ? (
-                    <img
-                      src={userAvatar}
-                      alt={userName || "User"}
-                      className="h-20 w-20 md:h-24 md:w-24 rounded-full object-cover border-2 border-white/20 shadow-lg"
-                    />
-                  ) : (
-                    <span className="flex h-20 w-20 md:h-24 md:w-24 items-center justify-center rounded-full border-2 border-white/20 bg-emerald-400/10 shadow-lg text-3xl font-bold text-emerald-300">
-                      {(userName || "U")[0]?.toUpperCase()}
+        <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-8 py-12">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+            {/* Left column: greeting + headline */}
+            <Reveal>
+              <div className="relative flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-3 md:gap-4 mb-4">
+                    {userAvatar ? (
+                      <img
+                        src={userAvatar}
+                        alt={userName || "User"}
+                        className="h-20 w-20 md:h-24 md:w-24 rounded-full object-cover border-2 border-white/20 shadow-lg"
+                      />
+                    ) : (
+                      <span className="flex h-20 w-20 md:h-24 md:w-24 items-center justify-center rounded-full border-2 border-white/20 bg-emerald-400/10 shadow-lg text-3xl font-bold text-emerald-300">
+                        {(userName || "U")[0]?.toUpperCase()}
+                      </span>
+                    )}
+                    <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1.5 text-xs md:text-sm font-medium text-emerald-300">
+                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+                      Welcome back{userName ? `, ${userName}` : ""}
                     </span>
-                  )}
-                  <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1.5 text-xs md:text-sm font-medium text-emerald-300">
-                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-                    Welcome back{userName ? `, ${userName}` : ""}
-                  </span>
+                  </div>
+
+                  <h1 className="max-w-2xl bg-gradient-to-r from-emerald-400 to-purple-500 bg-clip-text text-3xl font-bold tracking-tight text-transparent md:text-5xl">
+                    PaySplit. Your salary, on autopilot.
+                  </h1>
+                  <p className="mt-4 max-w-xl text-base leading-relaxed text-gray-400">
+                    Route funds to savings, family, and investments automatically every
+                    payday.
+                  </p>
                 </div>
-
-                <h1 className="max-w-2xl bg-gradient-to-r from-emerald-400 to-purple-500 bg-clip-text text-3xl font-bold tracking-tight text-transparent md:text-5xl">
-                  PaySplit. Your salary, on autopilot.
-                </h1>
-                <p className="mt-4 max-w-xl text-base leading-relaxed text-gray-400">
-                  Route funds to savings, family, and investments automatically every
-                  payday.
-                </p>
               </div>
-            </div>
-          </Reveal>
+            </Reveal>
 
-          <Stagger className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {/* Right column: cashflow analytics */}
+            <Reveal delay={0.05} className="w-full">
+              <CashflowChart data={serializedChartData} />
+            </Reveal>
+          </div>
+
+          <Stagger className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {stats.map((stat) => (
               <StaggerItem key={stat.label} className="h-full">
                 <StatCard {...stat} />
               </StaggerItem>
             ))}
           </Stagger>
-
-          <Reveal delay={0.05}>
-            <CashflowChart data={serializedChartData} />
-          </Reveal>
         </div>
       </div>
 

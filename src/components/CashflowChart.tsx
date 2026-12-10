@@ -28,22 +28,22 @@ function formatCompact(kobo: number) {
 
 export function CashflowChart({ data }: { data: CashflowPoint[] }) {
   return (
-    <div className="bg-[#121215] border border-white/10 rounded-2xl p-6">
+    <div className="w-full bg-[#09090b]/70 backdrop-blur-xl border border-white/10 rounded-3xl p-6 shadow-2xl">
       <div className="mb-6">
         <h2 className="text-base font-semibold text-white">
           Cashflow Analytics
         </h2>
-        <p className="mt-1 text-sm text-gray-400">
+        <p className="mt-1 text-sm text-gray-300">
           Historical amounts routed through PaySplit.
         </p>
       </div>
 
       {data.length === 0 ? (
-        <div className="flex h-64 items-center justify-center rounded-xl border border-dashed border-white/10 text-sm text-gray-500">
+        <div className="flex h-[300px] items-center justify-center rounded-xl border border-dashed border-white/10 text-sm text-gray-400">
           No pay cycles yet. Your routed cashflow will appear here.
         </div>
       ) : (
-        <div className="h-64 w-full">
+        <div className="h-[300px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart
               data={data}
@@ -65,21 +65,21 @@ export function CashflowChart({ data }: { data: CashflowPoint[] }) {
               </defs>
               <CartesianGrid
                 strokeDasharray="3 3"
-                stroke="rgba(255,255,255,0.08)"
+                stroke="#ffffff20"
                 vertical={false}
               />
               <XAxis
                 dataKey="date"
-                stroke="#6b7280"
+                stroke="#ffffff40"
                 tickLine={false}
                 axisLine={false}
-                tick={{ fill: "#9ca3af", fontSize: 12 }}
+                tick={{ fill: "#ffffff", fontSize: 12 }}
               />
               <YAxis
-                stroke="#6b7280"
+                stroke="#ffffff40"
                 tickLine={false}
                 axisLine={false}
-                tick={{ fill: "#9ca3af", fontSize: 12 }}
+                tick={{ fill: "#ffffff", fontSize: 12 }}
                 tickFormatter={(value) => formatCompact(Number(value))}
                 width={64}
               />
