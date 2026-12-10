@@ -4,6 +4,7 @@ import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 import { DashboardNav } from "@/components/DashboardNav";
+import { AIAssistant } from "@/components/AIAssistant";
 
 export const metadata = {
   title: "PaySplit Dashboard",
@@ -56,6 +57,8 @@ export default async function DashboardLayout({
           </p>
         </div>
       </footer>
+
+      <AIAssistant userName={navUser.name} />
     </div>
   );
 }
