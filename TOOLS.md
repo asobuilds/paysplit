@@ -58,6 +58,19 @@ The Paystack service lives in `src/lib/paystack.ts` and never blocks the demo fl
 
 ---
 
+## Simulated AI (Heuristics) over a Real OpenAI API
+
+The MVP ships a **simulated AI Financial Advisor** backed by deterministic heuristics (a 50/30/20 income split) rather than a live OpenAI integration. For this phase, that was the right trade-off:
+
+- **Cost** — no per-token spend while iterating on UX or running demos.
+- **Latency** — instant, local responses with no network round-trip or model queue.
+- **Demo reliability** — no API keys, rate limits, outages, or non-deterministic output to derail a live presentation.
+- **Privacy** — no financial context leaves the server.
+
+The assistant is intentionally structured so the heuristic can later be swapped for GPT-4 (or another provider) behind the same chat interface. The roadmap calls for AI-driven rule optimization once real usage data exists.
+
+---
+
 ## Supporting Libraries
 
 | Tool | Role | Why |

@@ -46,6 +46,7 @@ export const dynamic = "force-dynamic";
 Prisma returns non-plain values (e.g. `Date`, `Decimal`, `BigInt`). When passing data from a Server Component to a Client Component:
 
 - **Always serialize with `JSON.parse(JSON.stringify(data))`** (or an equivalent explicit mapping that converts every non-plain value) before it crosses the boundary.
+- **Always use `JSON.parse(JSON.stringify())` when passing Prisma objects to Client Components.**
 - Never pass raw Prisma objects or `Date` instances into `"use client"` components.
 - Keep serialized shapes stable and typed in the receiving component's props.
 
@@ -90,6 +91,16 @@ if (
   4. `findFirst({ where: { id, userId } })` → `404` if not found.
   5. Mutate/query and return JSON.
 - Never log secrets. Avoid exposing stack traces.
+
+### Paystack Fallback (Strict Rule)
+
+**Never bypass the Paystack fallback.** If the API returns a **"Starter Business"** error (HTTP `400` — *"You cannot initiate third party payouts as a starter business"*), the system **MUST**:
+
+1. **Simulate success** so the pay cycle and UX continue.
+2. **Log the real error** for observability (status, message, transfer context).
+3. **Never throw a `500` to the client** for this condition.
+
+The fallback lives in `src/lib/paystack.ts`. When `PAYSTACK_SECRET_KEY` is absent, transfers are also simulated. Do not "fix" this behavior by failing the request — it is intentional and required for demo reliability.
 
 ---
 
@@ -171,4 +182,5 @@ Before handing work back:
 5. New API routes use `export const dynamic = "force-dynamic"` and session checks.
 6. User data is scoped by `userId`.
 7. Prisma errors are mapped to clean messages; Zod validates input.
-8. UI changes respect the card, background, and gradient conventions above.
+8. Paystack "Starter Business" errors simulate success and log the real error — never a client `500`.
+9. UI changes respect the card, background, and gradient conventions above.

@@ -83,8 +83,15 @@ Most people don't fail to earn — they fail to allocate. PaySplit turns salary 
 ### Dashboard & Analytics
 
 - Overview stats: total cycles, total routed, and active rules.
+- **Cashflow Analytics** — an interactive area chart (Recharts) plotting historical routed amounts from live Prisma data, with a custom Naira tooltip and a graceful empty state.
 - **History table** of every pay cycle with per-split breakdowns.
 - **CSV export** of pay-cycle history for offline analysis and reporting.
+
+### Simulated AI Financial Advisor
+
+- An in-app chat assistant that asks for an estimated monthly income and recommends a **50/30/20** split across needs, wants, and savings.
+- Generates concrete Fixed/Percentage rule suggestions users can act on immediately.
+- Runs on deterministic **heuristics** for this MVP, so advice is instant, free, and always available during a demo.
 
 ### "Me" Hub
 
@@ -128,6 +135,21 @@ Most people don't fail to earn — they fail to allocate. PaySplit turns salary 
 - **Atomic execution** — pay-cycle writes run inside Prisma `$transaction`.
 
 > For strict rules future AI agents must follow, see [`AGENT.md`](./AGENT.md). For tool rationale, see [`TOOLS.md`](./TOOLS.md).
+
+### Handling Real-World API Constraints (Paystack)
+
+PaySplit talks to the **real Paystack API** when a secret key is configured. However, Paystack accounts on the **Starter Business** tier are blocked from initiating third-party payouts and return a `400` error:
+
+> *"You cannot initiate third party payouts as a starter business"*
+
+A naive integration would fail the entire pay cycle and surface a `500` to the user. Instead, PaySplit handles this constraint gracefully:
+
+1. The Paystack service detects the Starter Business error message specifically.
+2. It **logs the real error** for observability (transfer code, reason, simulated flag).
+3. It returns a **simulated success** result with a `mock_transfer_*` reference.
+4. The pay cycle continues, splits are recorded, and the UX flows exactly as it would in production.
+
+This keeps demos reliable and local development unblocked, while preserving a clear upgrade path: when the account is upgraded to a registered business, the same code path executes **real** transfers with no UI changes.
 
 ---
 
@@ -349,9 +371,21 @@ PaySplit is built to grow beyond the MVP. Planned expansions:
 
 Move from the sandbox/starter-tier fallback to a registered business account for real third-party payouts, recipient verification, and production webhook reconciliation.
 
-### Open Banking / Bank Account Validation
+### Open Banking / Bank Account Verification
 
-Integrate a service like **Okra** or **Mono** to automatically validate destination account numbers and bank codes before a rule is saved, reducing failed transfers.
+Integrate **Mono** or **Okra** for account-name lookup and automatic validation of destination account numbers and bank codes before a rule is saved, reducing failed transfers.
+
+### Webhook Integration
+
+Consume Paystack webhooks for **asynchronous payment confirmations**, reconciling transfer status server-side with HMAC signature verification instead of relying on synchronous responses.
+
+### E2E Testing
+
+Add **Playwright** or **Cypress** coverage for full browser flows — signup, rule creation, pay-cycle execution, savings contributions, and chart rendering.
+
+### Pagination
+
+Add **server-side pagination** (and filtering) for the history table so large pay-cycle datasets stay fast and the dashboard stays responsive.
 
 ### AI Financial Advisor
 
