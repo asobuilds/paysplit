@@ -205,20 +205,20 @@ export function MeHub({ user, rules, goals, userId }: MeHubProps) {
               <img
                 src={avatarUrl}
                 alt="Avatar"
-                className="h-24 w-24 rounded-full object-cover border-2 border-white/10 shadow-lg"
+                className="w-32 h-32 md:w-40 md:h-40 rounded-full object-cover border-4 border-white/10 shadow-2xl"
               />
             ) : (
-              <div className="flex h-24 w-24 items-center justify-center rounded-full border-2 border-emerald-400/30 bg-emerald-400/10 text-3xl font-bold text-emerald-300">
+              <div className="flex w-32 h-32 md:w-40 md:h-40 items-center justify-center rounded-full border-2 border-emerald-400/30 bg-emerald-400/10 text-5xl font-bold text-emerald-300">
                 {(user.name || user.email)[0]?.toUpperCase()}
               </div>
             )}
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-[#111115] text-gray-300 transition-colors hover:text-white hover:border-emerald-400/40"
+              className="w-10 h-10 absolute bottom-0 right-0 flex items-center justify-center rounded-full border border-white/20 bg-[#111115] text-gray-300 transition-colors hover:text-white hover:border-emerald-400/40"
               aria-label="Upload avatar"
             >
-              <Camera className="h-3.5 w-3.5" />
+              <Camera className="h-4 w-4" />
             </button>
             <input
               ref={fileInputRef}
