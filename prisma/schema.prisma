@@ -3,7 +3,7 @@ datasource db {
 }
 
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
   binaryTargets = ["native", "rhel-openssl-3.0.x"]
 }
 
@@ -42,7 +42,7 @@ model User {
 model Rule {
   id                 String        @id @default(cuid())
   userId             String
-  user               User          @relation(fields: [userId], references: [id])
+  user               User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   type               RuleType
   value              Int
   destinationName    String
@@ -51,7 +51,7 @@ model Rule {
   priority           Int           @default(0)
   active             Boolean       @default(true)
   podId              String?
-  pod                Pod?          @relation(fields: [podId], references: [id])
+  pod                Pod?          @relation(fields: [podId], references: [id], onDelete: SetNull)
   createdAt          DateTime      @default(now())
   splits             SplitRecord[]
 }
@@ -59,7 +59,7 @@ model Rule {
 model PayCycle {
   id          String         @id @default(cuid())
   userId      String
-  user        User           @relation(fields: [userId], references: [id])
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   grossAmount Int
   status      PayCycleStatus @default(PENDING)
   createdAt   DateTime       @default(now())
@@ -69,9 +69,9 @@ model PayCycle {
 model SplitRecord {
   id                String      @id @default(cuid())
   payCycleId        String
-  payCycle          PayCycle    @relation(fields: [payCycleId], references: [id])
+  payCycle          PayCycle    @relation(fields: [payCycleId], references: [id], onDelete: Cascade)
   ruleId            String
-  rule              Rule        @relation(fields: [ruleId], references: [id])
+  rule              Rule        @relation(fields: [ruleId], references: [id], onDelete: Cascade)
   amount            Int
   status            SplitStatus @default(PENDING)
   paystackReference String?     @unique
@@ -81,7 +81,7 @@ model SplitRecord {
 model Goal {
   id            String   @id @default(cuid())
   userId        String
-  user          User     @relation(fields: [userId], references: [id])
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   name          String
   targetAmount  Int
   currentAmount Int      @default(0)
@@ -92,7 +92,7 @@ model Goal {
 model Pod {
   id          String    @id @default(cuid())
   userId      String
-  user        User      @relation(fields: [userId], references: [id])
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   name        String
   balance     Int       @default(0)
   lockedUntil DateTime?

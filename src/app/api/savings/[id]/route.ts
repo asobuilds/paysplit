@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
@@ -133,10 +134,23 @@ export async function DELETE(_request: Request, { params }: RouteContext) {
       return NextResponse.json({ error: "Goal not found" }, { status: 404 });
     }
 
-    await prisma.goal.delete({ where: { id: existing.id } });
+    await prisma.goal.delete({ where: { id: existing.id, userId } });
 
     return NextResponse.json({ success: true });
-  } catch {
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2003"
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Cannot delete goal because it is linked to other records.",
+        },
+        { status: 409 }
+      );
+    }
+
     return NextResponse.json(
       { error: "Failed to delete goal" },
       { status: 500 }

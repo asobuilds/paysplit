@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
@@ -123,13 +124,25 @@ export async function DELETE(_request: Request, { params }: RouteContext) {
       return NextResponse.json({ error: "Rule not found" }, { status: 404 });
     }
 
-    const rule = await prisma.rule.update({
-      where: { id: existing.id },
-      data: { active: false },
+    await prisma.rule.delete({
+      where: { id: existing.id, userId },
     });
 
-    return NextResponse.json(rule);
-  } catch {
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2003"
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Cannot delete rule because it is linked to past pay cycles.",
+        },
+        { status: 409 }
+      );
+    }
+
     return NextResponse.json(
       { error: "Failed to delete rule" },
       { status: 500 }
