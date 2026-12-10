@@ -265,16 +265,26 @@ export default function MarketingPage() {
                 className="absolute inset-0 bg-gradient-to-r from-emerald-500/10 to-purple-500/10 blur-3xl -z-10 rounded-full"
               />
               <GlassCard className="relative p-6 md:p-8">
-                <h2 className="text-2xl md:text-3xl font-bold mb-6 text-white">
+                <h2 className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-500 text-3xl md:text-4xl lg:text-5xl font-extrabold tracking-tight mb-6">
                   Why we built PaySplit
                 </h2>
-                <p className="text-lg text-gray-300 leading-loose">
+                <p className="text-slate-300 text-lg md:text-xl leading-relaxed max-w-3xl mx-auto">
                   We&apos;ve all been there — payday arrives, and despite our
-                  best intentions, the money slips through our fingers. Rent
-                  goes unpaid, savings goals gather dust, and investments are
-                  postponed another month. PaySplit restores peace of mind by
-                  automating your commitments — so your salary arrives and
-                  immediately keeps the promises you made to yourself.
+                  best intentions, the{" "}
+                  <span className="text-emerald-400 font-semibold">
+                    money slips through our fingers
+                  </span>
+                  . Rent goes unpaid, savings goals gather dust, and
+                  investments are postponed another month. PaySplit{" "}
+                  <span className="text-cyan-400 font-semibold">
+                    restores peace of mind
+                  </span>{" "}
+                  by{" "}
+                  <span className="text-purple-400 font-semibold">
+                    automating your commitments
+                  </span>{" "}
+                  — so your salary arrives and immediately keeps the promises
+                  you made to yourself.
                 </p>
               </GlassCard>
             </div>
