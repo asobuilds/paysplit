@@ -25,6 +25,7 @@ Every split is calculated in **kobo (integers)**, recorded, and reconcilable. No
 - [Security & Financial Integrity](#security--financial-integrity)
 - [Available Scripts](#available-scripts)
 - [Roadmap & Future Features](#roadmap--future-features)
+- [Competitive Landscape & Product Vision](#competitive-landscape--product-vision)
 - [Agentic Development](#agentic-development)
 - [License](#license)
 
@@ -402,6 +403,26 @@ Send **email and SMS alerts** via Resend or Twilio when a pay cycle completes, a
 ### Mobile App
 
 Ship a **React Native companion app** for on-the-go rule management, contribution tracking, and instant transfer notifications.
+
+---
+
+## Competitive Landscape & Product Vision
+
+PaySplit competes against salary-splitting features embedded in larger banking and budgeting products. Understanding that landscape sharpens its positioning.
+
+| Product | Approach | Gap PaySplit fills |
+|---------|----------|--------------------|
+| **Monzo — Salary Sorter** | Auto-splits your salary into buckets, but requires a Monzo account and runs on Monzo's closed routing logic. | PaySplit is **bank-agnostic**, works for anyone with a Paystack-compatible salary, and exposes the rules engine for full user control. |
+| **Qapital — Payday Divvy** | Divvies paychecks into themed goals; US-centric, card-based, and goal-driven rather than destination-driven. | PaySplit is **Nigeria-first**, routes to real bank destinations (not just savings goals), and enforces integer-kobo accuracy. |
+| **Plum** | Rounds up spare change and automates small savings; not built for splitting an entire salary. | PaySplit automates **whole-payroll allocation** — the full paycheck, not the leftovers. |
+
+**Where PaySplit stands today:** the pay cycle is triggered manually via the dashboard's *Simulate Pay Cycle* flow, backed by a **graceful Paystack fallback** that keeps demos and local development fully functional on starter-tier accounts. This is a deliberate MVP boundary, not a limitation of the architecture.
+
+**Where PaySplit is headed** (detailed in the [Roadmap](#roadmap--future-features)):
+
+- **Direct Bank Integration.** Onboard incoming salaries automatically via **Mono, Okra, or Plaid** — no manual trigger required. The app detects the deposit and runs the rules engine on arrival.
+- **True AI Modeling.** Replace the current heuristic 50/30/20 advisor with **LLM-driven, hyper-personalized rule generation** that learns from each user's real spending and routing history.
+- **Virtual Accounts.** Hold routed funds in **escrow-style virtual accounts** before disbursement, adding a reconciliation and clawback layer that makes large salary splits safer.
 
 ---
 
