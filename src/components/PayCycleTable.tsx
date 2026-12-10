@@ -82,6 +82,15 @@ export function PayCycleTable({
   const searchParams = useSearchParams();
   const [openId, setOpenId] = React.useState<string | null>(null);
 
+  // Bulletproof guard: if the server ever passes a null/undefined table
+  // (e.g. after a failed Prisma fetch), render a loading state instead of
+  // throwing a fatal #441 error.
+  if (!payCycles || !Array.isArray(payCycles)) {
+    return (
+      <div className="p-8 text-center text-white">Loading dashboard data...</div>
+    );
+  }
+
   const isOpen = (id: string) => openId === id;
 
   function goToPage(page: number) {

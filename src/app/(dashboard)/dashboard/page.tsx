@@ -101,43 +101,68 @@ export default async function DashboardPage({
   const take = 5;
   const skip = (currentPage - 1) * take;
 
+  // Defensive fetch: if the database is unavailable (e.g. Prisma P2037 — too
+  // many connections) we fall back to safe empty values instead of letting a
+  // rejected Promise crash the Server Component. Every call is wrapped in
+  // `.catch` so the dashboard never returns a 500 to the client.
   const [
-    payCycles,
-    chartPayCycles,
+    payCyclesRaw,
+    chartPayCyclesRaw,
     totalCycleCount,
     routedAggregate,
-    rules,
+    rulesRaw,
     user,
   ] = await Promise.all([
-    prisma.payCycle.findMany({
-      where: { userId },
-      include: { splits: { include: { rule: true } } },
-      orderBy: { createdAt: "desc" },
-      skip,
-      take,
-    }),
-    prisma.payCycle.findMany({
-      where: { userId },
-      select: { createdAt: true, grossAmount: true },
-      orderBy: { createdAt: "desc" },
-      take: 30,
-    }),
-    prisma.payCycle.count({ where: { userId } }),
-    prisma.payCycle.aggregate({
-      where: { userId, status: "COMPLETED" },
-      _sum: { grossAmount: true },
-    }),
-    prisma.rule.findMany({
-      where: { userId, active: true },
-      orderBy: [{ priority: "asc" }, { createdAt: "asc" }],
-    }),
-    prisma.user.findUnique({
-      where: { id: userId },
-      select: { name: true, avatarUrl: true },
-    }),
+    prisma.payCycle
+      .findMany({
+        where: { userId },
+        include: { splits: { include: { rule: true } } },
+        orderBy: { createdAt: "desc" },
+        skip,
+        take,
+      })
+      .catch(() => []),
+    prisma.payCycle
+      .findMany({
+        where: { userId },
+        select: { createdAt: true, grossAmount: true },
+        orderBy: { createdAt: "desc" },
+        take: 30,
+      })
+      .catch(() => []),
+    prisma.payCycle.count({ where: { userId } }).catch(() => 0),
+    prisma.payCycle
+      .aggregate({
+        where: { userId, status: "COMPLETED" },
+        _sum: { grossAmount: true },
+      })
+      .catch(() => ({ _sum: { grossAmount: null } })),
+    prisma.rule
+      .findMany({
+        where: { userId, active: true },
+        orderBy: [{ priority: "asc" }, { createdAt: "asc" }],
+      })
+      .catch(() => []),
+    prisma.user
+      .findUnique({
+        where: { id: userId },
+        select: { name: true, avatarUrl: true },
+      })
+      .catch(() => null),
   ]);
 
-  const totalPages = Math.max(1, Math.ceil(totalCycleCount / take));
+  const payCycles = payCyclesRaw ?? [];
+  const chartPayCycles = chartPayCyclesRaw ?? [];
+  const rules = rulesRaw ?? [];
+
+  // If the user record is unavailable (null fetch or DB failure), bounce back
+  // to login rather than rendering a broken dashboard.
+  if (!user) {
+    redirect("/login");
+  }
+
+  const totalCycleCountSafe = totalCycleCount ?? 0;
+  const totalPages = Math.max(1, Math.ceil(totalCycleCountSafe / take));
 
   // Strictly serialize every server value before it can reach a Client
   // Component. JSON round-tripping strips raw Prisma Date objects (and any
@@ -151,9 +176,10 @@ export default async function DashboardPage({
   const userName: string = serializedUser?.name ?? "";
   const userAvatar: string = serializedUser?.avatarUrl ?? "";
 
-  // Stats reflect the FULL history, not just the current page.
-  const totalCycles = totalCycleCount;
-  const totalRouted = routedAggregate._sum.grossAmount ?? 0;
+  // Stats reflect the FULL history, not just the current page. Defensive
+  // access so a partial/failed aggregate can never produce `NaN`.
+  const totalCycles = totalCycleCountSafe;
+  const totalRouted = (routedAggregate?._sum?.grossAmount as number | null | undefined) ?? 0;
 
   const stats: StatCardProps[] = [
     {

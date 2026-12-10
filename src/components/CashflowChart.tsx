@@ -47,6 +47,14 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
 }
 
 export function CashflowChart({ data }: { data: CashflowPoint[] }) {
+  // Bulletproof guard: a null/undefined chart payload (e.g. after a failed
+  // Prisma fetch) renders a loading state instead of crashing React.
+  if (!data || !Array.isArray(data)) {
+    return (
+      <div className="p-8 text-center text-white">Loading dashboard data...</div>
+    );
+  }
+
   // Defensive boundary guard: Recharts must only ever receive a plain array of
   // `{ date: string, amount: number }`. Coerce every entry to primitives so a
   // stray Prisma `Date` (or any non-serializable value) can never crash the
