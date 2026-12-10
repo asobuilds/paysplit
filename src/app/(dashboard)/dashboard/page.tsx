@@ -213,8 +213,8 @@ export default async function DashboardPage() {
         <div className="absolute inset-0 bg-black/10 z-0" />
         <div className="absolute bottom-0 left-0 right-0 h-48 bg-gradient-to-t from-[#09090b] to-transparent z-0 pointer-events-none" />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-8 py-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-8 pt-4 pb-0">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
             {/* Left column: greeting + headline */}
             <Reveal>
               <div className="relative flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
@@ -254,7 +254,7 @@ export default async function DashboardPage() {
             </Reveal>
           </div>
 
-          <Stagger className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <Stagger className="-mt-12 md:-mt-16 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {stats.map((stat) => (
               <StaggerItem key={stat.label} className="h-full">
                 <StatCard {...stat} />
