@@ -14,10 +14,10 @@ export default function LearnMorePage() {
       <div className="absolute inset-0 bg-[#09090b]/40 z-0" />
 
       <div className="relative z-10 py-24 px-6 md:px-12">
-        <h1 className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-emerald-400 to-purple-500 bg-clip-text text-transparent mb-6">
+        <h1 className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-emerald-400 to-purple-500 bg-clip-text text-transparent mb-6 drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)]">
           PaySplit Architecture
         </h1>
-        <p className="text-zinc-400 text-lg mb-12 max-w-2xl">
+        <p className="text-white text-lg mb-12 max-w-2xl [text-shadow:0_2px_8px_rgba(0,0,0,0.9)]">
           A modern fintech engine designed for reliability, transparency, and
           automatic salary routing.
         </p>
@@ -79,6 +79,12 @@ export default function LearnMorePage() {
             </div>
           </div>
         </div>
+
+        <footer className="relative z-10 bg-[#09090b]/80 backdrop-blur-lg border-t border-white/10 py-8 mt-16">
+          <p className="text-gray-400 text-sm text-center">
+            PaySplit © 2026 — Automated salary routing. Built for the future.
+          </p>
+        </footer>
       </div>
     </main>
   );
