@@ -260,7 +260,7 @@ export default async function DashboardPage() {
 
             {/* Right column: cashflow analytics */}
             <Reveal delay={0.05} className="w-full">
-              <CashflowChart data={serializedChartData} />
+              <CashflowChart data={JSON.parse(JSON.stringify(serializedChartData))} />
             </Reveal>
           </div>
 
@@ -278,7 +278,7 @@ export default async function DashboardPage() {
       <div className="relative z-10 w-full bg-[#09090b] py-24 px-4 md:px-8">
         <div className="max-w-2xl mx-auto">
           <Reveal delay={0.1}>
-            <SimulatePayCycleForm rules={serializedRulesInput} />
+            <SimulatePayCycleForm rules={JSON.parse(JSON.stringify(serializedRulesInput))} />
           </Reveal>
         </div>
       </div>
@@ -287,7 +287,7 @@ export default async function DashboardPage() {
       <div className="relative z-10 w-full bg-[#111115] border-t border-white/5 py-24 px-4 md:px-8">
         <div className="max-w-7xl mx-auto flex flex-col gap-12">
           <Reveal delay={0.15}>
-            <PayCycleTable payCycles={serializedPayCycles} />
+            <PayCycleTable payCycles={JSON.parse(JSON.stringify(serializedPayCycles))} />
           </Reveal>
 
           <div className="flex items-center justify-center gap-2 pt-2 text-center text-xs text-gray-500">

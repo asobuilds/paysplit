@@ -27,6 +27,17 @@ function formatCompact(kobo: number) {
 }
 
 export function CashflowChart({ data }: { data: CashflowPoint[] }) {
+  // Defensive boundary guard: Recharts must only ever receive a plain array of
+  // `{ date: string, amount: number }`. Coerce every entry to primitives so a
+  // stray Prisma `Date` (or any non-serializable value) can never crash the
+  // chart or the Server -> Client boundary.
+  const chartData: CashflowPoint[] = Array.isArray(data)
+    ? data.map((point) => ({
+        date: String(point?.date ?? ""),
+        amount: Number(point?.amount ?? 0),
+      }))
+    : [];
+
   return (
     <div className="w-full bg-[#09090b]/70 backdrop-blur-xl border border-white/10 rounded-3xl p-4 shadow-2xl">
       <div className="mb-4">
@@ -38,7 +49,7 @@ export function CashflowChart({ data }: { data: CashflowPoint[] }) {
         </p>
       </div>
 
-      {data.length === 0 ? (
+      {chartData.length === 0 ? (
         <div className="flex h-[200px] items-center justify-center rounded-xl border border-dashed border-white/10 text-sm text-gray-400">
           No pay cycles yet. Your routed cashflow will appear here.
         </div>
@@ -46,7 +57,7 @@ export function CashflowChart({ data }: { data: CashflowPoint[] }) {
         <div className="h-[200px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart
-              data={data}
+              data={chartData}
               margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
             >
               <defs>
