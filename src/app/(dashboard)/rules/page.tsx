@@ -69,7 +69,7 @@ export default async function RulesPage() {
   });
 
   return (
-    <div className="flex flex-col min-h-screen pb-32 bg-[#09090b]">
+    <div className="relative overflow-hidden flex flex-col min-h-screen w-full pb-32 bg-[#09090b]">
       <Image src="/images/naira-notes.jpg" fill className="object-cover object-center z-0 opacity-80" alt="Naira Background" priority />
       <div className="absolute inset-0 bg-black/30 z-0" />
       <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#09090b] via-[#09090b]/80 to-transparent z-0 pointer-events-none" />
