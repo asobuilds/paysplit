@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-import { ArrowLeft, LogOut } from "lucide-react";
+import { ArrowLeft, LogOut, Settings } from "lucide-react";
 import { toast } from "sonner";
 
 export function DashboardNav() {
@@ -82,6 +82,16 @@ export function DashboardNav() {
           >
             Savings
           </Link>
+
+          {isLoggedIn && (
+            <Link
+              href="/settings"
+              aria-label="Settings"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-gray-400 transition-colors hover:border-white/20 hover:text-white sm:h-8 sm:w-8"
+            >
+              <Settings className="h-4 w-4" />
+            </Link>
+          )}
 
           {isLoggedIn && (
             <button
