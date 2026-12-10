@@ -102,8 +102,20 @@ export default async function DashboardPage() {
     }),
   ]);
 
-  const totalCycles = payCycles.length;
-  const totalRouted = payCycles
+  // Strictly serialize every server value before it can reach a Client
+  // Component. JSON round-tripping strips raw Prisma Date objects (and any
+  // other non-serializable values) that would otherwise crash React with
+  // error #441.
+  const serializedUser = JSON.parse(JSON.stringify(user));
+  const serializedRules = JSON.parse(JSON.stringify(rules));
+  const serializedCycles = JSON.parse(JSON.stringify(payCycles));
+
+  // Only pass primitive values to the avatar rendering logic.
+  const userName: string = serializedUser?.name ?? "";
+  const userAvatar: string = serializedUser?.avatarUrl ?? "";
+
+  const totalCycles = serializedCycles.length;
+  const totalRouted = serializedCycles
     .filter((cycle: { status: string }) => cycle.status === "COMPLETED")
     .reduce(
       (sum: number, cycle: { grossAmount: number }) => sum + cycle.grossAmount,
@@ -127,14 +139,14 @@ export default async function DashboardPage() {
     },
     {
       label: "Active Rules",
-      value: rules.length,
+      value: serializedRules.length,
       icon: Sparkles,
       accent: "border-purple-400/20 bg-purple-400/10 text-purple-300",
       href: "/rules",
     },
   ];
 
-  const rulesInput: RuleInput[] = (Array.isArray(rules) ? rules : []).map((rule) => ({
+  const rulesInput: RuleInput[] = (Array.isArray(serializedRules) ? serializedRules : []).map((rule) => ({
     id: rule.id,
     type: rule.type as "PERCENTAGE" | "FIXED" | "HYBRID",
     value: rule.value,
@@ -142,7 +154,20 @@ export default async function DashboardPage() {
     priority: rule.priority,
   }));
 
-  const serializedPayCycles = (Array.isArray(payCycles) ? payCycles : []).map((cycle) => ({
+  const serializedPayCycles = (Array.isArray(serializedCycles) ? serializedCycles : []).map((cycle: {
+    id: string;
+    grossAmount: number;
+    status: string;
+    createdAt: string | Date;
+    splits: {
+      id: string;
+      amount: number;
+      status: string;
+      paystackReference: string | null;
+      createdAt: string | Date;
+      rule: { destinationName: string } | null;
+    }[];
+  }) => ({
     id: cycle.id,
     grossAmount: cycle.grossAmount,
     status: cycle.status,
@@ -178,20 +203,20 @@ export default async function DashboardPage() {
             <div className="relative flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
               <div>
                 <div className="flex items-center gap-3 md:gap-4 mb-4">
-                  {user?.avatarUrl ? (
+                  {userAvatar ? (
                     <img
-                      src={user.avatarUrl}
-                      alt={user.name || "User"}
+                      src={userAvatar}
+                      alt={userName || "User"}
                       className="h-20 w-20 md:h-24 md:w-24 rounded-full object-cover border-2 border-white/20 shadow-lg"
                     />
                   ) : (
                     <span className="flex h-20 w-20 md:h-24 md:w-24 items-center justify-center rounded-full border-2 border-white/20 bg-emerald-400/10 shadow-lg text-3xl font-bold text-emerald-300">
-                      {(user?.name || "U")[0]?.toUpperCase()}
+                      {(userName || "U")[0]?.toUpperCase()}
                     </span>
                   )}
                   <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1.5 text-xs md:text-sm font-medium text-emerald-300">
                     <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-                    Welcome back{user?.name ? `, ${user.name}` : ""}
+                    Welcome back{userName ? `, ${userName}` : ""}
                   </span>
                 </div>
 
