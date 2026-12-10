@@ -147,15 +147,25 @@ export default function MarketingPage() {
       </motion.section>
 
       {/* Financial Peace of Mind */}
-      <motion.section {...reveal} className={sectionClass}>
-        <div className="max-w-6xl mx-auto">
+      <motion.section
+        {...reveal}
+        className="relative isolate overflow-hidden py-24 px-4 md:px-8 flex flex-col justify-center min-h-[auto]"
+      >
+        <Image
+          src="/naira-notes.jpg"
+          fill
+          className="object-cover object-center z-0 opacity-40"
+          alt="Naira Notes"
+        />
+        <div className="absolute inset-0 bg-[#09090b]/70 z-0" />
+        <div className="relative z-10 max-w-6xl mx-auto">
           <h2
             className={`text-3xl md:text-5xl font-bold tracking-tight mb-4 text-center ${gradientText}`}
           >
             Financial Peace of Mind
           </h2>
           <div className="grid md:grid-cols-2 gap-8 mt-8">
-            <GlassCard className="p-6 md:p-8 border-l-4 border-l-emerald-500 hover:bg-white/10 transition-colors duration-300">
+            <GlassCard className="p-6 md:p-8 border-l-4 border-l-emerald-500 bg-[#121215] border border-white/10 shadow-2xl hover:bg-white/10 transition-colors duration-300">
               <h3 className="text-xl font-semibold text-white mb-3">
                 Smaller than expected salary?
               </h3>
@@ -166,7 +176,7 @@ export default function MarketingPage() {
                 essentials are always protected.
               </p>
             </GlassCard>
-            <GlassCard className="p-6 md:p-8 border-l-4 border-l-purple-500 hover:bg-white/10 transition-colors duration-300">
+            <GlassCard className="p-6 md:p-8 border-l-4 border-l-purple-500 bg-[#121215] border border-white/10 shadow-2xl hover:bg-white/10 transition-colors duration-300">
               <h3 className="text-xl font-semibold text-white mb-3">
                 Transfer failed?
               </h3>
