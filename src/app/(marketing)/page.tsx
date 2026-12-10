@@ -149,17 +149,8 @@ export default function MarketingPage() {
       {/* Financial Peace of Mind */}
       <motion.section
         {...reveal}
-        className="relative isolate overflow-hidden bg-[#09090b] py-24 px-4 md:px-8 flex flex-col justify-center min-h-[auto]"
+        className="relative bg-[#09090b] py-24 px-4 md:px-8 flex flex-col justify-center min-h-[auto]"
       >
-        <Image
-          src="/naira-notes.jpg"
-          fill
-          className="object-contain object-center z-0 opacity-40"
-          alt="Naira Notes"
-        />
-        <div className="absolute inset-0 bg-[#09090b]/70 z-0" />
-        <div className="absolute top-0 left-0 right-0 h-32 bg-gradient-to-b from-[#09090b] to-transparent z-0 pointer-events-none" />
-        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#09090b] to-transparent z-0 pointer-events-none" />
         <div className="relative z-10 max-w-6xl mx-auto">
           <h2
             className={`text-3xl md:text-5xl font-bold tracking-tight mb-4 text-center ${gradientText}`}
