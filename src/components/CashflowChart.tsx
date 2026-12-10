@@ -15,15 +15,35 @@ export interface CashflowPoint {
   amount: number;
 }
 
-function formatNaira(kobo: number) {
-  return `₦${(kobo / 100).toLocaleString("en-NG")}`;
+interface TooltipPayloadItem {
+  value?: number | string;
 }
 
-function formatCompact(kobo: number) {
-  const naira = kobo / 100;
+interface CustomTooltipProps {
+  active?: boolean;
+  payload?: TooltipPayloadItem[];
+  label?: string | number;
+}
+
+function formatCompact(naira: number) {
   if (naira >= 1_000_000) return `₦${(naira / 1_000_000).toFixed(1)}M`;
   if (naira >= 1_000) return `₦${(naira / 1_000).toFixed(0)}k`;
-  return `₦${naira}`;
+  return `₦${naira.toLocaleString("en-NG")}`;
+}
+
+function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
+  if (active && payload && payload.length) {
+    const value = Number(payload[0]?.value ?? 0);
+
+    return (
+      <div className="rounded-lg border border-white/10 bg-[#121215] p-2 text-sm text-white">
+        Date: {label}
+        <br />
+        Routed: ₦{value.toLocaleString("en-NG")}
+      </div>
+    );
+  }
+  return null;
 }
 
 export function CashflowChart({ data }: { data: CashflowPoint[] }) {
@@ -51,7 +71,7 @@ export function CashflowChart({ data }: { data: CashflowPoint[] }) {
 
       {chartData.length === 0 ? (
         <div className="flex h-[200px] items-center justify-center rounded-xl border border-dashed border-white/10 text-sm text-gray-400">
-          No pay cycles yet. Your routed cashflow will appear here.
+          No pay cycles executed yet. Run a pay cycle to see your analytics.
         </div>
       ) : (
         <div className="h-[200px] w-full">
@@ -94,17 +114,7 @@ export function CashflowChart({ data }: { data: CashflowPoint[] }) {
                 tickFormatter={(value) => formatCompact(Number(value))}
                 width={64}
               />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: "#121215",
-                  border: "1px solid rgba(255,255,255,0.1)",
-                  borderRadius: "0.75rem",
-                  color: "#ffffff",
-                }}
-                labelStyle={{ color: "#9ca3af" }}
-                itemStyle={{ color: "#10b981" }}
-                formatter={(value) => [formatNaira(Number(value)), "Routed"]}
-              />
+              <Tooltip content={<CustomTooltip />} />
               <Area
                 type="monotone"
                 dataKey="amount"

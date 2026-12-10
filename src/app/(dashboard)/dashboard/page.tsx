@@ -87,11 +87,16 @@ export default async function DashboardPage() {
 
   const { userId } = session;
 
-  const [payCycles, rules, user] = await Promise.all([
+  const [payCycles, chartPayCycles, rules, user] = await Promise.all([
     prisma.payCycle.findMany({
       where: { userId },
       include: { splits: { include: { rule: true } } },
       orderBy: { createdAt: "desc" },
+    }),
+    prisma.payCycle.findMany({
+      where: { userId },
+      select: { createdAt: true, grossAmount: true },
+      orderBy: { createdAt: "asc" },
     }),
     prisma.rule.findMany({
       where: { userId, active: true },
@@ -155,20 +160,20 @@ export default async function DashboardPage() {
     priority: rule.priority,
   }));
 
-  // Build chart data from the RAW Prisma records and convert every value to a
-  // primitive. Prisma `Date` objects are not serializable across the
-  // Server -> Client boundary and would trigger React error #441.
+  // Build chart data from the RAW Prisma records, ordered oldest -> newest so
+  // the area chart reads left to right. Amounts are converted from kobo to
+  // Naira at this boundary so the client only ever receives display values.
   const serializedChartData = JSON.parse(
     JSON.stringify(
-      (Array.isArray(payCycles) ? payCycles : [])
-        .slice()
-        .reverse()
-        .map(
-          (cycle: { createdAt: Date | string; grossAmount: number }) => ({
-            date: new Date(cycle.createdAt).toISOString().split("T")[0],
-            amount: Number(cycle.grossAmount),
-          })
-        )
+      (Array.isArray(chartPayCycles) ? chartPayCycles : []).map(
+        (cycle: { createdAt: Date | string; grossAmount: number }) => ({
+          date: new Date(cycle.createdAt).toLocaleDateString("en-NG", {
+            month: "short",
+            day: "numeric",
+          }),
+          amount: cycle.grossAmount / 100,
+        })
+      )
     )
   );
 
