@@ -182,10 +182,10 @@ export default async function DashboardPage() {
                     <img
                       src={user.avatarUrl}
                       alt={user.name || "User"}
-                      className="h-12 w-12 md:h-16 md:w-16 rounded-full object-cover border-2 border-white/20 shadow-lg"
+                      className="h-20 w-20 md:h-24 md:w-24 rounded-full object-cover border-2 border-white/20 shadow-lg"
                     />
                   ) : (
-                    <span className="flex h-12 w-12 md:h-16 md:w-16 items-center justify-center rounded-full border-2 border-white/20 bg-emerald-400/10 shadow-lg text-xl md:text-2xl font-bold text-emerald-300">
+                    <span className="flex h-20 w-20 md:h-24 md:w-24 items-center justify-center rounded-full border-2 border-white/20 bg-emerald-400/10 shadow-lg text-3xl font-bold text-emerald-300">
                       {(user?.name || "U")[0]?.toUpperCase()}
                     </span>
                   )}
