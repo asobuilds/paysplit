@@ -51,7 +51,7 @@ export default function MarketingPage() {
       {/* Hero */}
       <motion.section
         {...reveal}
-        className="relative min-h-[calc(100vh-80px)] flex flex-col items-center justify-center px-4 overflow-hidden"
+        className="relative min-h-[calc(100vh-80px)] flex flex-col items-center justify-center px-4 py-8 gap-4 md:gap-6 overflow-hidden"
       >
         <div className="absolute inset-0 z-0">
           <Image
@@ -65,39 +65,39 @@ export default function MarketingPage() {
           <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#070b14] to-transparent z-0 pointer-events-none" />
         </div>
 
-        <div className="relative z-10 flex flex-col items-center justify-center w-full">
-          <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight leading-tight text-center mb-8">
-            <span className="block text-transparent bg-clip-text bg-gradient-to-r from-slate-200 via-white to-slate-400 drop-shadow-[0_4px_15px_rgba(0,0,0,0.9)] animate-[fade-up_0.8s_ease-out_forwards] opacity-0">
-              Stop managing your money.
+        <div className="relative z-10 flex flex-col items-center justify-center w-full gap-4 md:gap-6">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight leading-tight text-center mb-6 animate-in fade-in slide-in-from-bottom-8 duration-1000">
+            <span className="block text-transparent bg-clip-text bg-gradient-to-r from-slate-100 to-slate-400 drop-shadow-sm">
+              Stop managing money.
             </span>
-            <span className="block text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-500 drop-shadow-[0_4px_15px_rgba(0,0,0,0.9)] animate-[fade-up_0.8s_ease-out_0.3s_forwards] opacity-0">
-              Start architecting your legacy.
+            <span className="block text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-500 drop-shadow-sm">
+              Start architecting wealth.
             </span>
           </h1>
 
-          <div className="flex flex-wrap justify-center gap-3 md:gap-4 w-full">
+          <div className="flex flex-wrap justify-center gap-2 md:gap-3 mb-2 w-full">
             <span className="animate-in fade-in slide-in-from-bottom-4 duration-700 delay-100 bg-black/40 backdrop-blur-md border border-emerald-400/30 text-emerald-400 font-semibold px-5 py-2 rounded-full shadow-lg">Rent</span>
             <span className="animate-in fade-in slide-in-from-bottom-4 duration-700 delay-200 bg-black/40 backdrop-blur-md border border-cyan-400/30 text-cyan-400 font-semibold px-5 py-2 rounded-full shadow-lg">Family</span>
             <span className="animate-in fade-in slide-in-from-bottom-4 duration-700 delay-300 bg-black/40 backdrop-blur-md border border-purple-400/30 text-purple-400 font-semibold px-5 py-2 rounded-full shadow-lg">Investments</span>
             <span className="animate-in fade-in slide-in-from-bottom-4 duration-700 delay-400 bg-black/40 backdrop-blur-md border border-pink-400/30 text-pink-400 font-semibold px-5 py-2 rounded-full shadow-lg">Dreams</span>
           </div>
 
-          <div className="max-w-3xl mx-auto bg-black/50 backdrop-blur-xl border border-white/10 rounded-3xl p-6 md:p-8 shadow-2xl mt-4 animate-in fade-in slide-in-from-bottom-8 duration-700 delay-500">
-            <p className="text-gray-200 text-sm md:text-base lg:text-lg leading-relaxed text-balance text-center">
-              Your salary is a river of potential. Without a defined path, it evaporates into daily noise. PaySplit acts as your financial gravity. The moment your paycheck lands, we instantly split it—routing funds to your investments, securing your bills, and supporting your loved ones. Before you can even swipe. No spreadsheets. No manual transfers. Just pure, automated intention.
+          <div className="max-w-2xl mx-auto bg-black/50 backdrop-blur-md border border-white/10 rounded-2xl p-4 md:p-6 shadow-xl text-center animate-in fade-in slide-in-from-bottom-12 duration-1000 delay-300">
+            <p className="text-slate-200 text-sm sm:text-base md:text-lg leading-relaxed text-balance">
+              Your salary arrives and instantly routes to what matters—bills, investments, and family. No spreadsheets. No manual transfers. Just pure, automated intention.
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row justify-center gap-4 w-full mt-6 animate-in fade-in slide-in-from-bottom-12 duration-700 delay-700">
+          <div className="flex flex-col sm:flex-row justify-center gap-3 mt-4 w-full animate-in fade-in slide-in-from-bottom-16 duration-1000 delay-500">
             <a
               href="/signup"
-              className="bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-lg py-3 px-8 rounded-full shadow-[0_0_20px_rgba(16,185,129,0.5)] transition-all hover:-translate-y-1 text-center"
+              className="w-full sm:w-auto bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-lg py-3 px-8 rounded-full shadow-[0_0_20px_rgba(16,185,129,0.5)] transition-all hover:-translate-y-1 text-center"
             >
               Get Started
             </a>
             <a
               href="/learn-more"
-              className="bg-white/5 border border-white/20 text-white font-semibold text-lg py-3 px-8 rounded-full hover:bg-white/10 transition-all hover:-translate-y-1 text-center"
+              className="w-full sm:w-auto bg-white/5 border border-white/20 text-white font-semibold text-lg py-3 px-8 rounded-full hover:bg-white/10 transition-all hover:-translate-y-1 text-center"
             >
               Learn More
             </a>
