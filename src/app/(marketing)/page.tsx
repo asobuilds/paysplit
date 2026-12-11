@@ -51,7 +51,7 @@ export default function MarketingPage() {
       {/* Hero */}
       <motion.section
         {...reveal}
-        className="relative min-h-[calc(100vh-80px)] flex flex-col items-center justify-center px-4 py-8 gap-4 md:gap-6 overflow-hidden"
+        className="relative min-h-[calc(100vh-80px)] flex flex-col items-center justify-start px-4 pt-12 md:pt-20 pb-8 gap-4 md:gap-6 overflow-hidden"
       >
         <div className="absolute inset-0 z-0">
           <Image
@@ -65,8 +65,8 @@ export default function MarketingPage() {
           <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#070b14] to-transparent z-0 pointer-events-none" />
         </div>
 
-        <div className="relative z-10 flex flex-col items-center justify-center w-full gap-4 md:gap-6">
-          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight leading-tight text-center mb-6 animate-in fade-in slide-in-from-bottom-8 duration-1000">
+        <div className="relative z-10 flex flex-col items-center text-center w-full gap-4 md:gap-6">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight text-center mb-2 animate-in fade-in slide-in-from-bottom-8 duration-1000">
             <span className="block text-transparent bg-clip-text bg-gradient-to-r from-slate-100 to-slate-400 drop-shadow-sm">
               Stop managing money.
             </span>
@@ -82,7 +82,7 @@ export default function MarketingPage() {
             <span className="animate-in fade-in slide-in-from-bottom-4 duration-700 delay-400 bg-black/40 backdrop-blur-md border border-pink-400/30 text-pink-400 font-semibold px-5 py-2 rounded-full shadow-lg">Dreams</span>
           </div>
 
-          <div className="max-w-2xl mx-auto bg-black/50 backdrop-blur-md border border-white/10 rounded-2xl p-4 md:p-6 shadow-xl text-center animate-in fade-in slide-in-from-bottom-12 duration-1000 delay-300">
+          <div className="w-full max-w-xl mx-auto bg-black/50 backdrop-blur-md border border-white/10 rounded-2xl p-4 md:p-6 shadow-xl text-center animate-in fade-in slide-in-from-bottom-12 duration-1000 delay-300">
             <p className="text-slate-200 text-sm sm:text-base md:text-lg leading-relaxed text-balance">
               Your salary arrives and instantly routes to what matters—bills, investments, and family. No spreadsheets. No manual transfers. Just pure, automated intention.
             </p>
