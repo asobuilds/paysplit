@@ -82,22 +82,17 @@ export default function MarketingPage() {
             <span className="animate-in fade-in slide-in-from-bottom-4 duration-700 delay-400 bg-black/40 backdrop-blur-md border border-pink-400/30 text-pink-400 font-semibold px-5 py-2 rounded-full shadow-lg">Dreams</span>
           </div>
 
-          <div className="max-w-2xl mx-auto bg-black/60 backdrop-blur-xl border border-white/10 rounded-3xl p-6 md:p-8 shadow-2xl flex flex-col gap-3 text-center animate-in fade-in slide-in-from-bottom-12 duration-1000 delay-300">
-            <p className="text-lg md:text-xl text-slate-200">
+          <div className="max-w-2xl mx-auto bg-black/50 backdrop-blur-md border border-white/10 rounded-2xl px-5 py-4 shadow-xl text-center animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-300 mb-2">
+            <p className="text-slate-200 text-sm sm:text-base md:text-lg leading-relaxed text-balance">
               Your salary arrives and{" "}
               <span className="text-emerald-400 font-semibold">instantly routes</span>{" "}
-              to what matters—bills, investments, and family.
-            </p>
-            <p className="text-lg md:text-xl text-slate-200">
-              <span className="text-rose-400 font-semibold">No spreadsheets.</span>{" "}
-              <span className="text-rose-400 font-semibold">No manual transfers.</span>
-            </p>
-            <p className="text-xl md:text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-cyan-400 mt-2">
-              Just pure, automated intention.
+              to what matters—bills, investments, and family.{" "}
+              <span className="text-rose-400 font-semibold">No spreadsheets. No manual transfers.</span>{" "}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-cyan-400 font-bold">Just pure, automated intention.</span>
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row justify-center gap-3 mt-4 w-full animate-in fade-in slide-in-from-bottom-16 duration-1000 delay-500">
+          <div className="mt-4 md:mt-6 flex flex-col sm:flex-row justify-center gap-4 w-full animate-in fade-in slide-in-from-bottom-16 duration-1000 delay-500">
             <a
               href="/signup"
               className="w-full sm:w-auto bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-lg py-3 px-8 rounded-full shadow-[0_0_20px_rgba(16,185,129,0.5)] transition-all hover:-translate-y-1 text-center"
