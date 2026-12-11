@@ -51,7 +51,7 @@ export default function MarketingPage() {
       {/* Hero */}
       <motion.section
         {...reveal}
-        className="relative min-h-[calc(100vh-80px)] flex flex-col items-center justify-start px-4 pt-12 md:pt-20 pb-8 gap-4 md:gap-6 overflow-hidden"
+        className="relative min-h-[calc(100vh-80px)] flex flex-col items-center justify-start px-4 pt-4 md:pt-8 pb-8 gap-3 md:gap-4 overflow-hidden"
       >
         <div className="absolute inset-0 z-0">
           <Image
@@ -65,8 +65,8 @@ export default function MarketingPage() {
           <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#070b14] to-transparent z-0 pointer-events-none" />
         </div>
 
-        <div className="relative z-10 flex flex-col items-center text-center w-full gap-4 md:gap-6">
-          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight leading-tight text-center mb-8 drop-shadow-[0_10px_30px_rgba(0,0,0,0.9)] animate-in fade-in slide-in-from-bottom-8 duration-1000">
+        <div className="relative z-10 flex flex-col items-center text-center w-full gap-3 md:gap-4">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight leading-tight text-center mb-2 md:mb-4 drop-shadow-[0_10px_30px_rgba(0,0,0,0.9)] animate-in fade-in slide-in-from-bottom-8 duration-1000">
             <span className="block text-transparent bg-clip-text bg-gradient-to-r from-slate-100 via-white to-slate-300">
               Stop managing money.
             </span>
@@ -82,7 +82,7 @@ export default function MarketingPage() {
             <span className="animate-in fade-in slide-in-from-bottom-4 duration-700 delay-400 bg-black/40 backdrop-blur-md border border-pink-400/30 text-pink-400 font-semibold px-5 py-2 rounded-full shadow-lg">Dreams</span>
           </div>
 
-          <div className="max-w-2xl mx-auto bg-black/50 backdrop-blur-md border border-white/10 rounded-2xl px-5 py-4 shadow-xl text-center animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-300 mb-2">
+          <div className="max-w-2xl mx-auto bg-black/50 backdrop-blur-md border border-white/10 rounded-2xl px-5 py-3 shadow-xl text-center animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-300 mb-2">
             <p className="text-slate-200 text-sm sm:text-base md:text-lg leading-relaxed text-balance">
               Your salary arrives and{" "}
               <span className="text-emerald-400 font-semibold">instantly routes</span>{" "}
@@ -92,7 +92,7 @@ export default function MarketingPage() {
             </p>
           </div>
 
-          <div className="mt-4 md:mt-6 flex flex-col sm:flex-row justify-center gap-4 w-full animate-in fade-in slide-in-from-bottom-16 duration-1000 delay-500">
+          <div className="mt-2 md:mt-4 flex flex-col sm:flex-row justify-center gap-4 w-full animate-in fade-in slide-in-from-bottom-16 duration-1000 delay-500">
             <a
               href="/signup"
               className="w-full sm:w-auto bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-lg py-3 px-8 rounded-full shadow-[0_0_20px_rgba(16,185,129,0.5)] transition-all hover:-translate-y-1 text-center"
