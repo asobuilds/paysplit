@@ -311,10 +311,17 @@ export default async function DashboardPage({
                   <h1 className="max-w-2xl bg-gradient-to-r from-emerald-400 to-purple-500 bg-clip-text text-3xl font-bold tracking-tight text-transparent md:text-5xl">
                     PaySplit. Your salary, on autopilot.
                   </h1>
-                  <p className="mt-4 max-w-xl text-base leading-relaxed text-gray-400">
-                    Route funds to savings, family, and investments automatically every
-                    payday.
-                  </p>
+                  <div className="flex flex-wrap items-center gap-3 mt-6">
+                    <span className="animate-in fade-in slide-in-from-bottom-4 duration-700 delay-100 bg-[#121215]/80 backdrop-blur-md border border-emerald-500/30 text-emerald-400 font-semibold px-4 py-2 rounded-full shadow-lg text-sm md:text-base">
+                      Automate.
+                    </span>
+                    <span className="animate-in fade-in slide-in-from-bottom-4 duration-700 delay-300 bg-[#121215]/80 backdrop-blur-md border border-cyan-500/30 text-cyan-400 font-semibold px-4 py-2 rounded-full shadow-lg text-sm md:text-base">
+                      Route.
+                    </span>
+                    <span className="animate-in fade-in slide-in-from-bottom-4 duration-700 delay-500 bg-[#121215]/80 backdrop-blur-md border border-purple-500/30 text-purple-400 font-semibold px-4 py-2 rounded-full shadow-lg text-sm md:text-base">
+                      Grow.
+                    </span>
+                  </div>
                 </div>
               </div>
             </Reveal>
