@@ -66,11 +66,11 @@ export default function MarketingPage() {
         </div>
 
         <div className="relative z-10 flex flex-col items-center text-center w-full gap-4 md:gap-6">
-          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight text-center mb-2 animate-in fade-in slide-in-from-bottom-8 duration-1000">
-            <span className="block text-transparent bg-clip-text bg-gradient-to-r from-slate-100 to-slate-400 drop-shadow-sm">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight leading-tight text-center mb-8 drop-shadow-[0_10px_30px_rgba(0,0,0,0.9)] animate-in fade-in slide-in-from-bottom-8 duration-1000">
+            <span className="block text-transparent bg-clip-text bg-gradient-to-r from-slate-100 via-white to-slate-300">
               Stop managing money.
             </span>
-            <span className="block text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-500 drop-shadow-sm">
+            <span className="block text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-cyan-400 to-blue-500">
               Start architecting wealth.
             </span>
           </h1>
@@ -82,9 +82,18 @@ export default function MarketingPage() {
             <span className="animate-in fade-in slide-in-from-bottom-4 duration-700 delay-400 bg-black/40 backdrop-blur-md border border-pink-400/30 text-pink-400 font-semibold px-5 py-2 rounded-full shadow-lg">Dreams</span>
           </div>
 
-          <div className="w-full max-w-xl mx-auto bg-black/50 backdrop-blur-md border border-white/10 rounded-2xl p-4 md:p-6 shadow-xl text-center animate-in fade-in slide-in-from-bottom-12 duration-1000 delay-300">
-            <p className="text-slate-200 text-sm sm:text-base md:text-lg leading-relaxed text-balance">
-              Your salary arrives and instantly routes to what matters—bills, investments, and family. No spreadsheets. No manual transfers. Just pure, automated intention.
+          <div className="max-w-2xl mx-auto bg-black/60 backdrop-blur-xl border border-white/10 rounded-3xl p-6 md:p-8 shadow-2xl flex flex-col gap-3 text-center animate-in fade-in slide-in-from-bottom-12 duration-1000 delay-300">
+            <p className="text-lg md:text-xl text-slate-200">
+              Your salary arrives and{" "}
+              <span className="text-emerald-400 font-semibold">instantly routes</span>{" "}
+              to what matters—bills, investments, and family.
+            </p>
+            <p className="text-lg md:text-xl text-slate-200">
+              <span className="text-rose-400 font-semibold">No spreadsheets.</span>{" "}
+              <span className="text-rose-400 font-semibold">No manual transfers.</span>
+            </p>
+            <p className="text-xl md:text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-cyan-400 mt-2">
+              Just pure, automated intention.
             </p>
           </div>
 
