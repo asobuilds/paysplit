@@ -105,7 +105,7 @@ The assistant is intentionally structured so the heuristic can later be swapped 
 
 `src/lib/split-engine.ts` is a **pure function**: given `grossSalaryKobo` and rules, it returns split amounts. This guarantees:
 
-- **100% test coverage** across percentage, fixed, and priority-waterfall scenarios.
+- **100% test coverage** across percentage, fixed, and priority-waterfall scenarios — part of the **43 passing tests across 5 files** covering the rules engine, API routes, CSV export, and authentication.
 - **No floating-point drift** — all amounts are integer kobo using safe division.
 - **Isolation** — unit-testable without a database or network.
 - **Reuse** — the same engine powers both the real-time dashboard preview and pay-cycle execution.

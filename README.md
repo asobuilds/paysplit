@@ -27,6 +27,7 @@ Every split is calculated in **kobo (integers)**, recorded, and reconcilable. No
 - [Deploying to Vercel](#deploying-to-vercel)
 - [Design Philosophy](#design-philosophy)
 - [Security & Financial Integrity](#security--financial-integrity)
+- [Testing](#testing)
 - [Available Scripts](#available-scripts)
 - [Roadmap & Future Features](#roadmap--future-features)
 - [Competitive Landscape & Product Vision](#competitive-landscape--product-vision)
@@ -348,6 +349,23 @@ PaySplit is designed to feel like a premium fintech product, not a CRUD dashboar
 - **User scoping.** Every rule/goal query is filtered by `userId`; users can only read or mutate their own data.
 - **Webhook safety.** Paystack webhooks must validate signatures before acting.
 - **Graceful failures.** Prisma errors are mapped to clean client messages; raw database errors never leak.
+
+---
+
+## Testing
+
+The suite runs with **Vitest** (`npm run test`) and currently reports **43 passing tests across 5 files** covering the rules engine, API routes, CSV export, and authentication:
+
+| Suite | File | Tests |
+|-------|------|------:|
+| **Rules Engine** | `src/lib/split-engine.test.ts` | 10 |
+| **Goals API** | `src/app/api/goals/route.test.ts` | 9 |
+| **Rules API** | `src/app/api/rules/route.test.ts` | 9 |
+| **CSV Export** | `src/lib/export-csv.test.ts` | 8 |
+| **Auth/JWT** | `src/lib/auth.test.ts` | 7 |
+| **Total** | **5 files** | **43** |
+
+The split engine is a pure function tested for percentage and fixed rules, priority ordering, the priority waterfall, over-budget capping, hybrid rules, and zero/negative edge cases. API tests assert session guards, Zod validation, user scoping, and Prisma error handling. A manual QA pass is documented in [`TESTING.md`](./TESTING.md).
 
 ---
 

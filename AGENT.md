@@ -122,7 +122,7 @@ DATABASE_URL="postgresql://user:password@host:port/dbname?sslmode=no-verify&conn
 
 - **Money is integer kobo.** Never use floats for money. Convert at the UI boundary (`value * 100`) and store integers.
 - **Atomic execution.** Split execution must run inside Prisma `$transaction`.
-- **Pure engine.** `src/lib/split-engine.ts` stays a pure function with 100% test coverage. Do not add I/O to it.
+- **Pure engine.** `src/lib/split-engine.ts` stays a pure function with 100% test coverage. Do not add I/O to it. The suite currently has **43 passing tests across 5 files** covering the rules engine, API routes, CSV export, and authentication — keep it green (`npm run test`).
 - **No overfunding.** Clamp goal contributions to `targetAmount`.
 - **Cascading deletes.** Relational cleanup relies on `onDelete: Cascade` (and `SetNull` where appropriate). Do not reintroduce orphaned foreign keys.
 
