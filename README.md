@@ -8,6 +8,10 @@ Every split is calculated in **kobo (integers)**, recorded, and reconcilable. No
 
 > **Status:** Feature-complete MVP — built in 6 days for submission.
 
+**Live URL:** [https://paysplit-asobuilds.vercel.app](https://paysplit-asobuilds.vercel.app)
+
+**Demo Video:** _[Loom link coming soon — add the demo walkthrough here]_
+
 ---
 
 ## Table of Contents
@@ -26,7 +30,7 @@ Every split is calculated in **kobo (integers)**, recorded, and reconcilable. No
 - [Available Scripts](#available-scripts)
 - [Roadmap & Future Features](#roadmap--future-features)
 - [Competitive Landscape & Product Vision](#competitive-landscape--product-vision)
-- [Agentic Development](#agentic-development)
+- [Agentic Workflow](#agentic-workflow)
 - [License](#license)
 
 ---
@@ -426,16 +430,16 @@ PaySplit competes against salary-splitting features embedded in larger banking a
 
 ---
 
-## Agentic Development
+## Agentic Workflow
 
-PaySplit was built with **OpenCode** using an agent-swarm workflow:
+PaySplit was built using a **Director + OpenCode** agentic workflow. The human **Director** (Asobuild) owns every architectural and deployment decision, while OpenCode agents execute focused tasks in parallel:
 
-- **Director** — the human (Asobuild) makes final architectural and deployment decisions.
+- **Director** — the human. Makes final architectural, product, and deployment decisions; reviews and approves all work.
 - **Build Agent** — writes code; keeps functions small, modular, and well-typed.
-- **Review Agent** — reviews financial logic and security-critical changes.
+- **Review Agent** — reviews financial logic and security-critical changes before they land.
 - **Write Agent** — maintains documentation after milestones.
 
-See [`AGENT.md`](./AGENT.md) for the strict rules future AI agents must follow, and [`AGENTS.md`](./AGENTS.md) for the original swarm directives.
+Strict architectural guidelines for every agent are documented in [`AGENT.md`](./AGENT.md) — covering Server/Client boundaries, the Prisma singleton, kobo-only money math, atomic transactions, and graceful Paystack fallbacks. The original swarm directives live in [`AGENTS.md`](./AGENTS.md), and tool rationale in [`TOOLS.md`](./TOOLS.md).
 
 ---
 
