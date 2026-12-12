@@ -146,7 +146,7 @@ export default async function DashboardPage({
     prisma.user
       .findUnique({
         where: { id: userId },
-        select: { name: true, avatarUrl: true },
+        select: { name: true, avatarUrl: true, kycStatus: true },
       })
       .catch(() => null),
   ]);
@@ -175,6 +175,8 @@ export default async function DashboardPage({
   // Only pass primitive values to the avatar rendering logic.
   const userName: string = serializedUser?.name ?? "";
   const userAvatar: string = serializedUser?.avatarUrl ?? "";
+  const kycStatus: string = serializedUser?.kycStatus ?? "UNVERIFIED";
+  const isKycVerified = kycStatus === "VERIFIED";
 
   // Stats reflect the FULL history, not just the current page. Defensive
   // access so a partial/failed aggregate can never produce `NaN`.
@@ -345,8 +347,32 @@ export default async function DashboardPage({
       {/* 3. Form section: solid dark */}
       <div className="relative z-10 w-full bg-[#09090b] py-24 px-4 md:px-8">
         <div className="max-w-2xl mx-auto">
+          {!isKycVerified && (
+            <div
+              role="alert"
+              className="mb-6 flex flex-col gap-3 rounded-xl border border-amber-400/30 bg-amber-400/10 p-4 text-amber-200 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div className="flex items-start gap-3">
+                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-400/20 text-amber-300">
+                  !
+                </span>
+                <p className="text-sm font-medium">
+                  You must complete KYC to execute payouts.
+                </p>
+              </div>
+              <Link
+                href="/settings"
+                className="inline-flex shrink-0 items-center justify-center rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-black transition-colors hover:bg-amber-300"
+              >
+                Verify Now
+              </Link>
+            </div>
+          )}
           <Reveal delay={0.1}>
-            <SimulatePayCycleForm rules={JSON.parse(JSON.stringify(serializedRulesInput))} />
+            <SimulatePayCycleForm
+              rules={JSON.parse(JSON.stringify(serializedRulesInput))}
+              kycStatus={kycStatus}
+            />
           </Reveal>
         </div>
       </div>

@@ -27,16 +27,19 @@ enum SplitStatus {
 }
 
 model User {
-  id        String     @id @default(cuid())
-  email     String     @unique
-  password  String
-  name      String?
-  avatarUrl String?
-  createdAt DateTime   @default(now())
-  rules     Rule[]
-  payCycles PayCycle[]
-  goals     Goal[]
-  pods      Pod[]
+  id                      String     @id @default(cuid())
+  email                   String     @unique
+  password                String
+  name                    String?
+  avatarUrl               String?
+  kycStatus               String     @default("UNVERIFIED")
+  collectionAccountNumber String?
+  collectionBankName      String?
+  createdAt               DateTime   @default(now())
+  rules                   Rule[]
+  payCycles               PayCycle[]
+  goals                   Goal[]
+  pods                    Pod[]
 }
 
 model Rule {
@@ -57,13 +60,14 @@ model Rule {
 }
 
 model PayCycle {
-  id          String         @id @default(cuid())
-  userId      String
-  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  grossAmount Int
-  status      PayCycleStatus @default(PENDING)
-  createdAt   DateTime       @default(now())
-  splits      SplitRecord[]
+  id             String         @id @default(cuid())
+  userId         String
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  grossAmount    Int
+  status         PayCycleStatus @default(PENDING)
+  idempotencyKey String?        @unique
+  createdAt      DateTime       @default(now())
+  splits         SplitRecord[]
 }
 
 model SplitRecord {
