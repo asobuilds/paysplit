@@ -67,13 +67,11 @@ export function CashflowChart({ data }: { data: CashflowPoint[] }) {
     : [];
 
   return (
-    <div className="w-full bg-[#121212] border border-white/10 rounded-3xl p-4 shadow-sm">
+    <div className="w-full rounded-2xl border border-white/10 bg-[#121212] p-4 shadow-sm md:p-6">
       <div className="mb-4">
-        <h2 className="text-base font-semibold text-white">
-          Cashflow Analytics
-        </h2>
-        <p className="mt-1 text-sm text-gray-300">
-          Historical amounts routed through PaySplit.
+        <h2 className="text-base font-semibold text-white">Savings Vaults</h2>
+        <p className="mt-1 text-sm text-gray-400">
+          Pay cycle inflows across your vaults.
         </p>
       </div>
 
@@ -92,12 +90,12 @@ export function CashflowChart({ data }: { data: CashflowPoint[] }) {
                 <linearGradient id="cashflowFill" x1="0" y1="0" x2="0" y2="1">
                   <stop
                     offset="5%"
-                    stopColor="#10b981"
+                    stopColor="#33A7F5"
                     stopOpacity={0.35}
                   />
                   <stop
                     offset="95%"
-                    stopColor="#10b981"
+                    stopColor="#33A7F5"
                     stopOpacity={0}
                   />
                 </linearGradient>
@@ -126,10 +124,10 @@ export function CashflowChart({ data }: { data: CashflowPoint[] }) {
               <Area
                 type="monotone"
                 dataKey="amount"
-                stroke="#10b981"
+                stroke="#33A7F5"
                 strokeWidth={2}
                 fill="url(#cashflowFill)"
-                activeDot={{ r: 4, fill: "#10b981" }}
+                activeDot={{ r: 4, fill: "#33A7F5" }}
               />
             </AreaChart>
           </ResponsiveContainer>

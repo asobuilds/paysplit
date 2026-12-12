@@ -126,7 +126,7 @@ export function PayCycleTable({
           </span>
           <div>
             <h2 className="text-lg font-semibold text-white">
-              Pay Cycle History
+              Recent Activity &amp; Splits
             </h2>
             <p className="text-xs text-gray-500">
               Every automated payday run and its transfers.
