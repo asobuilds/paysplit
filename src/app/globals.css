@@ -4,41 +4,45 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: #070b14;
-  --foreground: #ffffff;
-  --card: rgba(255, 255, 255, 0.05);
-  --muted: #6b7280;
-  --muted-foreground: #d1d5db;
-  --popover: rgba(255, 255, 255, 0.1);
-  --popover-foreground: #ffffff;
+  --background: #ffffff;
+  --foreground: #09090b;
+  --card: #ffffff;
+  --card-foreground: #09090b;
+  --muted: #f4f4f5;
+  --muted-foreground: #52525b;
+  --popover: #ffffff;
+  --popover-foreground: #09090b;
   --primary: #10b981;
   --primary-foreground: #ffffff;
-  --secondary: #f5f5f5;
-  --secondary-foreground: #000000;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #09090b;
   --destructive: #ef4444;
   --destructive-foreground: #ffffff;
-  --border: #374151;
-  --input: #3f424d;
+  --border: #e4e4e7;
+  --input: #e4e4e7;
   --ring: #10b981;
+  --radius: 0.75rem;
 }
 
 .dark {
-  --background: #070b14;
-  --foreground: #ffffff;
-  --card: rgba(255, 255, 255, 0.05);
-  --muted: #6b7280;
-  --muted-foreground: #d1d5db;
-  --popover: rgba(255, 255, 255, 0.1);
-  --popover-foreground: #ffffff;
+  --background: #09090b;
+  --foreground: #fafafa;
+  --card: #121215;
+  --card-foreground: #fafafa;
+  --muted: #27272a;
+  --muted-foreground: #a1a1aa;
+  --popover: #121215;
+  --popover-foreground: #fafafa;
   --primary: #10b981;
   --primary-foreground: #ffffff;
-  --secondary: #f5f5f5;
-  --secondary-foreground: #000000;
+  --secondary: #27272a;
+  --secondary-foreground: #fafafa;
   --destructive: #ef4444;
   --destructive-foreground: #ffffff;
-  --border: #374151;
-  --input: #3f424d;
+  --border: #27272a;
+  --input: #27272a;
   --ring: #10b981;
+  --radius: 0.75rem;
 }
 
 @theme inline {

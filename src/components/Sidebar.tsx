@@ -112,7 +112,7 @@ export function Sidebar({
                 collapsed ? "justify-center px-0" : "px-3"
               } ${
                 active
-                  ? "bg-white/10 text-white"
+                  ? "bg-primary text-primary-foreground shadow-sm"
                   : "text-gray-300 hover:bg-white/5 hover:text-white"
               }`}
             >
@@ -127,7 +127,7 @@ export function Sidebar({
 
   function renderUserPanel(collapsed: boolean) {
     return (
-      <div className="mt-4 border-t border-white/10 pt-4">
+      <div className="mt-4 border-t border-gray-800 pt-4">
         <div
           className={`flex items-center gap-3 ${
             collapsed ? "justify-center px-0" : "px-1"
@@ -167,7 +167,7 @@ export function Sidebar({
       {/* Desktop sidebar */}
       <aside
         aria-label="Primary navigation"
-        className={`fixed inset-y-0 left-0 z-50 hidden flex-col overflow-x-hidden border-r border-white/10 bg-[#09090b] p-4 transition-all duration-300 ease-in-out md:flex ${
+        className={`fixed inset-y-0 left-0 z-50 hidden flex-col overflow-x-hidden border-r border-gray-800 bg-[#1e1e1e] p-4 transition-all duration-300 ease-in-out md:flex ${
           isCollapsed ? "w-20" : "w-64"
         }`}
       >
@@ -207,7 +207,7 @@ export function Sidebar({
       </aside>
 
       {/* Mobile top bar with hamburger */}
-      <div className="fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between border-b border-white/5 bg-[#09090b]/80 px-4 backdrop-blur-md md:hidden">
+      <div className="fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between border-b border-gray-800 bg-[#1e1e1e] px-4 md:hidden">
         <Link
           href="/"
           className="flex items-center gap-2 text-lg font-bold tracking-tight text-white"
@@ -238,7 +238,7 @@ export function Sidebar({
 
       {/* Mobile sidebar (slides in from the left) */}
       <aside
-        className={`fixed inset-y-0 left-0 z-[100] flex w-64 flex-col border-r border-white/10 bg-[#09090b] p-4 transition-transform duration-300 ease-in-out md:hidden ${
+        className={`fixed inset-y-0 left-0 z-[100] flex w-64 flex-col border-r border-gray-800 bg-[#1e1e1e] p-4 transition-transform duration-300 ease-in-out md:hidden ${
           isMobileMenuOpen ? "translate-x-0" : "-translate-x-full"
         }`}
         aria-label="Navigation menu"
