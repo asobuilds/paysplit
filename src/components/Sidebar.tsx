@@ -9,7 +9,8 @@ import {
   Users,
   Zap,
   Receipt,
-  User,
+  FileText,
+  Mail,
   ShieldCheck,
   LogOut,
   Menu,
@@ -34,11 +35,12 @@ interface SidebarProps {
 
 const baseLinks = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/savings", label: "Wallets", icon: Wallet },
-  { href: "/beneficiaries", label: "Beneficiaries", icon: Users },
-  { href: "/rules", label: "Split Rules", icon: Zap },
   { href: "/transactions", label: "Transactions", icon: Receipt },
-  { href: "/me", label: "Profile", icon: User },
+  { href: "/savings", label: "My Wallet", icon: Wallet },
+  { href: "/rules", label: "Split Rules", icon: Zap },
+  { href: "/beneficiaries", label: "Beneficiaries", icon: Users },
+  { href: "/invoices", label: "Invoices", icon: FileText },
+  { href: "/contact", label: "Contact", icon: Mail },
 ];
 
 export function Sidebar({
