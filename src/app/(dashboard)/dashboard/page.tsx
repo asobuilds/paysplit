@@ -35,6 +35,7 @@ interface StatCardProps {
   detail?: string;
   icon: LucideIcon;
   href?: string;
+  valueClassName?: string;
 }
 
 function formatOrdinal(day: number): string {
@@ -51,7 +52,14 @@ function formatOrdinal(day: number): string {
   }
 }
 
-function StatCard({ label, value, detail, icon: Icon, href }: StatCardProps) {
+function StatCard({
+  label,
+  value,
+  detail,
+  icon: Icon,
+  href,
+  valueClassName,
+}: StatCardProps) {
   const card = (
     <div className="group h-full rounded-2xl border border-white/10 bg-[#121212] p-4 transition-colors hover:border-[#33A7F5]/40 md:p-6">
       <div className="flex items-start justify-between gap-3">
@@ -59,14 +67,19 @@ function StatCard({ label, value, detail, icon: Icon, href }: StatCardProps) {
           <p className="text-xs font-medium uppercase tracking-wider text-gray-400">
             {label}
           </p>
-          <p className="mt-2 truncate text-xl font-bold tracking-tight text-[#33A7F5] md:text-2xl">
+          <p
+            className={cn(
+              "mt-2 break-words text-xl font-bold leading-tight tracking-tight md:text-2xl",
+              valueClassName ?? "text-white"
+            )}
+          >
             {value}
           </p>
           {detail && (
             <p className="mt-1 truncate text-xs text-gray-500">{detail}</p>
           )}
         </div>
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#33A7F5]/20 bg-[#33A7F5]/10 text-[#33A7F5]">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-gray-400">
           <Icon className="h-4 w-4" />
         </span>
       </div>
@@ -227,6 +240,7 @@ export default async function DashboardPage({
         : "Next payday: not set",
       icon: Banknote,
       href: "/dashboard#history",
+      valueClassName: "text-emerald-400",
     },
     {
       label: "Payroll Source",
@@ -242,6 +256,7 @@ export default async function DashboardPage({
       detail: "Savings vaults",
       icon: PiggyBank,
       href: "/savings",
+      valueClassName: "text-cyan-400",
     },
     {
       label: "Beneficiary",
@@ -256,6 +271,7 @@ export default async function DashboardPage({
       detail: "Active rules",
       icon: Zap,
       href: "/rules",
+      valueClassName: "text-[#33A7F5]",
     },
   ];
 
@@ -325,8 +341,8 @@ export default async function DashboardPage({
   const serializedRulesInput = JSON.parse(JSON.stringify(rulesInput));
 
   return (
-    <div className="min-h-screen w-full bg-[#09090b] px-4 py-8 md:px-8">
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
+    <div className="min-h-screen w-full bg-[#09090b] p-4 md:p-6 lg:p-8">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 lg:gap-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-white md:text-3xl">
@@ -343,7 +359,7 @@ export default async function DashboardPage({
         </div>
 
         {showSetupChecklist && (
-          <GlassCard className="p-4 md:p-6">
+          <GlassCard className="border-white/5 bg-[#121212]/50 p-4 md:p-6">
             <div className="flex items-center justify-between gap-4">
               <h2 className="text-base font-semibold text-white">
                 Setup Checklist
@@ -362,7 +378,7 @@ export default async function DashboardPage({
                     className={cn(
                       "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border",
                       step.done
-                        ? "border-[#33A7F5]/40 bg-[#33A7F5]/20 text-[#33A7F5]"
+                        ? "border-emerald-400/40 bg-emerald-400/20 text-emerald-400"
                         : "border-white/15 bg-white/5 text-gray-500"
                     )}
                   >
@@ -399,7 +415,7 @@ export default async function DashboardPage({
           </GlassCard>
         )}
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-5">
           {stats.map((stat) => (
             <StatCard key={stat.label} {...stat} />
           ))}
