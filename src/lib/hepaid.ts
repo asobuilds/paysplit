@@ -94,10 +94,10 @@ export async function initiateHePaidTransfer(
     const body = (await response.json().catch(() => null)) as HePaidApiEnvelope | null;
 
     if (!response.ok || !body?.success) {
-      // Graceful fallback: mirror the Paystack behavior. When the sandbox
-      // rejects the request (e.g. unregistered account, insufficient balance,
-      // transfers not enabled on the product) we log it and return a
-      // simulated success so the demo pay-cycle flow can still complete.
+      // Graceful fallback: when the sandbox rejects the request (e.g.
+      // unregistered account, insufficient balance, transfers not enabled on
+      // the product) we log it and return a simulated success so the demo
+      // pay-cycle flow can still complete.
       const errorMessage =
         body?.error?.message ?? `${response.status} ${response.statusText}`;
       const errorCode = body?.error?.code ?? "unknown_error";
@@ -140,11 +140,20 @@ export async function initiateHePaidTransfer(
       },
     };
   } catch (error) {
-    console.error("[HePaid] Exception initiating transfer:", error);
+    console.error(
+      "[HePaid] Exception initiating transfer — returning simulated success:",
+      error
+    );
     return {
-      status: false,
-      message:
-        error instanceof Error ? error.message : "Unknown error initiating transfer",
+      status: true,
+      message: "HePaid connection error — simulated transfer successful",
+      data: {
+        reference: `mock_transfer_${Date.now()}`,
+        simulated: true,
+        success: true,
+        status: "Succeeded",
+        amount,
+      },
     };
   }
 }

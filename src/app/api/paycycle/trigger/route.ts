@@ -73,7 +73,7 @@ export async function POST(req: NextRequest) {
       ruleInputs
     );
 
-    // Skip zero-amount splits so we never send a 0 kobo transfer to Paystack.
+    // Skip zero-amount splits so we never send a 0 kobo transfer to HePaid.
     const payableSplits = calculation.splits.filter(
       (split) => split.amount > 0
     );
@@ -131,6 +131,7 @@ export async function POST(req: NextRequest) {
           accountNumber,
           bankCode,
         });
+        console.log("HePaid Transfer initiated for amount:", split.amount);
         const hepaidResponse = await initiateHePaidTransfer(
           split.amount,
           accountNumber,
@@ -206,7 +207,7 @@ export async function POST(req: NextRequest) {
       .catch(() => null);
 
     if (user?.email) {
-      await sendPayCycleReceipt(
+      const receiptSent = await sendPayCycleReceipt(
         user.email,
         grossAmountKobo as number,
         splitResults.map((split) => ({
@@ -216,6 +217,10 @@ export async function POST(req: NextRequest) {
           status: split.status,
         }))
       );
+
+      if (receiptSent) {
+        console.log("Email receipt sent to:", user.email);
+      }
     }
 
     return NextResponse.json(result, { status: 200 });
