@@ -35,7 +35,8 @@ export default async function BeneficiariesPage() {
   });
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-16 md:px-8">
+    <div className="min-h-screen w-full bg-gradient-to-br from-[#09090b] via-[#0a0514] to-[#1a0b2e] px-4 py-16 md:px-8">
+      <div className="mx-auto w-full max-w-5xl">
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="flex items-center gap-2 text-sm font-medium text-emerald-300">
@@ -45,7 +46,7 @@ export default async function BeneficiariesPage() {
           <h1 className="mt-2 bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-3xl font-bold tracking-tight text-transparent md:text-4xl">
             Beneficiaries
           </h1>
-          <p className="mt-2 max-w-lg text-sm text-gray-400">
+          <p className="mt-2 max-w-lg bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-lg font-semibold text-transparent md:text-xl">
             The people and accounts your rules pay out to.
           </p>
         </div>
@@ -95,6 +96,7 @@ export default async function BeneficiariesPage() {
           ))}
         </ul>
       )}
+      </div>
     </div>
   );
 }

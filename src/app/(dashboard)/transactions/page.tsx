@@ -154,7 +154,7 @@ export default async function TransactionsPage() {
   }));
 
   return (
-    <div className="relative min-h-screen w-full overflow-hidden bg-[#09090b] pb-32">
+    <div className="relative min-h-screen w-full overflow-hidden bg-gradient-to-br from-[#09090b] via-[#041210] to-[#0a1a1a] pb-32">
       <div className="pointer-events-none absolute inset-x-0 top-0 z-0 h-72 bg-gradient-to-b from-emerald-500/10 via-transparent to-transparent" />
 
       <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pt-12 md:px-8">
@@ -167,7 +167,7 @@ export default async function TransactionsPage() {
             <h1 className="mt-2 bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-3xl font-bold tracking-tight text-transparent md:text-4xl">
               Transactions
             </h1>
-            <p className="mt-2 max-w-lg text-sm text-gray-400">
+            <p className="mt-2 max-w-lg bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-lg font-semibold text-transparent md:text-xl">
               Every salary inflow and beneficiary transfer across your pay
               cycles.
             </p>
