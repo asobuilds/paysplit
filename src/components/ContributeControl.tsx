@@ -96,7 +96,7 @@ export function ContributeControl({
       <button
         type="submit"
         disabled={loading}
-        className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-emerald-400 px-3 text-sm font-semibold text-black shadow-[0_0_16px_rgba(16,185,129,0.35)] transition-all hover:scale-[1.02] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
+        className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#33A7F5] px-3 text-sm font-semibold text-white transition-colors hover:bg-[#33A7F5]/80 disabled:cursor-not-allowed disabled:opacity-50"
       >
         <Coins className="h-4 w-4" />
         {loading ? "Adding..." : "Contribute"}
