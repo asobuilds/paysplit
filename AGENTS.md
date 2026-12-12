@@ -8,17 +8,19 @@ We are building an MVP in 6 days using Next.js (App Router), TypeScript, Tailwin
 1. **Financial Integrity**: All monetary calculations must be in Kobo (integer). Never use floats for money.
 2. **Transaction Safety**: Split execution must be atomic. Use Prisma `$transaction` where appropriate.
 3. **Pure Functions**: The split calculation engine must be a pure function with 100% test coverage.
-4. **Security**: API routes must validate sessions. Paystack webhooks must validate signatures.
+4. **Security**: API routes must validate sessions. HePaid webhooks must validate signatures.
 
 ## Agent Swarm Guidelines
 - **Director**: The human user (Asobuild) makes all final architectural and deployment decisions.
 - **Build Agent**: Writes code. Keep functions small, modular, and well-typed.
-- **Review Agent**: Invoke `@review` before committing major features (e.g., the split engine, Paystack API integration) to catch financial logic bugs.
+- **Review Agent**: Invoke `@review` before committing major features (e.g., the split engine, HePaid API integration) to catch financial logic bugs.
 - **Write Agent**: Updates README.md and documentation after major milestones.
 
 ## Current Architecture Status
 - `src/lib/split-engine.ts`: Pure function for salary splitting with 100% test coverage.
-- `src/lib/paystack.ts`: Service for Paystack API integration.
+- `src/lib/hepaid.ts`: Service for HePaid payment integration.
+- `src/lib/bytid.ts`: Bytid BVN verification (KYC).
+- `src/lib/email.ts`: ZeptoMail transactional receipts.
 - `src/app/api/rules/`: CRUD endpoints for managing split rules.
 - `src/app/api/paycycle/`: Endpoints for triggering and viewing pay cycles.
 

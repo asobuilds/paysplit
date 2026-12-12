@@ -91,16 +91,24 @@ if (
   4. `findFirst({ where: { id, userId } })` → `404` if not found.
   5. Mutate/query and return JSON.
 - Never log secrets. Avoid exposing stack traces.
+- Always sanitize Prisma error logs in production to prevent PII/data leakage.
 
-### Paystack Fallback (Strict Rule)
+### Provider Stack (Strict Rule)
 
-**Never bypass the Paystack fallback.** If the API returns a **"Starter Business"** error (HTTP `400` — *"You cannot initiate third party payouts as a starter business"*), the system **MUST**:
+**KYC MUST use Bytid (`src/lib/bytid.ts`). Payments MUST use HePaid (`src/lib/hepaid.ts`). Email MUST use ZeptoMail (`src/lib/email.ts`).**
+
+- Keep vendor calls behind these adapter modules; do not add a second payment, KYC, or email SDK elsewhere.
+- The adapters normalize vendor responses into stable shapes so the rules engine and pay-cycle orchestration remain provider-agnostic and easy to swap.
+
+### HePaid Sandbox Fallback (Strict Rule)
+
+**Never bypass the HePaid sandbox fallback.** When `HEPAID_SECRET_KEY` is absent, or HePaid rejects/fails a transfer (for example an unregistered account, insufficient balance, or transfers not enabled), the system **MUST**:
 
 1. **Simulate success** so the pay cycle and UX continue.
 2. **Log the real error** for observability (status, message, transfer context).
 3. **Never throw a `500` to the client** for this condition.
 
-The fallback lives in `src/lib/paystack.ts`. When `PAYSTACK_SECRET_KEY` is absent, transfers are also simulated. Do not "fix" this behavior by failing the request — it is intentional and required for demo reliability.
+The fallback lives in `src/lib/hepaid.ts`. Do not "fix" this behavior by failing the request — it is intentional and required for demo reliability.
 
 ### KYC Verification (Strict Rule)
 
@@ -190,7 +198,7 @@ Before handing work back:
 5. New API routes use `export const dynamic = "force-dynamic"` and session checks.
 6. User data is scoped by `userId`.
 7. Prisma errors are mapped to clean messages; Zod validates input.
-8. Paystack "Starter Business" errors simulate success and log the real error — never a client `500`.
+8. HePaid sandbox errors simulate success and log the real error — never a client `500`.
 9. UI changes respect the card, background, and gradient conventions above.
 
 ---

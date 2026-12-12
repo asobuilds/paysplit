@@ -45,16 +45,17 @@ We chose Prisma over raw `pg` queries because the type safety and composability 
 
 ---
 
-## Paystack (African Payments, Kobo Precision)
+## HePaid (Payment Sandbox, Kobo Precision)
 
-**Why Paystack?** It is the leading payment infrastructure for African markets and aligns with our money model.
+**Why HePaid?** HePaid is our chosen payment sandbox for Nigerian bank payouts and keeps the money model aligned with integer kobo accounting.
 
-- **Transfer API** for bank payouts with recipient management.
+- **Transfer API** for bank payouts with recipient bank, account number, and account name.
 - **Kobo amounts** (`1/100` of the base unit) match our integer-only financial rule.
-- **Sandbox + starter-tier realism** — the integration runs real API calls when a key is present and returns simulated success when no key is configured or a starter business is blocked from third-party payouts.
-- **Webhook-friendly** with HMAC signature verification for future production hardening.
+- **Sandbox credentials** use the `hp_test_sk_...` key so the real API contract is exercised without production funds.
+- **Graceful sandbox behavior** — when no key is configured, or the sandbox rejects a transfer (for example an unregistered account, insufficient balance, or transfers not enabled), the service logs the real error and returns a simulated success so the pay cycle and demo continue.
+- **Webhook-ready** with a clear seam for signature verification when production reconciliation is added.
 
-The Paystack service lives in `src/lib/paystack.ts` and never blocks the demo flow.
+The HePaid service lives in `src/lib/hepaid.ts` and never blocks the demo flow.
 
 ---
 
@@ -62,12 +63,37 @@ The Paystack service lives in `src/lib/paystack.ts` and never blocks the demo fl
 
 **Why Bytid?** KYC is mandatory before PaySplit executes any payout, and BVN verification is the core of it. Bytid gives us real identity verification through a **free sandbox**, so we can exercise the true API contract without production credentials.
 
-- **Real BVN checks** via `POST /identity/bvn` with `{ id_number }` and Bearer auth.
+- **Real BVN checks** via `POST /identity/bvn` with `{ id_number }` and Bearer auth using the `uvk_test_...` credential.
 - **Free sandbox** with test identities (for example the sandbox BVN `22212345678`), so development and demos use the real integration instead of mocks.
 - **Naira-first identity** data aligned with Nigerian banking requirements.
 - **Graceful failure** — network/API errors return `{ success: false, message }` instead of throwing, so a KYC outage never crashes a request.
 
 The Bytid service lives in `src/lib/bytid.ts`. KYC responses are never mocked: tests use the sandbox BVN, and every payout path is gated on a `VERIFIED` KYC status.
+
+---
+
+## ZeptoMail (Transactional Email)
+
+**Why ZeptoMail?** Pay cycles need a reliable receipt without adding another client-side dependency or a full transactional-email platform.
+
+- **SMTP delivery** via `smtp.zeptomail.com` (`SMTP_HOST` / `SMTP_PORT`, typically `465` with TLS).
+- **Pay-cycle receipts** sent from `src/lib/email.ts` after a cycle completes.
+- **Server-only credentials** — `SMTP_USER`, `SMTP_PASS`, and `SMTP_FROM` never reach the browser.
+- **Non-blocking failures** — SMTP errors are caught and logged so a mail outage never fails a financial transaction.
+
+The email service lives in `src/lib/email.ts`.
+
+---
+
+## Provider-Agnostic Integrations
+
+Payment, KYC, and email vendors are isolated behind small adapters in `src/lib/`:
+
+- **Payments:** `src/lib/hepaid.ts` exposes `initiateHePaidTransfer(...)` and normalizes the vendor envelope into a stable `{ status, message, data }` shape.
+- **KYC:** `src/lib/bytid.ts` exposes `verifyBVN(...)` and returns `{ success, data | message }`.
+- **Email:** `src/lib/email.ts` owns the SMTP transport and receipt rendering.
+
+Because the rules engine and pay-cycle orchestration only depend on these normalized interfaces, swapping a vendor (for example a different payment sandbox or KYC provider) means replacing one adapter file — not rewiring the split engine, database schema, or UI.
 
 ---
 
@@ -108,7 +134,7 @@ The assistant is intentionally structured so the heuristic can later be swapped 
 | ORM | Prisma 7 | Type-safe queries, `$transaction`, schema-first |
 | Auth | `jose` v6 + HttpOnly cookies | Lightweight, secure, edge-compatible |
 | Validation | Zod | Safe, explicit API boundaries |
-| Payments | Paystack API | African payouts, kobo precision, demo fallback |
+| Payments | HePaid sandbox API | Nigerian payouts, kobo precision, demo fallback |
 | KYC | Bytid API | Real BVN verification via a free sandbox |
 | Email | ZeptoMail (SMTP) | Transactional pay-cycle receipts |
 | Money math | Pure split engine | 100% testable, integer kobo, no drift |
@@ -118,7 +144,9 @@ The assistant is intentionally structured so the heuristic can later be swapped 
 
 ## Feature Coverage
 
-- Full CRUD for Beneficiaries including delete functionality with confirmation.
+- Transactions & Statements: comprehensive, downloadable CSV history of all salary splits.
+- Beneficiaries Directory: manage external recipients and accounts, including delete with confirmation.
+- Admin Dashboard: administrative view for test pay-ins and platform metrics.
 - UX polish including password visibility toggles on all auth forms.
 
 ---

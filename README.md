@@ -41,7 +41,7 @@ Every split is calculated in **kobo (integers)**, recorded, and reconcilable. No
 Most people don't fail to earn — they fail to allocate. PaySplit turns salary day from a scramble of ad-hoc transfers into a repeatable, automated system:
 
 - **Rules, not willpower.** Percentage and fixed rules decide where money goes, in priority order.
-- **Built for Nigeria.** Naira-first, kobo-accurate, with Paystack-ready transfer flows.
+- **Built for Nigeria.** Naira-first, kobo-accurate, with HePaid-ready transfer flows.
 - **Auditable by design.** Every pay cycle and split is persisted and inspectable.
 - **Beautiful enough to trust.** A calm, premium interface for a stressful money task.
 
@@ -67,8 +67,14 @@ Most people don't fail to earn — they fail to allocate. PaySplit turns salary 
 
 ### Beneficiaries
 
+- **Beneficiaries Directory:** Manage external recipients and accounts.
 - Full CRUD for Beneficiaries including delete functionality with confirmation.
 - Delete actions are user-scoped and backed by a session-guarded API route.
+
+### Admin Dashboard
+
+- **Admin Dashboard:** Administrative view for test pay-ins and platform metrics.
+- Admin-only access with per-user KYC status and total routed amounts.
 
 ### Real-Time Split Preview
 
@@ -81,7 +87,7 @@ Most people don't fail to earn — they fail to allocate. PaySplit turns salary 
 - Trigger a salary split from the dashboard or automatically via **Vercel Cron**.
 - Rules execute in priority order inside a Prisma `$transaction` for atomicity.
 - **KYC is mandatory before executing payouts** — the Execute Pay Cycle action is disabled and the pay cycle is blocked until the user's `kycStatus` is `VERIFIED`.
-- **Paystack transfers** with graceful fallback for Paystack starter-tier accounts, so demos and local development always work.
+- **HePaid transfers** with a graceful sandbox fallback, so demos and local development always work.
 - Every cycle and split outcome is recorded for history and reconciliation.
 - An **email receipt** (ZeptoMail) is sent after each pay cycle.
 
@@ -106,6 +112,11 @@ Most people don't fail to earn — they fail to allocate. PaySplit turns salary 
 - **Cashflow Analytics** — an interactive area chart (Recharts) plotting historical routed amounts from live Prisma data, with a custom Naira tooltip and a graceful empty state.
 - **History table** of every pay cycle with per-split breakdowns.
 - **CSV export** of pay-cycle history for offline analysis and reporting.
+
+### Transactions & Statements
+
+- **Transactions & Statements:** Comprehensive, downloadable CSV history of all salary splits.
+- A unified ledger of salary inflows and beneficiary transfers with debit/credit totals and statuses.
 
 ### Simulated AI Financial Advisor
 
@@ -140,7 +151,7 @@ Most people don't fail to earn — they fail to allocate. PaySplit turns salary 
 | **ORM** | Prisma 7.10.1 |
 | **Auth** | Stateless JWT via `jose`, stored in an HttpOnly cookie |
 | **Validation** | Zod |
-| **Payments** | Paystack (sandbox + starter-tier fallback) |
+| **Payments** | HePaid (sandbox + graceful fallback) |
 | **KYC** | Bytid (real BVN verification, free sandbox) |
 | **Email** | ZeptoMail (SMTP) |
 | **Testing** | Vitest |
@@ -158,20 +169,18 @@ Most people don't fail to earn — they fail to allocate. PaySplit turns salary 
 
 > For strict rules future AI agents must follow, see [`AGENT.md`](./AGENT.md). For tool rationale, see [`TOOLS.md`](./TOOLS.md).
 
-### Handling Real-World API Constraints (Paystack)
+### Handling Real-World API Constraints (HePaid)
 
-PaySplit talks to the **real Paystack API** when a secret key is configured. However, Paystack accounts on the **Starter Business** tier are blocked from initiating third-party payouts and return a `400` error:
-
-> *"You cannot initiate third party payouts as a starter business"*
+PaySplit talks to the **real HePaid sandbox API** when `HEPAID_SECRET_KEY` (`hp_test_sk_...`) is configured. Sandbox environments can reject transfers for reasons such as unregistered destination accounts, insufficient balance, or transfers not being enabled on the product.
 
 A naive integration would fail the entire pay cycle and surface a `500` to the user. Instead, PaySplit handles this constraint gracefully:
 
-1. The Paystack service detects the Starter Business error message specifically.
-2. It **logs the real error** for observability (transfer code, reason, simulated flag).
+1. The HePaid service detects a rejected or failed sandbox request.
+2. It **logs the real error** for observability (status, message, transfer context).
 3. It returns a **simulated success** result with a `mock_transfer_*` reference.
 4. The pay cycle continues, splits are recorded, and the UX flows exactly as it would in production.
 
-This keeps demos reliable and local development unblocked, while preserving a clear upgrade path: when the account is upgraded to a registered business, the same code path executes **real** transfers with no UI changes.
+This keeps demos reliable and local development unblocked, while preserving a clear upgrade path: with production credentials, the same code path executes **real** transfers with no UI changes. The provider-agnostic adapter in `src/lib/hepaid.ts` keeps this behavior isolated from the rules engine and pay-cycle orchestration.
 
 ---
 
@@ -211,8 +220,7 @@ paysplit/
 │   └── lib/
 │       ├── auth.ts            # Session + password helpers
 │       ├── prisma.ts          # Prisma singleton
-│       ├── paystack.ts        # Paystack transfers + fallback
-│       ├── hepaid.ts          # HePaid transfer service
+│       ├── hepaid.ts          # HePaid transfer service + sandbox fallback
 │       ├── bytid.ts           # Bytid BVN verification (KYC)
 │       ├── email.ts           # ZeptoMail receipt emails
 │       ├── split-engine.ts    # Pure split calculation
@@ -233,8 +241,9 @@ paysplit/
 - Node.js 20+
 - npm
 - A PostgreSQL database (Aiven or any Postgres-compatible host)
-- Paystack keys (optional — the app falls back to simulated transfers)
+- HePaid credentials (optional — the app falls back to simulated transfers)
 - Bytid API key (required for real BVN verification; a free sandbox is available)
+- ZeptoMail SMTP credentials (optional — receipts are skipped or logged on failure)
 
 ### Installation
 
@@ -248,8 +257,8 @@ npm install
 
 ```bash
 cp .env.example .env
-# edit .env with your DATABASE_URL, JWT_SECRET, Paystack/HePaid keys,
-# Bytid credentials, and SMTP settings
+# edit .env with your DATABASE_URL, JWT_SECRET, HePaid keys,
+# Bytid credentials, and ZeptoMail SMTP settings
 ```
 
 ### Set up the database
@@ -282,9 +291,7 @@ npm run start
 |----------|----------|-------------|
 | `DATABASE_URL` | Yes | PostgreSQL connection string. For Aiven on Vercel, use `?sslmode=no-verify&connection_limit=1`. |
 | `JWT_SECRET` | Yes | Secret used to sign/verify session JWTs. Use a long random value in production. |
-| `PAYSTACK_SECRET_KEY` | Optional | Paystack secret key. When absent, transfers are simulated. |
-| `PAYSTACK_PUBLIC_KEY` | Optional | Paystack public key. |
-| `HEPAID_SECRET_KEY` | Optional | HePaid secret key for transfer sandbox. |
+| `HEPAID_SECRET_KEY` | Optional | HePaid sandbox secret key (`hp_test_sk_...`). When absent, transfers are simulated. |
 | `BYTID_API_KEY` | Yes (for KYC) | Bytid API key for BVN verification. |
 | `BYTID_BASE_URL` | Optional | Bytid base URL (defaults to `https://api.bytid.com`). |
 | `SMTP_HOST` | Optional | ZeptoMail SMTP host (`smtp.zeptomail.com`). |
@@ -303,10 +310,6 @@ DATABASE_URL="postgresql://user:password@host:5432/dbname?sslmode=no-verify&conn
 
 # Auth
 JWT_SECRET="replace-with-a-long-random-secret"
-
-# Paystack
-PAYSTACK_SECRET_KEY="sk_test_..."
-PAYSTACK_PUBLIC_KEY="pk_test_..."
 
 # HePaid (payment sandbox)
 HEPAID_SECRET_KEY="hp_test_sk_..."
@@ -390,7 +393,7 @@ PaySplit is designed to feel like a premium fintech product, not a CRUD dashboar
 - **Pure engine.** `src/lib/split-engine.ts` is a pure function with full test coverage.
 - **Session auth.** JWTs signed with `jose` (HS256) and stored in an HttpOnly cookie named `paysplit_session`. `getSession()` verifies on every protected server route.
 - **User scoping.** Every rule/goal query is filtered by `userId`; users can only read or mutate their own data.
-- **Webhook safety.** Paystack webhooks must validate signatures before acting.
+- **Webhook safety.** HePaid webhooks must validate signatures before acting.
 - **KYC gating.** Payouts require `kycStatus === "VERIFIED"`; BVN checks go through Bytid (`src/lib/bytid.ts`) and are never mocked.
 - **Graceful failures.** Prisma errors are mapped to clean client messages; raw database errors never leak.
 
@@ -398,7 +401,7 @@ PaySplit is designed to feel like a premium fintech product, not a CRUD dashboar
 
 ## Testing
 
-The suite runs with **Vitest** (`npm run test`) and currently reports **56 passing tests across 9 files** covering the rules engine, API routes, CSV export, authentication, BVN verification, beneficiary deletion, the password input component, and the collapsible sidebar:
+The suite runs with **Vitest** (`npm run test`) and reports **50+ passing Vitest tests covering the rules engine, API routes, KYC integration, and UI components** (**56 passing tests across 9 files**):
 
 | Suite | File | Tests |
 |-------|------|------:|
@@ -427,8 +430,6 @@ The split engine is a pure function tested for percentage and fixed rules, prior
 | `npm run lint` | Run ESLint |
 | `npm run typecheck` | Type-check without emitting |
 | `npm run test` | Run the Vitest suite |
-| `npm run test:paystack` | Exercise the Paystack integration |
-| `npx tsx scripts/test-paystack.ts` | Run the Paystack integration script manually |
 | `npm run db:generate` | Generate the Prisma client |
 | `npm run db:push` | Push the Prisma schema to the database |
 | `npm run db:format` | Format `schema.prisma` |
@@ -439,9 +440,9 @@ The split engine is a pure function tested for percentage and fixed rules, prior
 
 PaySplit is built to grow beyond the MVP. Planned expansions:
 
-### Real Paystack Production Integration
+### Real HePaid Production Integration
 
-Move from the sandbox/starter-tier fallback to a registered business account for real third-party payouts, recipient verification, and production webhook reconciliation.
+Move from the sandbox fallback to production HePaid credentials for real third-party payouts, recipient verification, and production webhook reconciliation.
 
 ### Open Banking / Bank Account Verification
 
@@ -449,7 +450,7 @@ Integrate **Mono** or **Okra** for account-name lookup and automatic validation 
 
 ### Webhook Integration
 
-Consume Paystack webhooks for **asynchronous payment confirmations**, reconciling transfer status server-side with HMAC signature verification instead of relying on synchronous responses.
+Consume HePaid webhooks for **asynchronous payment confirmations**, reconciling transfer status server-side with HMAC signature verification instead of relying on synchronous responses.
 
 ### E2E Testing
 
@@ -483,11 +484,11 @@ PaySplit competes against salary-splitting features embedded in larger banking a
 
 | Product | Approach | Gap PaySplit fills |
 |---------|----------|--------------------|
-| **Monzo — Salary Sorter** | Auto-splits your salary into buckets, but requires a Monzo account and runs on Monzo's closed routing logic. | PaySplit is **bank-agnostic**, works for anyone with a Paystack-compatible salary, and exposes the rules engine for full user control. |
+| **Monzo — Salary Sorter** | Auto-splits your salary into buckets, but requires a Monzo account and runs on Monzo's closed routing logic. | PaySplit is **bank-agnostic**, works with any Nigerian salary account via HePaid, and exposes the rules engine for full user control. |
 | **Qapital — Payday Divvy** | Divvies paychecks into themed goals; US-centric, card-based, and goal-driven rather than destination-driven. | PaySplit is **Nigeria-first**, routes to real bank destinations (not just savings goals), and enforces integer-kobo accuracy. |
 | **Plum** | Rounds up spare change and automates small savings; not built for splitting an entire salary. | PaySplit automates **whole-payroll allocation** — the full paycheck, not the leftovers. |
 
-**Where PaySplit stands today:** the pay cycle is triggered manually via the dashboard's *Simulate Pay Cycle* flow, backed by a **graceful Paystack fallback** that keeps demos and local development fully functional on starter-tier accounts. This is a deliberate MVP boundary, not a limitation of the architecture.
+**Where PaySplit stands today:** the pay cycle is triggered manually via the dashboard's *Simulate Pay Cycle* flow, backed by a **graceful HePaid sandbox fallback** that keeps demos and local development fully functional. This is a deliberate MVP boundary, not a limitation of the architecture.
 
 **Where PaySplit is headed** (detailed in the [Roadmap](#roadmap--future-features)):
 
@@ -506,7 +507,7 @@ PaySplit was built using a **Director + OpenCode** agentic workflow. The human *
 - **Review Agent** — reviews financial logic and security-critical changes before they land.
 - **Write Agent** — maintains documentation after milestones.
 
-Strict architectural guidelines for every agent are documented in [`AGENT.md`](./AGENT.md) — covering Server/Client boundaries, the Prisma singleton, kobo-only money math, atomic transactions, and graceful Paystack fallbacks. The original swarm directives live in [`AGENTS.md`](./AGENTS.md), and tool rationale in [`TOOLS.md`](./TOOLS.md).
+Strict architectural guidelines for every agent are documented in [`AGENT.md`](./AGENT.md) — covering Server/Client boundaries, the Prisma singleton, kobo-only money math, atomic transactions, and graceful payment-provider fallbacks. The original swarm directives live in [`AGENTS.md`](./AGENTS.md), and tool rationale in [`TOOLS.md`](./TOOLS.md).
 
 ---
 
