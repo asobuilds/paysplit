@@ -2,12 +2,13 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { PiggyBank, Plus } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -25,7 +26,7 @@ const initialState = {
 };
 
 const fieldClass =
-  "w-full border-white/10 bg-white/5 text-white placeholder:text-gray-500 focus-visible:ring-emerald-400/30";
+  "h-auto w-full rounded-lg border border-white/10 bg-[#09090b] px-4 py-3 text-white placeholder:text-gray-500 focus:border-[#33A7F5] focus:outline-none focus:ring-1 focus:ring-[#33A7F5] focus:ring-offset-0 focus-visible:border-[#33A7F5] focus-visible:ring-1 focus-visible:ring-[#33A7F5] focus-visible:ring-offset-0";
 
 export function CreateGoalModal() {
   const router = useRouter();
@@ -97,18 +98,28 @@ export function CreateGoalModal() {
           New Goal
         </Button>
       </DialogTrigger>
-      <DialogContent className="mx-auto max-h-[90vh] w-full max-w-md overflow-y-auto border-white/10 bg-[#121212] p-4 text-white shadow-2xl sm:p-6">
-        <DialogHeader>
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-300">
-            <PiggyBank className="h-5 w-5" />
-          </span>
-          <DialogTitle className="text-white">New Wallet</DialogTitle>
-          <DialogDescription className="text-gray-400">
-            Set a target amount and a deadline.
-          </DialogDescription>
+      <DialogContent className="mx-auto max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-white/10 bg-[#121212] p-6 text-white shadow-2xl sm:rounded-2xl [&>button]:hidden">
+        <DialogHeader className="flex-row items-start justify-between gap-4 space-y-0 text-left">
+          <div className="space-y-1">
+            <DialogTitle className="text-lg font-semibold text-white">
+              Create New Wallet
+            </DialogTitle>
+            <DialogDescription className="text-sm text-gray-400">
+              Set a target amount and a deadline.
+            </DialogDescription>
+          </div>
+          <DialogClose asChild>
+            <button
+              type="button"
+              aria-label="Close"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-gray-400 transition-colors hover:bg-white/10 hover:text-white"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </DialogClose>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4 pb-8 mb-8">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="goalName" className="text-gray-300">
               Goal Name
@@ -159,7 +170,7 @@ export function CreateGoalModal() {
             <Button
               type="submit"
               disabled={loading}
-              className="w-full bg-gradient-to-r from-emerald-600 to-teal-500 text-white shadow-[0_0_24px_rgba(16,185,129,0.4)] transition-all hover:from-emerald-500 hover:to-teal-400 disabled:shadow-none sm:w-auto"
+              className="w-full bg-[#33A7F5] text-white transition-colors hover:bg-[#33A7F5]/90 disabled:opacity-60 sm:w-auto"
             >
               {loading ? "Creating..." : "Create Goal"}
             </Button>
