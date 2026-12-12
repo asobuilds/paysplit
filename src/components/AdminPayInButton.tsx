@@ -17,7 +17,7 @@ export function AdminPayInButton({ userId }: AdminPayInButtonProps) {
     setLoading(true);
 
     try {
-      const res = await fetch("/api/admin/pay-in", {
+      const res = await fetch("/api/admin/payin", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -27,11 +27,11 @@ export function AdminPayInButton({ userId }: AdminPayInButtonProps) {
       const data = await res.json().catch(() => null);
 
       if (!res.ok) {
-        toast.error(data?.error ?? "Failed to trigger test pay-in.");
+        toast.error(data?.error ?? "Failed to trigger pay-in.");
         return;
       }
 
-      toast.success("Test pay-in triggered.");
+      toast.success("Pay-in triggered.");
       router.refresh();
     } catch {
       toast.error("An unexpected error occurred.");
@@ -52,7 +52,7 @@ export function AdminPayInButton({ userId }: AdminPayInButtonProps) {
       ) : (
         <Zap className="h-3.5 w-3.5" />
       )}
-      Trigger Test Pay-in
+      Trigger Pay-in
     </button>
   );
 }

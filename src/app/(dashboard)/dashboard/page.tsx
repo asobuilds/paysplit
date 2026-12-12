@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { Sparkles, TrendingUp, Wallet, Zap, ExternalLink } from "lucide-react";
+import { Sparkles, TrendingUp, Wallet, Zap, ExternalLink, Check } from "lucide-react";
 
 import { PayCycleTable } from "@/components/PayCycleTable";
 import { SimulatePayCycleForm } from "@/components/SimulatePayCycleForm";
@@ -125,6 +125,8 @@ export default async function DashboardPage({
     totalCycleCount,
     routedAggregate,
     rulesRaw,
+    goalCount,
+    ruleCount,
     user,
   ] = await Promise.all([
     prisma.payCycle
@@ -157,6 +159,8 @@ export default async function DashboardPage({
         orderBy: [{ priority: "asc" }, { createdAt: "asc" }],
       })
       .catch(() => []),
+    prisma.goal.count({ where: { userId } }).catch(() => 0),
+    prisma.rule.count({ where: { userId } }).catch(() => 0),
     prisma.user
       .findUnique({
         where: { id: userId },
@@ -207,6 +211,14 @@ export default async function DashboardPage({
     expectedSalaryDate <= 31
       ? formatOrdinal(expectedSalaryDate)
       : null;
+
+  const setupSteps = [
+    { label: "Account Created", done: true },
+    { label: "KYC Verified", done: isKycVerified },
+    { label: "Wallet Created", done: (goalCount ?? 0) > 0 },
+    { label: "Split Rule Created", done: (ruleCount ?? 0) > 0 },
+  ];
+  const completedSteps = setupSteps.filter((step) => step.done).length;
 
   // Stats reflect the FULL history, not just the current page. Defensive
   // access so a partial/failed aggregate can never produce `NaN`.
@@ -383,6 +395,41 @@ export default async function DashboardPage({
       {/* 3. Form section: solid dark */}
       <div className="relative z-10 w-full bg-[#09090b] py-24 px-4 md:px-8">
         <div className="max-w-2xl mx-auto">
+          <GlassCard className="mb-6 rounded-2xl border border-white/10 bg-white/5 p-6">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-base font-semibold text-white">
+                Setup Checklist
+              </h2>
+              <span className="text-xs font-medium text-gray-400">
+                {completedSteps}/{setupSteps.length} complete
+              </span>
+            </div>
+            <ul className="space-y-3">
+              {setupSteps.map((step) => (
+                <li key={step.label} className="flex items-center gap-3 text-sm">
+                  <span
+                    className={cn(
+                      "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border",
+                      step.done
+                        ? "border-emerald-400/40 bg-emerald-400/20 text-emerald-300"
+                        : "border-white/15 bg-white/5 text-gray-500"
+                    )}
+                  >
+                    {step.done ? (
+                      <Check className="h-3 w-3" />
+                    ) : (
+                      <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                    )}
+                  </span>
+                  <span
+                    className={step.done ? "text-gray-200" : "text-gray-400"}
+                  >
+                    {step.label}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </GlassCard>
           {!isKycVerified && (
             <div
               role="alert"
