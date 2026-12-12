@@ -5,6 +5,6 @@ export default defineConfig({
   schema: 'prisma/schema.prisma',
   migrations: { path: 'prisma/migrations' },
   datasource: {
-    url: env('DATABASE_URL'),  // Prisma CLI uses this URL for migrations
+    url: env('DATABASE_URL'),
   },
 });

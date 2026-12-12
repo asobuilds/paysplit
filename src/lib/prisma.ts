@@ -1,37 +1,37 @@
 import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { Pool, type PoolConfig } from 'pg';
+import type { PoolConfig } from 'pg';
 
-// Reuse a single underlying pool + adapter across serverless invocations.
-// Vercel re-imports this module per cold start; without globalThis caching,
-// each start would build a brand-new `pg.Pool` and exhaust the Aiven
-// connection pool (Prisma P2037).
+// Reuse a single adapter + client across serverless invocations. Vercel
+// re-imports this module per cold start; without globalThis caching, each
+// start would build a brand-new pool and exhaust the Aiven connection pool
+// (Prisma P2037).
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
-  prismaPool: Pool | undefined;
   prismaAdapter: PrismaPg | undefined;
 };
 
-function buildPool(): Pool {
+function buildAdapter(): PrismaPg {
   const poolConfig: PoolConfig = {
-    connectionString: process.env.DATABASE_URL,
+    connectionString: process.env.DATABASE_URL!,
+    // Aiven presents a self-signed certificate chain that Node does not trust
+    // by default. Bypass verification here (the raw pg script does the same).
     ssl: { rejectUnauthorized: false },
   };
 
-  if (process.env.NODE_ENV === 'production' && process.env.DATABASE_URL?.includes('aivencloud')) {
-    // Aiven on Vercel: a single, TLS-verified, capped connection per runtime.
+  if (
+    process.env.NODE_ENV === 'production' &&
+    process.env.DATABASE_URL?.includes('aivencloud')
+  ) {
+    // Aiven on Vercel: a single, capped connection per runtime.
     poolConfig.max = Number(process.env.PG_POOL_MAX ?? 1);
   }
 
-  return new Pool(poolConfig);
-}
-
-if (!globalForPrisma.prismaPool) {
-  globalForPrisma.prismaPool = buildPool();
+  return new PrismaPg(poolConfig);
 }
 
 if (!globalForPrisma.prismaAdapter) {
-  globalForPrisma.prismaAdapter = new PrismaPg(globalForPrisma.prismaPool);
+  globalForPrisma.prismaAdapter = buildAdapter();
 }
 
 if (!globalForPrisma.prisma) {
