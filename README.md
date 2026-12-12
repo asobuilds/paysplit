@@ -75,8 +75,17 @@ Most people don't fail to earn — they fail to allocate. PaySplit turns salary 
 
 - Trigger a salary split from the dashboard or automatically via **Vercel Cron**.
 - Rules execute in priority order inside a Prisma `$transaction` for atomicity.
-- **Mock Paystack API** with graceful fallback for Paystack starter-tier accounts, so demos and local development always work.
+- **KYC is mandatory before executing payouts** — the Execute Pay Cycle action is disabled and the pay cycle is blocked until the user's `kycStatus` is `VERIFIED`.
+- **Paystack transfers** with graceful fallback for Paystack starter-tier accounts, so demos and local development always work.
 - Every cycle and split outcome is recorded for history and reconciliation.
+- An **email receipt** (ZeptoMail) is sent after each pay cycle.
+
+### KYC Verification (Bytid)
+
+- **Real BVN verification** through the **Bytid** API (`src/lib/bytid.ts`) using a **free sandbox**.
+- Users start as `UNVERIFIED`; payouts are gated on `VERIFIED`.
+- The dashboard shows a prominent warning banner with a **Verify Now** action until KYC is complete.
+- Sandbox testing uses the BVN `22212345678`.
 
 ### Savings Goals
 
@@ -84,7 +93,7 @@ Most people don't fail to earn — they fail to allocate. PaySplit turns salary 
 - Contribute toward a goal over time with progress tracking and a live progress bar.
 - **No overfunding** — contributions are clamped to the target amount.
 - Full CRUD: create, view, edit, delete, and contribute.
-- Mock transfer reference returned for each contribution.
+- A transfer reference is returned for each contribution.
 
 ### Dashboard & Analytics
 
@@ -127,6 +136,8 @@ Most people don't fail to earn — they fail to allocate. PaySplit turns salary 
 | **Auth** | Stateless JWT via `jose`, stored in an HttpOnly cookie |
 | **Validation** | Zod |
 | **Payments** | Paystack (sandbox + starter-tier fallback) |
+| **KYC** | Bytid (real BVN verification, free sandbox) |
+| **Email** | ZeptoMail (SMTP) |
 | **Testing** | Vitest |
 | **Deployment** | Vercel (+ Vercel Cron) |
 
@@ -196,6 +207,9 @@ paysplit/
 │       ├── auth.ts            # Session + password helpers
 │       ├── prisma.ts          # Prisma singleton
 │       ├── paystack.ts        # Paystack transfers + fallback
+│       ├── hepaid.ts          # HePaid transfer service
+│       ├── bytid.ts           # Bytid BVN verification (KYC)
+│       ├── email.ts           # ZeptoMail receipt emails
 │       ├── split-engine.ts    # Pure split calculation
 │       └── export-csv.ts      # CSV export helper
 ├── .env.example
@@ -214,7 +228,8 @@ paysplit/
 - Node.js 20+
 - npm
 - A PostgreSQL database (Aiven or any Postgres-compatible host)
-- Paystack keys (optional — the app falls back to mock transfers)
+- Paystack keys (optional — the app falls back to simulated transfers)
+- Bytid API key (required for real BVN verification; a free sandbox is available)
 
 ### Installation
 
@@ -228,7 +243,8 @@ npm install
 
 ```bash
 cp .env.example .env
-# edit .env with your DATABASE_URL, JWT_SECRET, and Paystack keys
+# edit .env with your DATABASE_URL, JWT_SECRET, Paystack/HePaid keys,
+# Bytid credentials, and SMTP settings
 ```
 
 ### Set up the database
@@ -263,6 +279,14 @@ npm run start
 | `JWT_SECRET` | Yes | Secret used to sign/verify session JWTs. Use a long random value in production. |
 | `PAYSTACK_SECRET_KEY` | Optional | Paystack secret key. When absent, transfers are simulated. |
 | `PAYSTACK_PUBLIC_KEY` | Optional | Paystack public key. |
+| `HEPAID_SECRET_KEY` | Optional | HePaid secret key for transfer sandbox. |
+| `BYTID_API_KEY` | Yes (for KYC) | Bytid API key for BVN verification. |
+| `BYTID_BASE_URL` | Optional | Bytid base URL (defaults to `https://api.bytid.com`). |
+| `SMTP_HOST` | Optional | ZeptoMail SMTP host (`smtp.zeptomail.com`). |
+| `SMTP_PORT` | Optional | ZeptoMail SMTP port (`465`). |
+| `SMTP_USER` | Optional | SMTP username (`emailapikey`). |
+| `SMTP_PASS` | Optional | ZeptoMail SMTP password/token. |
+| `SMTP_FROM` | Optional | From address for receipt emails. |
 | `NEXT_PUBLIC_APP_URL` | Yes | Public base URL (e.g. `http://localhost:3000`). |
 | `CRON_SECRET` | Optional | Shared secret required by the pay-cycle cron endpoint. |
 
@@ -278,6 +302,20 @@ JWT_SECRET="replace-with-a-long-random-secret"
 # Paystack
 PAYSTACK_SECRET_KEY="sk_test_..."
 PAYSTACK_PUBLIC_KEY="pk_test_..."
+
+# HePaid (payment sandbox)
+HEPAID_SECRET_KEY="hp_test_sk_..."
+
+# Bytid (BVN verification / KYC)
+BYTID_API_KEY="uvk_test_..."
+BYTID_BASE_URL="https://api.bytid.com"
+
+# ZeptoMail (SMTP)
+SMTP_HOST="smtp.zeptomail.com"
+SMTP_PORT="465"
+SMTP_USER="emailapikey"
+SMTP_PASS="..."
+SMTP_FROM="no-reply@example.com"
 
 # App
 NEXT_PUBLIC_APP_URL="http://localhost:3000"
@@ -348,13 +386,14 @@ PaySplit is designed to feel like a premium fintech product, not a CRUD dashboar
 - **Session auth.** JWTs signed with `jose` (HS256) and stored in an HttpOnly cookie named `paysplit_session`. `getSession()` verifies on every protected server route.
 - **User scoping.** Every rule/goal query is filtered by `userId`; users can only read or mutate their own data.
 - **Webhook safety.** Paystack webhooks must validate signatures before acting.
+- **KYC gating.** Payouts require `kycStatus === "VERIFIED"`; BVN checks go through Bytid (`src/lib/bytid.ts`) and are never mocked.
 - **Graceful failures.** Prisma errors are mapped to clean client messages; raw database errors never leak.
 
 ---
 
 ## Testing
 
-The suite runs with **Vitest** (`npm run test`) and currently reports **43 passing tests across 5 files** covering the rules engine, API routes, CSV export, and authentication:
+The suite runs with **Vitest** (`npm run test`) and currently reports **47 passing tests across 6 files** covering the rules engine, API routes, CSV export, authentication, and BVN verification:
 
 | Suite | File | Tests |
 |-------|------|------:|
@@ -363,7 +402,8 @@ The suite runs with **Vitest** (`npm run test`) and currently reports **43 passi
 | **Rules API** | `src/app/api/rules/route.test.ts` | 9 |
 | **CSV Export** | `src/lib/export-csv.test.ts` | 8 |
 | **Auth/JWT** | `src/lib/auth.test.ts` | 7 |
-| **Total** | **5 files** | **43** |
+| **Bytid KYC** | `src/lib/bytid.test.ts` | 4 |
+| **Total** | **6 files** | **47** |
 
 The split engine is a pure function tested for percentage and fixed rules, priority ordering, the priority waterfall, over-budget capping, hybrid rules, and zero/negative edge cases. API tests assert session guards, Zod validation, user scoping, and Prisma error handling. A manual QA pass is documented in [`TESTING.md`](./TESTING.md).
 
@@ -380,6 +420,7 @@ The split engine is a pure function tested for percentage and fixed rules, prior
 | `npm run typecheck` | Type-check without emitting |
 | `npm run test` | Run the Vitest suite |
 | `npm run test:paystack` | Exercise the Paystack integration |
+| `npx tsx scripts/test-paystack.ts` | Run the Paystack integration script manually |
 | `npm run db:generate` | Generate the Prisma client |
 | `npm run db:push` | Push the Prisma schema to the database |
 | `npm run db:format` | Format `schema.prisma` |

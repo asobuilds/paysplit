@@ -58,6 +58,19 @@ The Paystack service lives in `src/lib/paystack.ts` and never blocks the demo fl
 
 ---
 
+## Bytid (Real BVN Verification for KYC)
+
+**Why Bytid?** KYC is mandatory before PaySplit executes any payout, and BVN verification is the core of it. Bytid gives us real identity verification through a **free sandbox**, so we can exercise the true API contract without production credentials.
+
+- **Real BVN checks** via `POST /identity/bvn` with `{ id_number }` and Bearer auth.
+- **Free sandbox** with test identities (for example the sandbox BVN `22212345678`), so development and demos use the real integration instead of mocks.
+- **Naira-first identity** data aligned with Nigerian banking requirements.
+- **Graceful failure** — network/API errors return `{ success: false, message }` instead of throwing, so a KYC outage never crashes a request.
+
+The Bytid service lives in `src/lib/bytid.ts`. KYC responses are never mocked: tests use the sandbox BVN, and every payout path is gated on a `VERIFIED` KYC status.
+
+---
+
 ## Simulated AI (Heuristics) over a Real OpenAI API
 
 The MVP ships a **simulated AI Financial Advisor** backed by deterministic heuristics (a 50/30/20 income split) rather than a live OpenAI integration. For this phase, that was the right trade-off:
@@ -96,6 +109,8 @@ The assistant is intentionally structured so the heuristic can later be swapped 
 | Auth | `jose` v6 + HttpOnly cookies | Lightweight, secure, edge-compatible |
 | Validation | Zod | Safe, explicit API boundaries |
 | Payments | Paystack API | African payouts, kobo precision, demo fallback |
+| KYC | Bytid API | Real BVN verification via a free sandbox |
+| Email | ZeptoMail (SMTP) | Transactional pay-cycle receipts |
 | Money math | Pure split engine | 100% testable, integer kobo, no drift |
 | Deployment | Vercel + Cron | Monthly automatic pay-cycle execution |
 
@@ -105,7 +120,7 @@ The assistant is intentionally structured so the heuristic can later be swapped 
 
 `src/lib/split-engine.ts` is a **pure function**: given `grossSalaryKobo` and rules, it returns split amounts. This guarantees:
 
-- **100% test coverage** across percentage, fixed, and priority-waterfall scenarios — part of the **43 passing tests across 5 files** covering the rules engine, API routes, CSV export, and authentication.
+- **100% test coverage** across percentage, fixed, and priority-waterfall scenarios — part of the **47 passing tests across 6 files** covering the rules engine, API routes, CSV export, authentication, and BVN verification.
 - **No floating-point drift** — all amounts are integer kobo using safe division.
 - **Isolation** — unit-testable without a database or network.
 - **Reuse** — the same engine powers both the real-time dashboard preview and pay-cycle execution.

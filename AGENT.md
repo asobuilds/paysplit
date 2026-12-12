@@ -102,6 +102,14 @@ if (
 
 The fallback lives in `src/lib/paystack.ts`. When `PAYSTACK_SECRET_KEY` is absent, transfers are also simulated. Do not "fix" this behavior by failing the request — it is intentional and required for demo reliability.
 
+### KYC Verification (Strict Rule)
+
+**KYC verification must use the Bytid API (`src/lib/bytid.ts`). Never mock KYC responses; use the sandbox BVN `22212345678` for testing.**
+
+- Call `verifyBVN(bvn)` from `src/lib/bytid.ts`; do not stub or fake identity results in application code.
+- Payouts are gated on `kycStatus === "VERIFIED"`; do not bypass this check.
+- For tests and local development, use the Bytid sandbox BVN `22212345678`.
+
 ---
 
 ## 6. Database URL (Aiven on Vercel)
@@ -122,7 +130,7 @@ DATABASE_URL="postgresql://user:password@host:port/dbname?sslmode=no-verify&conn
 
 - **Money is integer kobo.** Never use floats for money. Convert at the UI boundary (`value * 100`) and store integers.
 - **Atomic execution.** Split execution must run inside Prisma `$transaction`.
-- **Pure engine.** `src/lib/split-engine.ts` stays a pure function with 100% test coverage. Do not add I/O to it. The suite currently has **43 passing tests across 5 files** covering the rules engine, API routes, CSV export, and authentication — keep it green (`npm run test`).
+- **Pure engine.** `src/lib/split-engine.ts` stays a pure function with 100% test coverage. Do not add I/O to it. The suite currently has **47 passing tests across 6 files** covering the rules engine, API routes, CSV export, authentication, and BVN verification — keep it green (`npm run test`).
 - **No overfunding.** Clamp goal contributions to `targetAmount`.
 - **Cascading deletes.** Relational cleanup relies on `onDelete: Cascade` (and `SetNull` where appropriate). Do not reintroduce orphaned foreign keys.
 
