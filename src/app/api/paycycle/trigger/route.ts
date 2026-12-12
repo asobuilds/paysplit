@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod"
 import { prisma } from "@/lib/prisma";
 import { calculateSplits } from "@/lib/split-engine";
-import { initiateTransfer } from "@/lib/paystack";
+import { initiateHePaidTransfer } from "@/lib/hepaid";
+import { sendPayCycleReceipt } from "@/lib/email";
 import { getSession } from "@/lib/auth";
 
 export async function POST(req: NextRequest) {
@@ -93,6 +94,8 @@ export async function POST(req: NextRequest) {
       },
     });
 
+    const ruleById = new Map(unlockedRules.map((rule) => [rule.id, rule]));
+
     type SplitRecordResult = {
       ruleId: string;
       payCycleId: string;
@@ -117,28 +120,35 @@ export async function POST(req: NextRequest) {
           };
         }
 
-        // External destination: mock Paystack transfer.
-        const recipientCode = `RCP_mock_${split.ruleId}`;
-        console.log("[PayCycle] Initiating transfer:", {
+        // External destination: HePaid transfer to the rule's bank account.
+        const rule = ruleById.get(split.ruleId);
+        const accountNumber = rule?.destinationAccount ?? "0000000000";
+        const bankCode = rule?.destinationBank ?? "000";
+
+        console.log("[PayCycle] Initiating HePaid transfer:", {
           ruleId: split.ruleId,
           amount: split.amount,
-          recipientCode,
-          reason: `PaySplit transfer for ${split.destinationName}`,
+          accountNumber,
+          bankCode,
         });
-        const paystackResponse = await initiateTransfer(
+        const hepaidResponse = await initiateHePaidTransfer(
           split.amount,
-          recipientCode,
-          `PaySplit transfer for ${split.destinationName}`
+          accountNumber,
+          bankCode,
+          {
+            bankName: rule?.destinationBank,
+            narration: `PaySplit transfer for ${split.destinationName}`,
+          }
         );
 
-        console.log("[PayCycle] Paystack response:", {
+        console.log("[PayCycle] HePaid response:", {
           ruleId: split.ruleId,
-          status: paystackResponse.status,
-          message: paystackResponse.message,
-          reference: paystackResponse.data?.reference,
+          status: hepaidResponse.status,
+          message: hepaidResponse.message,
+          reference: hepaidResponse.data?.reference,
         });
 
-        const status: "COMPLETED" | "FAILED" = paystackResponse.status
+        const status: "COMPLETED" | "FAILED" = hepaidResponse.status
           ? "COMPLETED"
           : "FAILED";
 
@@ -147,7 +157,7 @@ export async function POST(req: NextRequest) {
           payCycleId: payCycle.id,
           amount: split.amount,
           status,
-          paystackReference: paystackResponse.data?.reference ?? null,
+          paystackReference: hepaidResponse.data?.reference ?? null,
         };
       })
     );
@@ -187,6 +197,26 @@ export async function POST(req: NextRequest) {
         include: { splits: true },
       });
     });
+
+    // Send the receipt after the pay cycle is persisted. Email failures must
+    // never fail the pay cycle, so sendPayCycleReceipt resolves to a boolean
+    // instead of throwing.
+    const user = await prisma.user
+      .findUnique({ where: { id: userId }, select: { email: true } })
+      .catch(() => null);
+
+    if (user?.email) {
+      await sendPayCycleReceipt(
+        user.email,
+        grossAmountKobo as number,
+        splitResults.map((split) => ({
+          destinationName:
+            ruleById.get(split.ruleId)?.destinationName ?? "Destination",
+          amount: split.amount,
+          status: split.status,
+        }))
+      );
+    }
 
     return NextResponse.json(result, { status: 200 });
   } catch (error) {

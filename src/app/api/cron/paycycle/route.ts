@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { initiateTransfer } from "@/lib/paystack";
+import { initiateHePaidTransfer } from "@/lib/hepaid";
 import { calculateSplits } from "@/lib/split-engine";
 
 const CRON_SECRET = process.env.CRON_SECRET;
@@ -130,15 +130,19 @@ export async function POST(req: NextRequest) {
               };
             }
 
-            // External destination: real or mock Paystack transfer.
-            const recipientCode = `RCP_cron_${split.ruleId}`;
-            const paystackResponse = await initiateTransfer(
+            // External destination: HePaid transfer to the rule's bank account.
+            const rule = unlockedRules.find((r) => r.id === split.ruleId);
+            const hepaidResponse = await initiateHePaidTransfer(
               split.amount,
-              recipientCode,
-              `PaySplit cron transfer for ${split.destinationName}`
+              rule?.destinationAccount ?? "0000000000",
+              rule?.destinationBank ?? "000",
+              {
+                bankName: rule?.destinationBank,
+                narration: `PaySplit cron transfer for ${split.destinationName}`,
+              }
             );
 
-            const status: "COMPLETED" | "FAILED" = paystackResponse.status
+            const status: "COMPLETED" | "FAILED" = hepaidResponse.status
               ? "COMPLETED"
               : "FAILED";
 
@@ -147,7 +151,7 @@ export async function POST(req: NextRequest) {
               payCycleId: payCycle.id,
               amount: split.amount,
               status,
-              paystackReference: paystackResponse.data?.reference ?? null,
+              paystackReference: hepaidResponse.data?.reference ?? null,
             };
           })
         );
