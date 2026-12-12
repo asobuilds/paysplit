@@ -37,7 +37,7 @@ const baseLinks = [
   { href: "/savings", label: "Wallets", icon: Wallet },
   { href: "/beneficiaries", label: "Beneficiaries", icon: Users },
   { href: "/rules", label: "Split Rules", icon: Zap },
-  { href: "/dashboard#history", label: "Transactions", icon: Receipt },
+  { href: "/transactions", label: "Transactions", icon: Receipt },
   { href: "/me", label: "Profile", icon: User },
 ];
 
