@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
-import { DashboardNav } from "@/components/DashboardNav";
+import { Sidebar } from "@/components/Sidebar";
 import { AIAssistant } from "@/components/AIAssistant";
 
 export const metadata = {
@@ -25,22 +25,24 @@ export default async function DashboardLayout({
   const user = await prisma.user
     .findUnique({
       where: { id: session.userId },
-      select: { name: true, avatarUrl: true },
+      select: { name: true, email: true, avatarUrl: true, role: true },
     })
     .catch(() => null);
 
   const navUser = {
     name: user?.name ?? "",
+    email: user?.email ?? "",
     avatarUrl: user?.avatarUrl ?? "",
+    role: user?.role ?? "USER",
   };
 
   return (
     <div className="dark min-h-screen flex flex-col bg-[#09090b] font-sans text-white">
-      <DashboardNav user={navUser} />
+      <Sidebar user={navUser} />
 
-      <main className="relative flex-1 w-full pt-16">{children}</main>
+      <main className="relative flex-1 w-full pt-16 md:pt-0 md:pl-64">{children}</main>
 
-      <footer className="relative border-t border-white/5 bg-[#111115] px-6 py-12">
+      <footer className="relative border-t border-white/5 bg-[#111115] px-6 py-12 md:pl-64">
         <div className="mx-auto flex max-w-6xl flex-col items-center gap-3 text-center">
           <Link
             href="/"
