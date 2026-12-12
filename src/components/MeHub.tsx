@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { PasswordInput } from "@/components/PasswordInput";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -414,9 +415,8 @@ export function MeHub({ user, rules, goals, userId }: MeHubProps) {
             <form onSubmit={handlePasswordSubmit} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="me-current-pw" className={labelClass}>Current Password</Label>
-                <Input
+                <PasswordInput
                   id="me-current-pw"
-                  type="password"
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   autoComplete="current-password"
@@ -426,9 +426,8 @@ export function MeHub({ user, rules, goals, userId }: MeHubProps) {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="me-new-pw" className={labelClass}>New Password</Label>
-                <Input
+                <PasswordInput
                   id="me-new-pw"
-                  type="password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   autoComplete="new-password"
