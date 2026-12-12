@@ -1,10 +1,14 @@
 import { Bytid } from '@uverifyng/node';
 
-const bytid = new Bytid({
-  apiKey: process.env.BYTID_API_KEY!,
-});
-
 export async function verifyBVN(bvn: string, firstName?: string, lastName?: string) {
+  const apiKey = process.env.BYTID_API_KEY;
+
+  if (!apiKey) {
+    return { success: false, message: 'KYC provider is not configured.' };
+  }
+
+  const bytid = new Bytid({ apiKey });
+
   try {
     const response = await bytid.identity.bvn({
       id_number: bvn,
