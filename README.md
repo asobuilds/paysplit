@@ -53,7 +53,7 @@ Most people don't fail to earn — they fail to allocate. PaySplit turns salary 
 
 - **JWT authentication** with stateless sessions signed via `jose` (HS256).
 - **HttpOnly cookies** (`paysplit_session`) — tokens are never readable by client JavaScript.
-- **Password visibility toggles** on login and signup for faster, less error-prone entry.
+- **UX polish** including password visibility toggles on all auth forms.
 - Registration, login, logout, email verification, and forgot-password flows.
 - Route-level guards: protected server pages redirect to `/login`; API routes return `401`.
 
@@ -64,6 +64,11 @@ Most people don't fail to earn — they fail to allocate. PaySplit turns salary 
 - Priority ordering so higher-priority destinations are funded first.
 - **Active/inactive toggles** to pause a rule without deleting it.
 - Full CRUD: create, view, edit, and delete rules — all scoped to the signed-in user.
+
+### Beneficiaries
+
+- Full CRUD for Beneficiaries including delete functionality with confirmation.
+- Delete actions are user-scoped and backed by a session-guarded API route.
 
 ### Real-Time Split Preview
 
@@ -393,7 +398,7 @@ PaySplit is designed to feel like a premium fintech product, not a CRUD dashboar
 
 ## Testing
 
-The suite runs with **Vitest** (`npm run test`) and currently reports **47 passing tests across 6 files** covering the rules engine, API routes, CSV export, authentication, and BVN verification:
+The suite runs with **Vitest** (`npm run test`) and currently reports **54 passing tests across 8 files** covering the rules engine, API routes, CSV export, authentication, BVN verification, beneficiary deletion, and the password input component:
 
 | Suite | File | Tests |
 |-------|------|------:|
@@ -403,9 +408,11 @@ The suite runs with **Vitest** (`npm run test`) and currently reports **47 passi
 | **CSV Export** | `src/lib/export-csv.test.ts` | 8 |
 | **Auth/JWT** | `src/lib/auth.test.ts` | 7 |
 | **Bytid KYC** | `src/lib/bytid.test.ts` | 4 |
-| **Total** | **6 files** | **47** |
+| **Beneficiaries API** | `src/app/api/beneficiaries/[id]/route.test.ts` | 4 |
+| **PasswordInput** | `src/components/PasswordInput.test.tsx` | 3 |
+| **Total** | **8 files** | **54** |
 
-The split engine is a pure function tested for percentage and fixed rules, priority ordering, the priority waterfall, over-budget capping, hybrid rules, and zero/negative edge cases. API tests assert session guards, Zod validation, user scoping, and Prisma error handling. A manual QA pass is documented in [`TESTING.md`](./TESTING.md).
+The split engine is a pure function tested for percentage and fixed rules, priority ordering, the priority waterfall, over-budget capping, hybrid rules, and zero/negative edge cases. API tests assert session guards, Zod validation, user scoping, and Prisma error handling. Component tests use `@testing-library/react` with `jsdom`, and API route tests mock `getSession` and `prisma` so they never touch the real database. A manual QA pass is documented in [`TESTING.md`](./TESTING.md).
 
 ---
 

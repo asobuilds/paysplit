@@ -116,11 +116,18 @@ The assistant is intentionally structured so the heuristic can later be swapped 
 
 ---
 
+## Feature Coverage
+
+- Full CRUD for Beneficiaries including delete functionality with confirmation.
+- UX polish including password visibility toggles on all auth forms.
+
+---
+
 ## Pure Rules Engine
 
 `src/lib/split-engine.ts` is a **pure function**: given `grossSalaryKobo` and rules, it returns split amounts. This guarantees:
 
-- **100% test coverage** across percentage, fixed, and priority-waterfall scenarios — part of the **47 passing tests across 6 files** covering the rules engine, API routes, CSV export, authentication, and BVN verification.
+- **100% test coverage** across percentage, fixed, and priority-waterfall scenarios — part of the **54 passing tests across 8 files** covering the rules engine, API routes, CSV export, authentication, BVN verification, beneficiary deletion, and the password input component.
 - **No floating-point drift** — all amounts are integer kobo using safe division.
 - **Isolation** — unit-testable without a database or network.
 - **Reuse** — the same engine powers both the real-time dashboard preview and pay-cycle execution.

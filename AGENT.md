@@ -130,7 +130,7 @@ DATABASE_URL="postgresql://user:password@host:port/dbname?sslmode=no-verify&conn
 
 - **Money is integer kobo.** Never use floats for money. Convert at the UI boundary (`value * 100`) and store integers.
 - **Atomic execution.** Split execution must run inside Prisma `$transaction`.
-- **Pure engine.** `src/lib/split-engine.ts` stays a pure function with 100% test coverage. Do not add I/O to it. The suite currently has **47 passing tests across 6 files** covering the rules engine, API routes, CSV export, authentication, and BVN verification — keep it green (`npm run test`).
+- **Pure engine.** `src/lib/split-engine.ts` stays a pure function with 100% test coverage. Do not add I/O to it. The suite currently has **54 passing tests across 8 files** covering the rules engine, API routes, CSV export, authentication, BVN verification, beneficiary deletion, and the password input component — keep it green (`npm run test`).
 - **No overfunding.** Clamp goal contributions to `targetAmount`.
 - **Cascading deletes.** Relational cleanup relies on `onDelete: Cascade` (and `SetNull` where appropriate). Do not reintroduce orphaned foreign keys.
 
@@ -192,3 +192,10 @@ Before handing work back:
 7. Prisma errors are mapped to clean messages; Zod validates input.
 8. Paystack "Starter Business" errors simulate success and log the real error — never a client `500`.
 9. UI changes respect the card, background, and gradient conventions above.
+
+---
+
+## 12. Testing
+
+- Component tests use `@testing-library/react` with `jsdom`.
+- API route tests must mock `getSession` and `prisma` to avoid hitting the real database.
