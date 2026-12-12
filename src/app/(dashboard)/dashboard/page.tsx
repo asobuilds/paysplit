@@ -146,7 +146,12 @@ export default async function DashboardPage({
     prisma.user
       .findUnique({
         where: { id: userId },
-        select: { name: true, avatarUrl: true, kycStatus: true },
+        select: {
+          name: true,
+          avatarUrl: true,
+          kycStatus: true,
+          collectionAccountNumber: true,
+        },
       })
       .catch(() => null),
   ]);
@@ -177,6 +182,8 @@ export default async function DashboardPage({
   const userAvatar: string = serializedUser?.avatarUrl ?? "";
   const kycStatus: string = serializedUser?.kycStatus ?? "UNVERIFIED";
   const isKycVerified = kycStatus === "VERIFIED";
+  const collectionAccountNumber: string =
+    serializedUser?.collectionAccountNumber ?? "";
 
   // Stats reflect the FULL history, not just the current page. Defensive
   // access so a partial/failed aggregate can never produce `NaN`.
@@ -361,11 +368,24 @@ export default async function DashboardPage({
                 </p>
               </div>
               <Link
-                href="/settings"
+                href="/kyc"
                 className="inline-flex shrink-0 items-center justify-center rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-black transition-colors hover:bg-amber-300"
               >
                 Verify Now
               </Link>
+            </div>
+          )}
+          {isKycVerified && collectionAccountNumber && (
+            <div className="mb-6 flex flex-col gap-2 rounded-xl border border-emerald-400/30 bg-emerald-400/10 p-4 text-emerald-200 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm font-medium">
+                Your Collection Account:{" "}
+                <span className="font-mono font-semibold text-emerald-300">
+                  {collectionAccountNumber}
+                </span>
+              </p>
+              <span className="inline-flex items-center gap-2 self-start rounded-full bg-emerald-400/20 px-3 py-1 text-xs font-semibold text-emerald-300 sm:self-auto">
+                KYC Verified
+              </span>
             </div>
           )}
           <Reveal delay={0.1}>
