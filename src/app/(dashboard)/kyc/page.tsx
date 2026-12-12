@@ -25,22 +25,11 @@ export default async function KycPage() {
   }
 
   return (
-    <div className="flex w-full min-h-screen flex-col items-center bg-[#09090b] px-4 py-16 md:px-8">
-      <div className="w-full max-w-3xl">
-        <div className="mb-8 text-center">
-          <h1 className="bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-3xl font-bold tracking-tight text-transparent md:text-4xl">
-            KYC Verification
-          </h1>
-          <p className="mx-auto mt-2 max-w-lg text-sm text-gray-400">
-            Verify your BVN through Bytid to activate payouts and get your
-            dedicated collection account.
-          </p>
-        </div>
-        <KycForm
-          initialStatus={user.kycStatus ?? "UNVERIFIED"}
-          collectionAccountNumber={user.collectionAccountNumber ?? ""}
-        />
-      </div>
+    <div className="flex min-h-screen w-full items-center justify-center bg-[#09090b] px-4 py-16">
+      <KycForm
+        initialStatus={user.kycStatus ?? "UNVERIFIED"}
+        collectionAccountNumber={user.collectionAccountNumber ?? ""}
+      />
     </div>
   );
 }
