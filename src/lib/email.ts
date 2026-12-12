@@ -22,23 +22,15 @@ function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
-function getTransport() {
-  const host = process.env.SMTP_HOST;
-  const port = Number(process.env.SMTP_PORT ?? 465);
-  const user = process.env.SMTP_USER;
-  const pass = process.env.SMTP_PASS;
-
-  if (!host || !user || !pass) {
-    return null;
-  }
-
-  return nodemailer.createTransport({
-    host,
-    port,
-    secure: port === 465,
-    auth: { user, pass },
-  });
-}
+const transporter = nodemailer.createTransport({
+  host: process.env.SMTP_HOST,
+  port: Number(process.env.SMTP_PORT),
+  secure: true, // MUST be true for port 465
+  auth: {
+    user: process.env.SMTP_USER,
+    pass: process.env.SMTP_PASS,
+  },
+});
 
 /**
  * Sends an HTML pay-cycle receipt to the user through ZeptoMail (SMTP).
@@ -54,18 +46,7 @@ export async function sendPayCycleReceipt(
     return false;
   }
 
-  const transport = getTransport();
-
-  if (!transport) {
-    console.log("[Email Mock] Receipt not sent (SMTP not configured):", {
-      email,
-      amount,
-      splits: splits.length,
-    });
-    return false;
-  }
-
-  const from = process.env.SMTP_FROM ?? "no-reply@talentnation.ai";
+  const from = process.env.SMTP_FROM;
   const safeSplits = Array.isArray(splits) ? splits : [];
   const totalAllocated = safeSplits.reduce((sum, split) => sum + split.amount, 0);
 
@@ -124,7 +105,7 @@ export async function sendPayCycleReceipt(
   </div>`;
 
   try {
-    await transport.sendMail({
+    await transporter.sendMail({
       from,
       to: email,
       subject: `Your PaySplit receipt — ${formatNaira(amount)}`,
@@ -137,7 +118,7 @@ export async function sendPayCycleReceipt(
     });
     return true;
   } catch (error) {
-    console.error("[Email] Failed to send pay-cycle receipt:", error);
+    console.error("SMTP SEND ERROR:", error);
     return false;
   }
 }
