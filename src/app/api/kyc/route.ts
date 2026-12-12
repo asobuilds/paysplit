@@ -14,6 +14,18 @@ const kycSchema = z.object({
     .regex(/^\d{11}$/, "BVN must be exactly 11 digits"),
 });
 
+// Splits a display name into first/last, falling back to the sandbox values
+// "Test" / "User" when no name is on file.
+function splitName(name?: string | null): [string, string] {
+  const trimmed = (name ?? "").trim();
+  if (!trimmed) return ["Test", "User"];
+
+  const parts = trimmed.split(/\s+/);
+  const first = parts[0];
+  const last = parts.length > 1 ? parts.slice(1).join(" ") : "User";
+  return [first, last];
+}
+
 export async function POST(request: Request) {
   let body: unknown;
 
@@ -42,7 +54,17 @@ export async function POST(request: Request) {
   const { bvn } = parsed.data;
 
   try {
-    const result = await verifyBVN(bvn);
+    // The session only carries userId, so resolve the user's name for Bytid.
+    const user = await prisma.user
+      .findUnique({
+        where: { id: userId },
+        select: { name: true },
+      })
+      .catch(() => null);
+
+    const [firstName, lastName] = splitName(user?.name);
+
+    const result = await verifyBVN(bvn, firstName, lastName);
 
     const resultStatus =
       typeof result.status === "string" ? result.status : undefined;

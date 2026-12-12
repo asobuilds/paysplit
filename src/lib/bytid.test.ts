@@ -51,19 +51,45 @@ describe("verifyBVN", () => {
     expect(url).toBe("https://api.bytid.com/identity/bvn");
     expect(init?.method).toBe("POST");
     expect(init?.headers).toMatchObject({
-      Authorization: "Bearer test_key",
+      Authorization: "test_key",
       "Content-Type": "application/json",
     });
-    expect(JSON.parse(init?.body)).toEqual({ id_number: SANDBOX_BVN });
+    expect(JSON.parse(init?.body)).toEqual({
+      id_number: SANDBOX_BVN,
+      first_name: "Test",
+      last_name: "User",
+    });
+  });
+
+  it("sends provided first and last names", async () => {
+    const fetchMock = mockFetch({ ok: true, json: { success: true } });
+
+    await verifyBVN(SANDBOX_BVN, "Ada", "Obi");
+
+    const [, init] = fetchMock.mock.calls[0];
+    expect(JSON.parse(init?.body)).toEqual({
+      id_number: SANDBOX_BVN,
+      first_name: "Ada",
+      last_name: "Obi",
+    });
   });
 
   it("returns success: false with a message on an API error", async () => {
-    mockFetch({ ok: false, status: 400, json: { success: false, message: "Invalid BVN" } });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 400,
+        statusText: "Bad Request",
+        text: async () => JSON.stringify({ message: "Invalid BVN" }),
+      })
+    );
 
     const result = await verifyBVN(SANDBOX_BVN);
 
     expect(result.success).toBe(false);
     expect(result.message).toBe("Invalid BVN");
+    expect(result.status).toBe(400);
   });
 
   it("returns success: false when the API key is missing", async () => {
