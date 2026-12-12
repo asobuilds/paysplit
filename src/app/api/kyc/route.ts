@@ -66,14 +66,9 @@ export async function POST(request: Request) {
 
     const result = await verifyBVN(bvn, firstName, lastName);
 
-    const resultStatus =
-      typeof result.status === "string" ? result.status : undefined;
-    const isVerified =
-      result.success === true || resultStatus === "verified";
-
-    if (!isVerified) {
+    if (!result.success) {
       return NextResponse.json(
-        { error: result.message ?? "BVN verification failed" },
+        { error: result.message },
         { status: 400 }
       );
     }
