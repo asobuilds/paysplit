@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Loader2, ShieldCheck } from "lucide-react";
+import { Camera, CheckCircle2, Loader2, ScanFace, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 
@@ -33,6 +33,19 @@ export function KycForm({
   const [accountNumber, setAccountNumber] = useState(collectionAccountNumber);
 
   const isVerified = status === "VERIFIED";
+
+  // Liveness check (simulated): idle -> checking (2s) -> verified.
+  const [livenessStatus, setLivenessStatus] = useState<
+    "idle" | "checking" | "verified"
+  >("idle");
+
+  function handleStartLiveness() {
+    if (livenessStatus === "checking") return;
+    setLivenessStatus("checking");
+    // Placeholder for a real webcam/liveness provider (e.g. Smile ID, AWS
+    // Rekognition): we only simulate the round-trip for now.
+    setTimeout(() => setLivenessStatus("verified"), 2000);
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -128,6 +141,65 @@ export function KycForm({
             <p className="text-xs text-gray-500">
               Sandbox testing BVN: {SANDBOX_BVN}
             </p>
+          </div>
+
+          {/* Liveness Check (simulated) */}
+          <div className="space-y-3 rounded-xl border border-white/10 bg-black/30 p-4">
+            <div className="flex items-center gap-2">
+              <ScanFace className="h-4 w-4 text-emerald-400" />
+              <h2 className="text-sm font-semibold text-white">Liveness Check</h2>
+            </div>
+
+            <div className="relative flex h-40 flex-col items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-gradient-to-b from-white/5 to-black/40 text-center">
+              {livenessStatus === "verified" ? (
+                <div className="flex flex-col items-center gap-2">
+                  <CheckCircle2 className="h-10 w-10 text-emerald-400" />
+                  <p className="text-sm font-semibold text-emerald-300">
+                    Liveness Verified ✅
+                  </p>
+                </div>
+              ) : livenessStatus === "checking" ? (
+                <div className="flex flex-col items-center gap-2">
+                  <Loader2 className="h-10 w-10 animate-spin text-emerald-400" />
+                  <p className="text-sm text-gray-300">
+                    Checking your liveness...
+                  </p>
+                </div>
+              ) : (
+                <div className="flex flex-col items-center gap-2">
+                  <Camera className="h-10 w-10 text-gray-500" />
+                  <p className="text-sm text-gray-400">
+                    Confirm you are a real person before payouts.
+                  </p>
+                </div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={handleStartLiveness}
+              disabled={livenessStatus !== "idle"}
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-emerald-400/30 bg-emerald-400/10 text-sm font-semibold text-emerald-300 transition-colors hover:bg-emerald-400/20 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {livenessStatus === "idle" && (
+                <>
+                  <ScanFace className="h-4 w-4" />
+                  <span>Start Liveness Check</span>
+                </>
+              )}
+              {livenessStatus === "checking" && (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>Checking...</span>
+                </>
+              )}
+              {livenessStatus === "verified" && (
+                <>
+                  <CheckCircle2 className="h-4 w-4" />
+                  <span>Liveness Verified</span>
+                </>
+              )}
+            </button>
           </div>
 
           <button

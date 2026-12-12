@@ -34,6 +34,14 @@ export function SimulatePayCycleForm({ rules, kycStatus }: SimulatePayCycleFormP
   const [amount, setAmount] = useState("");
   const [loading, setLoading] = useState(false);
   const [splitPreview, setSplitPreview] = useState<SplitPreview[]>([]);
+  // Generated on mount (not during SSR) to avoid a hydration mismatch. Retries
+  // of a failed submit reuse the same key; it is rotated after a success so the
+  // next pay cycle executes as a new operation.
+  const [idempotencyKey, setIdempotencyKey] = useState("");
+
+  useEffect(() => {
+    setIdempotencyKey(crypto.randomUUID());
+  }, []);
 
   // Run split calculation whenever amount or rules change
   useEffect(() => {
@@ -77,7 +85,7 @@ export function SimulatePayCycleForm({ rules, kycStatus }: SimulatePayCycleFormP
     setLoading(true);
 
     try {
-      const payload = { grossAmountKobo };
+      const payload = { grossAmountKobo, idempotencyKey };
       console.log("Submitting Pay Cycle payload:", payload);
       const res = await fetch("/api/paycycle/trigger", {
         method: "POST",
@@ -108,6 +116,7 @@ export function SimulatePayCycleForm({ rules, kycStatus }: SimulatePayCycleFormP
       } else {
         toast.success("Pay cycle completed successfully.");
         setAmount("");
+        setIdempotencyKey(crypto.randomUUID());
         router.refresh();
       }
     } catch {

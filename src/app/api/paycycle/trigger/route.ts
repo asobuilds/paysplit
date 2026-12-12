@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod"
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { calculateSplits } from "@/lib/split-engine";
 import { initiateHePaidTransfer } from "@/lib/hepaid";
@@ -33,7 +33,34 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  // Optional idempotency key: when present, the same key never executes twice.
+  const rawIdempotencyKey = (body as { idempotencyKey?: unknown } | null)
+    ?.idempotencyKey;
+  const idempotencyKey =
+    typeof rawIdempotencyKey === "string" && rawIdempotencyKey.trim().length > 0
+      ? rawIdempotencyKey.trim()
+      : undefined;
+
   try {
+    // Idempotency guard: if this key was already processed, return the existing
+    // cycle instead of running the transfers again (prevents double payments).
+    if (idempotencyKey) {
+      const existing = await prisma.payCycle.findUnique({
+        where: { idempotencyKey },
+        include: { splits: true },
+      });
+
+      if (existing) {
+        if (existing.userId !== userId) {
+          return NextResponse.json(
+            { error: "Idempotency key already in use" },
+            { status: 409 }
+          );
+        }
+        return NextResponse.json(existing, { status: 200 });
+      }
+    }
+
     const rules = await prisma.rule.findMany({
       where: { userId, active: true },
       orderBy: [{ priority: "asc" }, { createdAt: "asc" }],
@@ -91,6 +118,7 @@ export async function POST(req: NextRequest) {
         userId,
         grossAmount: grossAmountKobo as number,
         status: "PROCESSING",
+        idempotencyKey: idempotencyKey ?? null,
       },
     });
 
@@ -225,7 +253,24 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(result, { status: 200 });
   } catch (error) {
-      console.error("DATABASE ERROR:", error);
+    // A concurrent request may have inserted the same idempotency key between
+    // our check and the create (unique constraint P2002). Return the existing
+    // cycle rather than a 500.
+    if (
+      idempotencyKey &&
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      const existing = await prisma.payCycle.findUnique({
+        where: { idempotencyKey },
+        include: { splits: true },
+      });
+      if (existing && existing.userId === userId) {
+        return NextResponse.json(existing, { status: 200 });
+      }
+    }
+
+    console.error("DATABASE ERROR:", error);
     return NextResponse.json(
       { error: "Internal Server Error" },
       { status: 500 }
