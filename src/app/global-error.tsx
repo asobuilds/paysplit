@@ -30,7 +30,7 @@ export default function GlobalError({
         }}
       >
         <div className="flex min-h-screen w-full items-center justify-center bg-[#09090b] px-4 py-16">
-          <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#121215] p-8 text-center shadow-2xl">
+          <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#121212] p-8 text-center shadow-2xl">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-cyan-400 text-2xl font-black text-black shadow-[0_0_24px_rgba(16,185,129,0.4)]">
               P
             </div>

@@ -116,7 +116,7 @@ export function EditRuleForm({ rule }: { rule: EditableRule }) {
           >
             <SelectValue placeholder="Select a type" />
           </SelectTrigger>
-          <SelectContent className="border-white/10 bg-[#0a0f1c] text-white">
+          <SelectContent className="border-white/10 bg-[#121212] text-white">
             <SelectItem
               value="PERCENTAGE"
               className="focus:bg-purple-500/20 focus:text-white"

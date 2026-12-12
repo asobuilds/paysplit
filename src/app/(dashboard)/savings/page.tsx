@@ -57,7 +57,7 @@ function GoalCard({
   const overdue = !funded && days < 0;
 
   return (
-    <div className="group relative h-full flex flex-col justify-between bg-[#121215] border border-white/10 rounded-2xl p-6 transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_0_20px_rgba(16,185,129,0.1)] hover:border-emerald-500/30">
+    <div className="group relative h-full flex flex-col justify-between bg-[#121212] border border-white/10 rounded-2xl p-6 transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_0_20px_rgba(16,185,129,0.1)] hover:border-emerald-500/30">
       <Link
         href={`/savings/${goal.id}`}
         aria-label={`View wallet ${goal.name}`}
@@ -182,7 +182,7 @@ export default async function SavingsPage() {
 
       <div className="relative z-10 w-full max-w-7xl mx-auto flex flex-col flex-grow px-4 md:px-8 pt-12 pb-24">
         <Reveal>
-          <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 relative z-10 max-w-3xl rounded-3xl border border-white/10 bg-black/40 p-6 md:p-8 mb-8 backdrop-blur-md">
+          <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 relative z-10 max-w-3xl rounded-3xl border border-white/10 bg-[#121212] p-6 md:p-8 mb-8 shadow-sm">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="flex items-center gap-2 text-sm font-medium text-emerald-300">
@@ -205,7 +205,7 @@ export default async function SavingsPage() {
 
         {goals.length === 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 gap-y-24 gap-x-6 mt-4">
-            <div className="bg-[#121215] border border-white/10 rounded-2xl p-12 h-full flex flex-col justify-between md:col-span-2 lg:col-span-3">
+            <div className="bg-[#121212] border border-white/10 rounded-2xl p-12 h-full flex flex-col justify-between md:col-span-2 lg:col-span-3">
               <div className="mx-auto flex max-w-sm flex-col items-center gap-3 text-center">
                 <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-300">
                   <PiggyBank className="h-7 w-7" />

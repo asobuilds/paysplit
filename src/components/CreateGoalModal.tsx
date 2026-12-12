@@ -97,7 +97,7 @@ export function CreateGoalModal() {
           New Goal
         </Button>
       </DialogTrigger>
-      <DialogContent className="mx-auto max-h-[90vh] w-full max-w-md overflow-y-auto border-white/10 bg-[#0a0f1c]/95 p-4 text-white backdrop-blur-2xl sm:p-6">
+      <DialogContent className="mx-auto max-h-[90vh] w-full max-w-md overflow-y-auto border-white/10 bg-[#121212] p-4 text-white shadow-2xl sm:p-6">
         <DialogHeader>
           <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-300">
             <PiggyBank className="h-5 w-5" />

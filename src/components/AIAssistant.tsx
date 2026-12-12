@@ -119,8 +119,8 @@ export function AIAssistant({ userName }: AIAssistantProps) {
       </button>
 
       {open && (
-        <div className="fixed bottom-24 right-4 z-[60] flex w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0b0b0f]/95 shadow-2xl backdrop-blur-xl sm:right-6">
-          <div className="flex items-center gap-3 border-b border-white/10 bg-white/[0.03] px-4 py-3">
+        <div className="fixed bottom-24 right-4 z-[60] flex w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#121212] shadow-2xl sm:right-6">
+          <div className="flex items-center gap-3 border-b border-white/10 bg-[#181818] px-4 py-3">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-300">
               <Bot className="h-5 w-5" />
             </span>

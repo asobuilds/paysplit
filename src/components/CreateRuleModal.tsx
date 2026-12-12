@@ -127,7 +127,7 @@ export function CreateRuleModal() {
           Create Rule
         </Button>
       </DialogTrigger>
-      <DialogContent className="mx-auto max-h-[90vh] w-full max-w-md overflow-y-auto border-white/10 bg-[#0a0f1c]/95 p-4 text-white shadow-[0_24px_80px_-20px_rgba(0,0,0,0.85)] backdrop-blur-2xl sm:p-6">
+      <DialogContent className="mx-auto max-h-[90vh] w-full max-w-md overflow-y-auto border-white/10 bg-[#121212] p-4 text-white shadow-[0_24px_80px_-20px_rgba(0,0,0,0.85)] sm:p-6">
         <DialogHeader>
           <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-purple-400/20 bg-purple-400/10 text-purple-300">
             <Sparkles className="h-5 w-5" />
@@ -155,7 +155,7 @@ export function CreateRuleModal() {
               >
                 <SelectValue placeholder="Select a type" />
               </SelectTrigger>
-              <SelectContent className="border-white/10 bg-[#0a0f1c] text-white">
+              <SelectContent className="border-white/10 bg-[#121212] text-white">
                 <SelectItem
                   value="PERCENTAGE"
                   className="focus:bg-purple-500/20 focus:text-white"

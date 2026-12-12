@@ -73,7 +73,7 @@ export default async function AdminPage() {
           </span>
         </div>
 
-        <GlassCard className="overflow-hidden bg-[#121215] border border-white/10 shadow-2xl">
+        <GlassCard className="overflow-hidden bg-[#121212] border border-white/10 shadow-2xl">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] border-collapse text-left text-sm">
               <thead>

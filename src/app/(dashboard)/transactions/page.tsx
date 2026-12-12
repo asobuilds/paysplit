@@ -185,7 +185,7 @@ export default async function TransactionsPage() {
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#121215] shadow-2xl">
+        <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#121212] shadow-2xl">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 px-6 py-5">
             <div className="flex items-center gap-3">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-300">

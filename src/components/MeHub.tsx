@@ -272,7 +272,7 @@ export function MeHub({ user, rules, goals, userId }: MeHubProps) {
 
         <div className="flex flex-col gap-6">
           {/* Refer a Friend */}
-          <GlassCard className="bg-[#121215] border border-white/10 shadow-2xl rounded-2xl backdrop-blur-none p-6">
+          <GlassCard className="bg-[#121212] border border-white/10 shadow-2xl rounded-2xl p-6">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-400/20 bg-cyan-400/10 text-cyan-300">
@@ -295,7 +295,7 @@ export function MeHub({ user, rules, goals, userId }: MeHubProps) {
           </GlassCard>
 
           {/* Profile */}
-          <GlassCard className="bg-[#121215] border border-white/10 shadow-2xl rounded-2xl backdrop-blur-none p-6">
+          <GlassCard className="bg-[#121212] border border-white/10 shadow-2xl rounded-2xl p-6">
             <div className="flex items-center gap-3 mb-5">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-purple-400/20 bg-purple-400/10 text-purple-300">
                 <User className="h-5 w-5" />
@@ -342,7 +342,7 @@ export function MeHub({ user, rules, goals, userId }: MeHubProps) {
           </GlassCard>
 
           {/* Active Rules (read-only) */}
-          <GlassCard className="bg-[#121215] border border-white/10 shadow-2xl rounded-2xl backdrop-blur-none p-6">
+          <GlassCard className="bg-[#121212] border border-white/10 shadow-2xl rounded-2xl p-6">
             <div className="flex items-center gap-3 mb-4">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-300">
                 <Percent className="h-5 w-5" />
@@ -371,7 +371,7 @@ export function MeHub({ user, rules, goals, userId }: MeHubProps) {
           </GlassCard>
 
           {/* Wallets (read-only) */}
-          <GlassCard className="bg-[#121215] border border-white/10 shadow-2xl rounded-2xl backdrop-blur-none p-6">
+          <GlassCard className="bg-[#121212] border border-white/10 shadow-2xl rounded-2xl p-6">
             <div className="flex items-center gap-3 mb-4">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-400/20 bg-amber-400/10 text-amber-300">
                 <PiggyBank className="h-5 w-5" />
@@ -404,7 +404,7 @@ export function MeHub({ user, rules, goals, userId }: MeHubProps) {
           </GlassCard>
 
           {/* Security */}
-          <GlassCard className="bg-[#121215] border border-white/10 shadow-2xl rounded-2xl backdrop-blur-none p-6">
+          <GlassCard className="bg-[#121212] border border-white/10 shadow-2xl rounded-2xl p-6">
             <div className="flex items-center gap-3 mb-5">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-red-400/20 bg-red-400/10 text-red-300">
                 <Shield className="h-5 w-5" />

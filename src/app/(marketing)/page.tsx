@@ -162,7 +162,7 @@ export default function MarketingPage() {
             Financial Peace of Mind
           </h2>
           <div className="grid md:grid-cols-2 gap-8 mt-8">
-            <GlassCard className="p-6 md:p-8 border-l-4 border-l-emerald-500 bg-[#121215] border border-white/10 shadow-2xl hover:bg-white/10 transition-colors duration-300">
+            <GlassCard className="p-6 md:p-8 border-l-4 border-l-emerald-500 bg-[#121212] border border-white/10 shadow-2xl hover:bg-white/10 transition-colors duration-300">
               <h3 className="text-xl font-semibold text-white mb-3">
                 Smaller than expected salary?
               </h3>
@@ -173,7 +173,7 @@ export default function MarketingPage() {
                 essentials are always protected.
               </p>
             </GlassCard>
-            <GlassCard className="p-6 md:p-8 border-l-4 border-l-purple-500 bg-[#121215] border border-white/10 shadow-2xl hover:bg-white/10 transition-colors duration-300">
+            <GlassCard className="p-6 md:p-8 border-l-4 border-l-purple-500 bg-[#121212] border border-white/10 shadow-2xl hover:bg-white/10 transition-colors duration-300">
               <h3 className="text-xl font-semibold text-white mb-3">
                 Transfer failed?
               </h3>

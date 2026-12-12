@@ -356,13 +356,13 @@ export default async function DashboardPage({
                     PaySplit. Your salary, on autopilot.
                   </h1>
                   <div className="flex flex-wrap items-center gap-3 mt-6">
-                    <span className="animate-in fade-in slide-in-from-bottom-4 duration-700 delay-100 bg-[#121215] border border-emerald-500/30 text-emerald-400 font-semibold px-4 py-2 rounded-full shadow-lg text-sm md:text-base">
+                    <span className="animate-in fade-in slide-in-from-bottom-4 duration-700 delay-100 bg-[#121212] border border-emerald-500/30 text-emerald-400 font-semibold px-4 py-2 rounded-full shadow-lg text-sm md:text-base">
                       Automate.
                     </span>
-                    <span className="animate-in fade-in slide-in-from-bottom-4 duration-700 delay-300 bg-[#121215] border border-cyan-500/30 text-cyan-400 font-semibold px-4 py-2 rounded-full shadow-lg text-sm md:text-base">
+                    <span className="animate-in fade-in slide-in-from-bottom-4 duration-700 delay-300 bg-[#121212] border border-cyan-500/30 text-cyan-400 font-semibold px-4 py-2 rounded-full shadow-lg text-sm md:text-base">
                       Route.
                     </span>
-                    <span className="animate-in fade-in slide-in-from-bottom-4 duration-700 delay-500 bg-[#121215] border border-purple-500/30 text-purple-400 font-semibold px-4 py-2 rounded-full shadow-lg text-sm md:text-base">
+                    <span className="animate-in fade-in slide-in-from-bottom-4 duration-700 delay-500 bg-[#121212] border border-purple-500/30 text-purple-400 font-semibold px-4 py-2 rounded-full shadow-lg text-sm md:text-base">
                       Grow.
                     </span>
                   </div>

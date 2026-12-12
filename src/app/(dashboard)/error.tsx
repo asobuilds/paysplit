@@ -16,7 +16,7 @@ export default function DashboardError({
 
   return (
     <div className="flex min-h-screen w-full items-center justify-center bg-[#09090b] px-4 py-16">
-      <div className="w-full max-w-md rounded-2xl border border-white/10 bg-white/[0.03] p-8 text-center shadow-2xl backdrop-blur-xl">
+      <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#121212] p-8 text-center shadow-sm">
         <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-red-400/20 bg-red-400/10 text-red-300">
           <AlertTriangle className="h-7 w-7" />
         </span>

@@ -16,7 +16,7 @@ export default function DashboardErrorBoundary({
 
   return (
     <div className="flex min-h-[60vh] items-center justify-center p-8">
-      <div className="mx-auto w-full max-w-md rounded-2xl border border-red-400/20 bg-red-500/5 p-8 text-center backdrop-blur-md">
+      <div className="mx-auto w-full max-w-md rounded-2xl border border-red-400/20 bg-[#121212] p-8 text-center shadow-sm">
         <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-red-400/20 bg-red-400/10 text-red-300">
           <AlertTriangle className="h-7 w-7" />
         </span>

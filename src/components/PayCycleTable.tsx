@@ -228,7 +228,7 @@ export function PayCycleTable({
                             cycle.splits.map((split) => (
                               <div
                                 key={split.id}
-                                className="flex items-center justify-between gap-4 rounded-xl border border-white/5 bg-white/[0.03] px-4 py-3"
+                                className="flex items-center justify-between gap-4 rounded-xl border border-white/5 bg-[#181818] px-4 py-3"
                               >
                                 <div className="flex min-w-0 items-center gap-3">
                                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-gray-400">

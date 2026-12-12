@@ -36,7 +36,7 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
     const value = Number(payload[0]?.value ?? 0);
 
     return (
-      <div className="rounded-lg border border-white/10 bg-[#121215] p-2 text-sm text-white">
+      <div className="rounded-lg border border-white/10 bg-[#121212] p-2 text-sm text-white">
         Date: {label}
         <br />
         Routed: ₦{value.toLocaleString("en-NG")}
@@ -67,7 +67,7 @@ export function CashflowChart({ data }: { data: CashflowPoint[] }) {
     : [];
 
   return (
-    <div className="w-full bg-[#121215] border border-white/10 rounded-3xl p-4 shadow-sm">
+    <div className="w-full bg-[#121212] border border-white/10 rounded-3xl p-4 shadow-sm">
       <div className="mb-4">
         <h2 className="text-base font-semibold text-white">
           Cashflow Analytics

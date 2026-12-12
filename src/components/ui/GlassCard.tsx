@@ -8,7 +8,7 @@ export function GlassCard({ className, children, ...props }: GlassCardProps) {
   return (
     <div
       className={cn(
-        "bg-card border border-border rounded-2xl shadow-sm",
+        "bg-[#121212] border border-white/10 rounded-2xl shadow-sm",
         className
       )}
       {...props}
