@@ -60,7 +60,7 @@ function GoalCard({
     <div className="group relative h-full flex flex-col justify-between bg-[#121215] border border-white/10 rounded-2xl p-6 transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_0_20px_rgba(16,185,129,0.1)] hover:border-emerald-500/30">
       <Link
         href={`/savings/${goal.id}`}
-        aria-label={`View savings goal ${goal.name}`}
+        aria-label={`View wallet ${goal.name}`}
         className="absolute inset-0 z-10 rounded-2xl"
       />
 
@@ -187,10 +187,10 @@ export default async function SavingsPage() {
               <div>
                 <p className="flex items-center gap-2 text-sm font-medium text-emerald-300">
                   <TrendingUp className="h-4 w-4" />
-                  Savings
+                  Wallets
                 </p>
                 <h1 className="mt-2 bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-3xl font-bold tracking-tight text-transparent md:text-5xl">
-                  Fuel Your Ambition
+                  My Wallets
                 </h1>
                 <p className="mt-2 max-w-lg text-gray-300">
                   The market is loud, but your future deserves a quiet space to
@@ -211,10 +211,10 @@ export default async function SavingsPage() {
                   <PiggyBank className="h-7 w-7" />
                 </span>
                 <h2 className="text-xl font-semibold text-white">
-                  No goals yet
+                  No wallets yet
                 </h2>
                 <p className="text-sm text-gray-400">
-                  Create your first savings goal to start putting your money to
+                  Create your first wallet to start putting your money to
                   work.
                 </p>
               </div>
@@ -233,7 +233,7 @@ export default async function SavingsPage() {
             <Reveal delay={0.1}>
               <p className="mt-8 text-center text-xs text-gray-500">
                 Total saved across {goals.length}{" "}
-                {goals.length === 1 ? "goal" : "goals"}:{" "}
+                {goals.length === 1 ? "wallet" : "wallets"}:{" "}
                 <span className="font-semibold text-emerald-400">
                   {money(totalSaved)}
                 </span>

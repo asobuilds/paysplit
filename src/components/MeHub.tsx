@@ -369,13 +369,13 @@ export function MeHub({ user, rules, goals, userId }: MeHubProps) {
             )}
           </GlassCard>
 
-          {/* Savings Goals (read-only) */}
+          {/* Wallets (read-only) */}
           <GlassCard className="bg-[#121215] border border-white/10 shadow-2xl rounded-2xl backdrop-blur-none p-6">
             <div className="flex items-center gap-3 mb-4">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-400/20 bg-amber-400/10 text-amber-300">
                 <PiggyBank className="h-5 w-5" />
               </span>
-              <h2 className="text-base font-semibold text-white">Savings Goals</h2>
+              <h2 className="text-base font-semibold text-white">Wallets</h2>
             </div>
             {goals.length === 0 ? (
               <p className="text-sm text-gray-500">No goals yet.</p>

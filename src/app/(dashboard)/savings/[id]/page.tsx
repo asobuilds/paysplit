@@ -63,7 +63,7 @@ export default async function SavingsGoalDetailPage({ params }: PageProps) {
         className="inline-flex items-center gap-2 text-sm font-medium text-gray-400 transition-colors hover:text-white"
       >
         <ArrowLeft className="h-4 w-4" />
-        Back to Savings
+        Back to Wallets
       </Link>
 
       <GlassCard className="mt-6 p-8">
@@ -142,7 +142,7 @@ export default async function SavingsGoalDetailPage({ params }: PageProps) {
       </GlassCard>
 
       <GlassCard className="mt-6 p-8">
-        <h2 className="text-xl font-semibold text-white">Edit Goal</h2>
+        <h2 className="text-xl font-semibold text-white">Edit Wallet</h2>
         <p className="mt-1 text-sm text-gray-400">
           Update the name, target amount, or deadline for this goal.
         </p>

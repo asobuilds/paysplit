@@ -76,7 +76,7 @@ export function EditGoalForm({ goal }: { goal: EditableGoal }) {
         throw new Error(data?.error ?? "Failed to update goal");
       }
 
-      toast.success("Savings goal updated successfully");
+      toast.success("Wallet updated successfully");
       router.refresh();
     } catch (error) {
       toast.error(

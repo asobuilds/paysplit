@@ -3,13 +3,14 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
-import { ArrowLeft, LogOut, Menu, User, X, LayoutDashboard, Zap, PiggyBank } from "lucide-react";
+import { ArrowLeft, LogOut, Menu, User, X, LayoutDashboard, Zap, Wallet, Users } from "lucide-react";
 import { toast } from "sonner";
 
 const navLinks = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/rules", label: "Rules", icon: Zap },
-  { href: "/savings", label: "Savings", icon: PiggyBank },
+  { href: "/savings", label: "Wallets", icon: Wallet },
+  { href: "/beneficiaries", label: "Beneficiaries", icon: Users },
 ];
 
 interface DashboardNavProps {
@@ -27,6 +28,7 @@ export function DashboardNav({ user }: DashboardNavProps) {
     pathname.startsWith("/dashboard") ||
     pathname.startsWith("/rules") ||
     pathname.startsWith("/savings") ||
+    pathname.startsWith("/beneficiaries") ||
     pathname.startsWith("/me");
 
   async function handleLogout() {

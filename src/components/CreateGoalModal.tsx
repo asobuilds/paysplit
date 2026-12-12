@@ -76,7 +76,7 @@ export function CreateGoalModal() {
         throw new Error(data?.error ?? "Failed to create goal");
       }
 
-      toast.success("Savings goal created");
+      toast.success("Wallet created");
       setForm(initialState);
       router.refresh();
       setOpen(false);
@@ -102,7 +102,7 @@ export function CreateGoalModal() {
           <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-300">
             <PiggyBank className="h-5 w-5" />
           </span>
-          <DialogTitle className="text-white">New Savings Goal</DialogTitle>
+          <DialogTitle className="text-white">New Wallet</DialogTitle>
           <DialogDescription className="text-gray-400">
             Set a target amount and a deadline.
           </DialogDescription>
