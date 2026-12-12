@@ -81,17 +81,15 @@ export default async function RulesPage() {
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 relative z-10 max-w-3xl rounded-3xl border border-white/10 bg-[#121212] p-6 md:p-8 mb-8 shadow-sm">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <p className="flex items-center gap-2 text-sm font-medium text-emerald-300">
+                <p className="flex items-center gap-2 text-sm font-medium text-[#33A7F5]">
                   <Sparkles className="h-4 w-4" />
                   Automation
                 </p>
-                <h1 className="mt-2 bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-3xl font-bold tracking-tight text-transparent md:text-5xl">
-                  Architect Your Cashflow
+                <h1 className="mt-2 text-3xl font-bold tracking-tight text-white md:text-5xl">
+                  Split Rules
                 </h1>
                 <p className="mt-2 max-w-lg text-gray-300">
-                  Define the destiny of every naira. Create automated rules that
-                  route your salary to your priorities, so you never have to choose
-                  between today&apos;s needs and tomorrow&apos;s dreams.
+                  Configure automatic distribution of incoming funds.
                 </p>
               </div>
               <CreateRuleModal />
@@ -122,7 +120,7 @@ export default async function RulesPage() {
 
               return (
                 <StaggerItem key={rule.id} className="h-full">
-                  <div className={`group relative h-full flex flex-col justify-between bg-[#121212] border rounded-2xl p-6 transition-all duration-300 hover:scale-[1.02] hover:shadow-[0_0_20px_rgba(16,185,129,0.1)] ${rule.active ? "border-white/10 hover:border-emerald-500/30" : "border-white/5 opacity-70"}`}>
+                  <div className={`group relative flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-[#121212] p-5 transition-colors hover:border-[#33A7F5]/30 ${rule.active ? "" : "opacity-70"}`}>
                     <Link
                       href={`/rules/${rule.id}`}
                       aria-label={`View rule for ${rule.destinationName}`}
@@ -131,11 +129,11 @@ export default async function RulesPage() {
 
                     <div>
                       <div className="flex items-start justify-between gap-4">
-                        <span className={`flex h-11 w-11 items-center justify-center rounded-xl border ${rule.active ? "border-purple-400/20 bg-purple-400/10 text-purple-300" : "border-white/10 bg-white/5 text-gray-400"}`}>
+                        <span className={`flex h-11 w-11 items-center justify-center rounded-xl border ${rule.active ? "border-[#33A7F5]/20 bg-[#33A7F5]/10 text-[#33A7F5]" : "border-white/10 bg-white/5 text-gray-400"}`}>
                           <Icon className="h-5 w-5" />
                         </span>
                         <div className="relative z-20 flex items-center gap-2">
-                          <span className={`text-xs font-medium ${rule.active ? "text-emerald-400" : "text-gray-500"}`}>
+                          <span className={`text-xs font-medium ${rule.active ? "text-[#33A7F5]" : "text-gray-500"}`}>
                             {rule.active ? "Active" : "Paused"}
                           </span>
                           <RuleActiveToggle ruleId={rule.id} initialActive={rule.active} />
@@ -156,7 +154,7 @@ export default async function RulesPage() {
                         {rule.destinationBank} •{" "}
                         {maskAccount(rule.destinationAccount)}
                       </span>
-                      <span className="shrink-0 rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-gray-200">
+                      <span className="shrink-0 rounded-full border border-[#33A7F5]/20 bg-[#33A7F5]/10 px-2 py-0.5 font-medium text-[#33A7F5]">
                         Priority {rule.priority}
                       </span>
                     </div>

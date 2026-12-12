@@ -51,9 +51,9 @@ export function RuleActiveToggle({ ruleId, initialActive }: RuleActiveToggleProp
       disabled={loading}
       onClick={handleToggle}
       className={cn(
-        "relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-400/30 disabled:cursor-not-allowed disabled:opacity-60",
+        "relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors focus:outline-none focus:ring-2 focus:ring-[#33A7F5]/40 disabled:cursor-not-allowed disabled:opacity-60",
         active
-          ? "border-emerald-400/40 bg-emerald-500/70"
+          ? "border-[#33A7F5]/40 bg-[#33A7F5]"
           : "border-white/15 bg-white/10"
       )}
     >

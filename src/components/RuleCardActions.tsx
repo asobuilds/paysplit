@@ -69,7 +69,7 @@ export function RuleCardActions({ ruleId }: RuleCardActionsProps) {
         aria-label="Rule actions"
         aria-haspopup="menu"
         aria-expanded={open}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-gray-400 transition-colors hover:border-white/20 hover:bg-white/10 hover:text-white focus:outline-none focus:ring-2 focus:ring-purple-400/30 disabled:cursor-not-allowed disabled:opacity-50"
+        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-gray-400 transition-colors hover:border-white/20 hover:bg-white/10 hover:text-white focus:outline-none focus:ring-2 focus:ring-[#33A7F5]/40 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {deleting ? (
           <Loader2 className="h-4 w-4 animate-spin" />
