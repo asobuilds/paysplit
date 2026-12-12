@@ -398,7 +398,7 @@ PaySplit is designed to feel like a premium fintech product, not a CRUD dashboar
 
 ## Testing
 
-The suite runs with **Vitest** (`npm run test`) and currently reports **54 passing tests across 8 files** covering the rules engine, API routes, CSV export, authentication, BVN verification, beneficiary deletion, and the password input component:
+The suite runs with **Vitest** (`npm run test`) and currently reports **56 passing tests across 9 files** covering the rules engine, API routes, CSV export, authentication, BVN verification, beneficiary deletion, the password input component, and the collapsible sidebar:
 
 | Suite | File | Tests |
 |-------|------|------:|
@@ -410,7 +410,8 @@ The suite runs with **Vitest** (`npm run test`) and currently reports **54 passi
 | **Bytid KYC** | `src/lib/bytid.test.ts` | 4 |
 | **Beneficiaries API** | `src/app/api/beneficiaries/[id]/route.test.ts` | 4 |
 | **PasswordInput** | `src/components/PasswordInput.test.tsx` | 3 |
-| **Total** | **8 files** | **54** |
+| **Sidebar** | `src/components/Sidebar.test.tsx` | 2 |
+| **Total** | **9 files** | **56** |
 
 The split engine is a pure function tested for percentage and fixed rules, priority ordering, the priority waterfall, over-budget capping, hybrid rules, and zero/negative edge cases. API tests assert session guards, Zod validation, user scoping, and Prisma error handling. Component tests use `@testing-library/react` with `jsdom`, and API route tests mock `getSession` and `prisma` so they never touch the real database. A manual QA pass is documented in [`TESTING.md`](./TESTING.md).
 

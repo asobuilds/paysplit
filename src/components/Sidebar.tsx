@@ -166,6 +166,7 @@ export function Sidebar({
     <>
       {/* Desktop sidebar */}
       <aside
+        aria-label="Primary navigation"
         className={`fixed inset-y-0 left-0 z-50 hidden flex-col overflow-x-hidden border-r border-white/10 bg-[#09090b] p-4 transition-all duration-300 ease-in-out md:flex ${
           isCollapsed ? "w-20" : "w-64"
         }`}
