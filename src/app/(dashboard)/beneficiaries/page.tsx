@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { Building2, CreditCard, Users } from "lucide-react";
 
 import { AddBeneficiaryModal } from "@/components/AddBeneficiaryModal";
+import { DeleteBeneficiaryButton } from "@/components/DeleteBeneficiaryButton";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
@@ -86,6 +87,10 @@ export default async function BeneficiariesPage() {
                   </span>
                 </p>
               </div>
+              <DeleteBeneficiaryButton
+                id={beneficiary.id}
+                name={beneficiary.destinationName}
+              />
             </li>
           ))}
         </ul>
