@@ -35,6 +35,8 @@ model User {
   kycStatus               String     @default("UNVERIFIED")
   collectionAccountNumber String?
   collectionBankName      String?
+  expectedSalaryDate      Int?
+  role                    String     @default("USER")
   createdAt               DateTime   @default(now())
   rules                   Rule[]
   payCycles               PayCycle[]

@@ -18,7 +18,12 @@ export default async function MePage() {
     prisma.user
       .findUnique({
         where: { id: userId },
-        select: { name: true, email: true, avatarUrl: true },
+        select: {
+          name: true,
+          email: true,
+          avatarUrl: true,
+          expectedSalaryDate: true,
+        },
       })
       .catch(() => null),
     prisma.rule
@@ -58,6 +63,7 @@ export default async function MePage() {
     name: user.name ?? "",
     email: user.email,
     avatarUrl: user.avatarUrl ?? "",
+    expectedSalaryDate: user.expectedSalaryDate ?? null,
   };
 
   return (

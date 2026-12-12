@@ -9,12 +9,17 @@ const updateUserSchema = z
   .object({
     name: z.string().min(1).max(100).optional(),
     avatarUrl: z.string().max(500000).optional(),
+    expectedSalaryDate: z.number().int().min(1).max(31).nullable().optional(),
     currentPassword: z.string().min(1).optional(),
     newPassword: z.string().min(8).optional(),
   })
   .refine(
-    (data) => data.name !== undefined || data.avatarUrl !== undefined || (data.currentPassword && data.newPassword),
-    { message: "Must provide a name, avatar, or both passwords" }
+    (data) =>
+      data.name !== undefined ||
+      data.avatarUrl !== undefined ||
+      data.expectedSalaryDate !== undefined ||
+      (data.currentPassword && data.newPassword),
+    { message: "Must provide a name, avatar, salary date, or both passwords" }
   );
 
 export async function PATCH(request: Request) {
@@ -71,11 +76,18 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ success: true, message: "Password updated" });
     }
 
-    // Update name and/or avatar
-    if (data.name !== undefined || data.avatarUrl !== undefined) {
+    // Update profile fields (name, avatar, expected salary date)
+    if (
+      data.name !== undefined ||
+      data.avatarUrl !== undefined ||
+      data.expectedSalaryDate !== undefined
+    ) {
       const updateData: Record<string, unknown> = {};
       if (data.name !== undefined) updateData.name = data.name;
       if (data.avatarUrl !== undefined) updateData.avatarUrl = data.avatarUrl;
+      if (data.expectedSalaryDate !== undefined) {
+        updateData.expectedSalaryDate = data.expectedSalaryDate;
+      }
 
       await prisma.user.update({
         where: { id: userId },

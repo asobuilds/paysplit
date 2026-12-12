@@ -23,7 +23,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 interface MeHubProps {
-  user: { name: string; email: string; avatarUrl: string };
+  user: {
+    name: string;
+    email: string;
+    avatarUrl: string;
+    expectedSalaryDate: number | null;
+  };
   rules: { type: string; value: number; destinationName: string; active: boolean }[];
   goals: { name: string; targetAmount: number; currentAmount: number }[];
   userId: string;
@@ -44,6 +49,9 @@ export function MeHub({ user, rules, goals, userId }: MeHubProps) {
   const router = useRouter();
   const [name, setName] = useState(user?.name ?? "");
   const [avatarUrl, setAvatarUrl] = useState(user?.avatarUrl ?? "");
+  const [expectedSalaryDate, setExpectedSalaryDate] = useState(
+    user?.expectedSalaryDate != null ? String(user.expectedSalaryDate) : ""
+  );
   const [savingProfile, setSavingProfile] = useState(false);
 
   const [currentPassword, setCurrentPassword] = useState("");
@@ -114,13 +122,32 @@ export function MeHub({ user, rules, goals, userId }: MeHubProps) {
 
   async function handleProfileSubmit(e: FormEvent) {
     e.preventDefault();
+
+    const salaryDay = expectedSalaryDate.trim();
+    let parsedSalaryDay: number | null = null;
+
+    if (salaryDay !== "") {
+      parsedSalaryDay = Number(salaryDay);
+      if (
+        !Number.isInteger(parsedSalaryDay) ||
+        parsedSalaryDay < 1 ||
+        parsedSalaryDay > 31
+      ) {
+        toast.error("Expected salary day must be a number between 1 and 31.");
+        return;
+      }
+    }
+
     setSavingProfile(true);
     try {
       const res = await fetch("/api/user", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ name: name.trim() }),
+        body: JSON.stringify({
+          name: name.trim(),
+          expectedSalaryDate: parsedSalaryDay,
+        }),
       });
       const data = await res.json().catch(() => null);
       if (!res.ok) throw new Error(data?.error ?? "Failed to update profile");
@@ -283,6 +310,22 @@ export function MeHub({ user, rules, goals, userId }: MeHubProps) {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Your name"
+                  className={inputClass}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="me-salary-day" className={labelClass}>
+                  Expected Salary Day (1-31)
+                </Label>
+                <Input
+                  id="me-salary-day"
+                  type="number"
+                  min={1}
+                  max={31}
+                  inputMode="numeric"
+                  value={expectedSalaryDate}
+                  onChange={(e) => setExpectedSalaryDate(e.target.value)}
+                  placeholder="e.g. 25"
                   className={inputClass}
                 />
               </div>

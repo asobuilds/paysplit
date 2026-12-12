@@ -40,6 +40,20 @@ interface StatCardProps {
   href?: string;
 }
 
+function formatOrdinal(day: number): string {
+  if (day >= 11 && day <= 13) return `${day}th`;
+  switch (day % 10) {
+    case 1:
+      return `${day}st`;
+    case 2:
+      return `${day}nd`;
+    case 3:
+      return `${day}rd`;
+    default:
+      return `${day}th`;
+  }
+}
+
 function StatCard({ label, value, icon: Icon, accent, href }: StatCardProps) {
   const cardClasses = "cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:bg-white/[0.05] hover:border-white/20 group";
   
@@ -151,6 +165,7 @@ export default async function DashboardPage({
           avatarUrl: true,
           kycStatus: true,
           collectionAccountNumber: true,
+          expectedSalaryDate: true,
         },
       })
       .catch(() => null),
@@ -184,6 +199,14 @@ export default async function DashboardPage({
   const isKycVerified = kycStatus === "VERIFIED";
   const collectionAccountNumber: string =
     serializedUser?.collectionAccountNumber ?? "";
+  const expectedSalaryDate: number | null =
+    serializedUser?.expectedSalaryDate ?? null;
+  const nextSalaryLabel =
+    typeof expectedSalaryDate === "number" &&
+    expectedSalaryDate >= 1 &&
+    expectedSalaryDate <= 31
+      ? formatOrdinal(expectedSalaryDate)
+      : null;
 
   // Stats reflect the FULL history, not just the current page. Defensive
   // access so a partial/failed aggregate can never produce `NaN`.
@@ -331,6 +354,12 @@ export default async function DashboardPage({
                       Grow.
                     </span>
                   </div>
+                  {nextSalaryLabel && (
+                    <p className="mt-4 text-sm font-medium text-emerald-300">
+                      Next expected salary:{" "}
+                      <span className="font-semibold">{nextSalaryLabel}</span>
+                    </p>
+                  )}
                 </div>
               </div>
             </Reveal>
