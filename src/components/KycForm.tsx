@@ -4,10 +4,18 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Loader2, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
+import { z } from "zod";
 
 import { GlassCard } from "@/components/ui/GlassCard";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+
+const SANDBOX_BVN = "22212345678";
+
+const bvnSchema = z
+  .string()
+  .trim()
+  .regex(/^\d{11}$/, "BVN must be exactly 11 digits");
 
 interface KycFormProps {
   initialStatus: string;
@@ -19,7 +27,7 @@ export function KycForm({
   collectionAccountNumber,
 }: KycFormProps) {
   const router = useRouter();
-  const [bvn, setBvn] = useState("");
+  const [bvn, setBvn] = useState(SANDBOX_BVN);
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState(initialStatus);
   const [accountNumber, setAccountNumber] = useState(collectionAccountNumber);
@@ -29,9 +37,9 @@ export function KycForm({
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
 
-    const trimmed = bvn.trim();
-    if (!/^\d{11}$/.test(trimmed)) {
-      toast.error("BVN must be exactly 11 digits.");
+    const parsed = bvnSchema.safeParse(bvn);
+    if (!parsed.success) {
+      toast.error(parsed.error.issues[0]?.message ?? "Invalid BVN.");
       return;
     }
 
@@ -42,7 +50,7 @@ export function KycForm({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ bvn: trimmed }),
+        body: JSON.stringify({ bvn: parsed.data }),
       });
 
       const data = await res.json().catch(() => null);
@@ -101,7 +109,7 @@ export function KycForm({
               htmlFor="bvn"
               className="text-xs font-medium uppercase tracking-wider text-gray-500"
             >
-              BVN
+              BVN (11 digits)
             </Label>
             <Input
               id="bvn"
@@ -117,6 +125,9 @@ export function KycForm({
               disabled={loading}
               className="h-14 rounded-xl border-white/10 bg-white/5 text-lg font-semibold text-white placeholder:text-gray-600 focus-visible:ring-emerald-400/40"
             />
+            <p className="text-xs text-gray-500">
+              Sandbox testing BVN: {SANDBOX_BVN}
+            </p>
           </div>
 
           <button
