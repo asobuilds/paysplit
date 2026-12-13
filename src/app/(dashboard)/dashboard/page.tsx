@@ -343,15 +343,15 @@ export default async function DashboardPage({
   const serializedRulesInput = JSON.parse(JSON.stringify(rulesInput));
 
   return (
-    <div className="relative w-full min-h-[calc(100vh-80px)] overflow-hidden p-4 md:p-8">
+    <div className="relative w-full min-h-[calc(100vh-80px)] p-4 md:p-8">
       <Image
         src="/images/desk-calculator.jpg"
         fill
-        className="object-cover object-center z-0 opacity-80"
+        className="object-cover object-center z-0 opacity-90"
         alt="Background"
         priority
       />
-      <div className="absolute inset-0 bg-[#09090b]/60 z-0" />
+      <div className="absolute inset-0 bg-black/30 z-0" />
       <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>

@@ -71,10 +71,9 @@ export default async function RulesPage() {
     .catch(() => []);
 
   return (
-    <div className="relative overflow-hidden flex flex-col min-h-screen w-full pb-32 bg-[#09090b]">
-      <Image src="/images/naira-notes.jpg" fill className="object-cover object-center z-0 opacity-80" alt="Naira Background" priority />
+    <div className="relative flex flex-col min-h-[calc(100vh-80px)] w-full pb-32 bg-[#09090b]">
+      <Image src="/images/naira-notes.jpg" fill className="object-cover object-center z-0 opacity-90" alt="Naira Background" priority />
       <div className="absolute inset-0 bg-black/30 z-0" />
-      <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#09090b] via-[#09090b]/80 to-transparent z-0 pointer-events-none" />
 
       <div className="relative z-10 w-full max-w-7xl mx-auto flex flex-col flex-grow px-4 md:px-8 pt-12 pb-24">
         <Reveal>
@@ -98,7 +97,7 @@ export default async function RulesPage() {
         </Reveal>
 
         {rules.length === 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 gap-y-32 gap-x-6 mt-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-y-32 gap-x-6 mt-4">
             <div className="bg-[#121212] border border-white/10 rounded-2xl p-12 h-full flex flex-col justify-between md:col-span-2 lg:col-span-3">
               <div className="mx-auto flex max-w-sm flex-col items-center gap-3 text-center">
                 <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-purple-400/20 bg-purple-400/10 text-purple-300">
@@ -114,7 +113,7 @@ export default async function RulesPage() {
             </div>
           </div>
         ) : (
-          <Stagger className="grid grid-cols-1 md:grid-cols-3 gap-6 gap-y-32 mb-24 mt-4">
+          <Stagger className="grid grid-cols-1 md:grid-cols-3 gap-y-32 gap-x-6 mb-24 mt-4">
             {rules.map((rule) => {
               const Icon = rule.type === "PERCENTAGE" ? Percent : Banknote;
 

@@ -36,15 +36,15 @@ export default async function BeneficiariesPage() {
   });
 
   return (
-    <div className="relative w-full min-h-[calc(100vh-80px)] overflow-hidden p-4 md:p-8 bg-[#09090b]">
+    <div className="relative w-full min-h-[calc(100vh-80px)] p-4 md:p-8 bg-[#09090b]">
       <Image
         src="/images/lagos-market.jpg"
         fill
-        className="object-cover object-center z-0 opacity-60"
+        className="object-cover object-center z-0 opacity-90"
         alt="Background"
         priority
       />
-      <div className="absolute inset-0 bg-[#09090b]/70 z-0" />
+      <div className="absolute inset-0 bg-black/30 z-0" />
       <div className="relative z-10 max-w-7xl mx-auto">
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
@@ -73,7 +73,7 @@ export default async function BeneficiariesPage() {
           </p>
         </div>
       ) : (
-        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-y-32 gap-x-6 md:grid-cols-2">
           {beneficiaries.map((beneficiary) => (
             <li
               key={beneficiary.id}

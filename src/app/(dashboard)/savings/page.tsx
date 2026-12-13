@@ -187,15 +187,15 @@ export default async function SavingsPage() {
   );
 
   return (
-    <div className="relative w-full min-h-[calc(100vh-80px)] overflow-hidden p-4 md:p-8 bg-[#09090b]">
+    <div className="relative w-full min-h-[calc(100vh-80px)] p-4 md:p-8 bg-[#09090b]">
       <Image
         src="/images/lagos-market.jpg"
         fill
-        className="object-cover object-center z-0 opacity-60"
+        className="object-cover object-center z-0 opacity-90"
         alt="Background"
         priority
       />
-      <div className="absolute inset-0 bg-[#09090b]/70 z-0" />
+      <div className="absolute inset-0 bg-black/30 z-0" />
 
       <div className="relative z-10 max-w-7xl mx-auto">
         <Reveal>
@@ -219,7 +219,7 @@ export default async function SavingsPage() {
         </Reveal>
 
         {goals.length === 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 gap-y-24 gap-x-6 mt-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-y-32 gap-x-6 mt-4">
             <div className="bg-[#121212] border border-white/10 rounded-2xl p-12 h-full flex flex-col justify-between md:col-span-2 lg:col-span-3">
               <div className="mx-auto flex max-w-sm flex-col items-center gap-3 text-center">
                 <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-300">
@@ -237,7 +237,7 @@ export default async function SavingsPage() {
           </div>
         ) : (
           <>
-            <Stagger className="grid grid-cols-1 md:grid-cols-3 gap-6 gap-y-24 mb-24 mt-4">
+            <Stagger className="grid grid-cols-1 md:grid-cols-3 gap-y-32 gap-x-6 mb-24 mt-4">
               {goals.map((goal) => (
                 <StaggerItem key={goal.id} className="h-full">
                   <GoalCard goal={goal} />
