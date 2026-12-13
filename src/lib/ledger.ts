@@ -15,7 +15,7 @@ export async function createLedgerEntries(
   userId: string,
   entries: LedgerEntryInput[]
 ) {
-  if (entries.length === 0) return;
+  if (entries.length === 0) return true;
 
   for (const entry of entries) {
     if (!Number.isInteger(entry.amount) || entry.amount < 0) {
@@ -35,7 +35,7 @@ export async function createLedgerEntries(
 
   if (totalDebits !== totalCredits) {
     throw new Error(
-      `Unbalanced ledger entries: debits=${totalDebits}, credits=${totalCredits}`
+      `Ledger out of balance: debits=${totalDebits}, credits=${totalCredits}`
     );
   }
 
@@ -49,4 +49,6 @@ export async function createLedgerEntries(
       amount: entry.amount,
     })),
   });
+
+  return true;
 }
