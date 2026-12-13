@@ -1,0 +1,434 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "PaySplit API",
+    "version": "1.0.0",
+    "description": "Core API for PaySplit salary routing, split rules, KYC verification, and pay-cycle execution. All monetary amounts are integer kobo unless stated otherwise.",
+    "contact": {
+      "name": "PaySplit Support",
+      "email": "support@paysplit.app"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://paysplit-asobuilds.vercel.app",
+      "description": "Production"
+    },
+    {
+      "url": "http://localhost:3000",
+      "description": "Local development"
+    }
+  ],
+  "tags": [
+    { "name": "Authentication", "description": "Session creation and authentication." },
+    { "name": "Rules", "description": "Salary split rules and beneficiary destinations." },
+    { "name": "Pay Cycle", "description": "Salary ingestion and split execution." },
+    { "name": "KYC", "description": "Identity verification through Bytid." }
+  ],
+  "paths": {
+    "/api/auth/login": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Log in",
+        "description": "Validates credentials and sets the HttpOnly `paysplit_session` JWT cookie.",
+        "operationId": "login",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LoginRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authenticated. The session cookie is set on the response.",
+            "headers": {
+              "Set-Cookie": {
+                "description": "HttpOnly `paysplit_session` cookie.",
+                "schema": { "type": "string" }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AuthUser" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": {
+            "description": "Invalid credentials.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": "Invalid credentials" }
+              }
+            }
+          },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    },
+    "/api/rules": {
+      "get": {
+        "tags": ["Rules"],
+        "summary": "List active split rules",
+        "description": "Returns active rules belonging to the authenticated user.",
+        "operationId": "listRules",
+        "security": [{ "cookieAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Active rules for the current user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Rule" }
+                }
+              }
+            }
+          },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": {
+            "description": "Authenticated user no longer exists.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": "User not found" }
+              }
+            }
+          },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      },
+      "post": {
+        "tags": ["Rules"],
+        "summary": "Create a split rule",
+        "operationId": "createRule",
+        "security": [{ "cookieAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RuleInput" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Rule created.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Rule" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "404": {
+            "description": "Authenticated user no longer exists.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    },
+    "/api/paycycle/trigger": {
+      "post": {
+        "tags": ["Pay Cycle"],
+        "summary": "Trigger a pay cycle",
+        "description": "Creates a pay cycle for the authenticated user, calculates splits, executes transfers for active rules, and records the double-entry ledger. KYC must be VERIFIED. Supplying an idempotency key prevents duplicate execution of the same request.",
+        "operationId": "triggerPayCycle",
+        "security": [{ "cookieAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PayCycleTriggerRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Pay cycle processed or an existing idempotent result returned.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PayCycle" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": {
+            "description": "KYC has not been verified.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": "KYC verification required" }
+              }
+            }
+          },
+          "409": {
+            "description": "The idempotency key is already in use by another user.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": "Idempotency key already in use" }
+              }
+            }
+          },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    },
+    "/api/kyc": {
+      "post": {
+        "tags": ["KYC"],
+        "summary": "Verify BVN",
+        "description": "Verifies an 11-digit BVN through Bytid and, on success, marks the user as VERIFIED and issues a collection account number.",
+        "operationId": "verifyKyc",
+        "security": [{ "cookieAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/KycRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "KYC verified.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/KycUser" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "cookieAuth": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "paysplit_session",
+        "description": "HttpOnly JWT session cookie set by /api/auth/login."
+      },
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Reserved for future programmatic clients. The current implementation authenticates through the paysplit_session cookie."
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Invalid JSON or request validation failed.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ValidationError" },
+            "example": {
+              "error": "Validation failed",
+              "details": { "bvn": ["BVN must be exactly 11 digits"] }
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "No valid session.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "example": { "error": "Unauthorized" }
+          }
+        }
+      },
+      "ServerError": {
+        "description": "Unexpected server error.",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" },
+            "example": {
+              "error": "An unexpected error occurred. Please try again."
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": { "type": "string" }
+        }
+      },
+      "ValidationError": {
+        "allOf": [
+          { "$ref": "#/components/schemas/Error" },
+          {
+            "type": "object",
+            "properties": {
+              "details": {
+                "description": "Zod validation details.",
+                "oneOf": [
+                  { "type": "array", "items": { "type": "object" } },
+                  { "type": "object", "additionalProperties": true }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "LoginRequest": {
+        "type": "object",
+        "required": ["email", "password"],
+        "properties": {
+          "email": { "type": "string", "format": "email" },
+          "password": { "type": "string", "format": "password", "minLength": 1 }
+        }
+      },
+      "AuthUser": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "email": { "type": "string", "format": "email" },
+          "name": { "type": "string", "nullable": true }
+        }
+      },
+      "RuleInput": {
+        "type": "object",
+        "required": [
+          "type",
+          "value",
+          "destinationName",
+          "destinationAccount",
+          "destinationBank"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["PERCENTAGE", "FIXED", "HYBRID"]
+          },
+          "value": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "PERCENTAGE is basis points (2000 = 20%). FIXED is kobo."
+          },
+          "destinationName": { "type": "string", "minLength": 1 },
+          "destinationAccount": {
+            "type": "string",
+            "pattern": "^\\d{10}$",
+            "example": "0123456789"
+          },
+          "destinationBank": { "type": "string", "minLength": 1 },
+          "priority": { "type": "integer", "minimum": 0, "default": 0 }
+        }
+      },
+      "Rule": {
+        "allOf": [
+          { "$ref": "#/components/schemas/RuleInput" },
+          {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "userId": { "type": "string" },
+              "active": { "type": "boolean" },
+              "createdAt": { "type": "string", "format": "date-time" }
+            }
+          }
+        ]
+      },
+      "KycRequest": {
+        "type": "object",
+        "required": ["bvn"],
+        "properties": {
+          "bvn": {
+            "type": "string",
+            "pattern": "^\\d{11}$",
+            "example": "22212345678",
+            "description": "11-digit Bank Verification Number."
+          }
+        }
+      },
+      "KycUser": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "email": { "type": "string", "format": "email" },
+          "name": { "type": "string", "nullable": true },
+          "kycStatus": {
+            "type": "string",
+            "enum": ["UNVERIFIED", "PENDING", "VERIFIED"]
+          },
+          "collectionAccountNumber": { "type": "string", "nullable": true },
+          "collectionBankName": { "type": "string", "nullable": true }
+        }
+      },
+      "PayCycleTriggerRequest": {
+        "type": "object",
+        "required": ["grossAmountKobo"],
+        "properties": {
+          "grossAmountKobo": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Incoming salary amount in kobo."
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Optional client-generated key. Reusing it returns the original pay cycle instead of executing transfers twice."
+          }
+        }
+      },
+      "PayCycle": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "userId": { "type": "string" },
+          "grossAmount": { "type": "integer", "description": "In kobo." },
+          "status": {
+            "type": "string",
+            "enum": ["PENDING", "PROCESSING", "COMPLETED", "FAILED"]
+          },
+          "idempotencyKey": { "type": "string", "nullable": true },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "splits": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/SplitRecord" }
+          }
+        }
+      },
+      "SplitRecord": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "payCycleId": { "type": "string" },
+          "ruleId": { "type": "string" },
+          "amount": { "type": "integer", "description": "In kobo." },
+          "status": {
+            "type": "string",
+            "enum": ["PENDING", "COMPLETED", "FAILED"]
+          },
+          "paystackReference": { "type": "string", "nullable": true },
+          "error": {
+            "type": "string",
+            "nullable": true,
+            "description": "Split-engine shortfall or failure reason."
+          },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    }
+  }
+}
