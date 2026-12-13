@@ -62,7 +62,7 @@ function StatCard({
   valueClassName,
 }: StatCardProps) {
   const card = (
-    <div className="group flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-[#121212]/80 p-4 backdrop-blur-md transition-colors hover:border-[#33A7F5]/40">
+    <div className="group flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-[#121212]/95 p-4 backdrop-blur-sm transition-colors hover:border-[#33A7F5]/40">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs font-medium uppercase tracking-wider text-gray-400">
@@ -347,11 +347,11 @@ export default async function DashboardPage({
       <Image
         src="/images/desk-calculator.jpg"
         fill
-        className="object-cover object-center z-0 opacity-90"
+        className="object-cover object-center z-0 opacity-100"
         alt="Background"
         priority
       />
-      <div className="absolute inset-0 bg-black/30 z-0" />
+      <div className="absolute inset-0 bg-black/10 z-0" />
       <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -369,7 +369,7 @@ export default async function DashboardPage({
         </div>
 
         {showSetupChecklist && (
-          <GlassCard className="border-white/5 bg-[#121212]/50 p-4 md:p-6">
+          <GlassCard className="border-white/5 bg-[#121212]/95 p-4 backdrop-blur-sm md:p-6">
             <div className="flex items-center justify-between gap-4">
               <h2 className="text-base font-semibold text-white">
                 Setup Checklist
@@ -432,21 +432,23 @@ export default async function DashboardPage({
         </div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="flex h-[350px] flex-col [&>div]:flex-1 [&>div]:p-4">
+          <div className="flex h-[350px] flex-col [&>div]:flex-1 [&>div]:bg-[#121212]/95 [&>div]:p-4 [&>div]:backdrop-blur-sm">
             <CashflowChart
               data={JSON.parse(JSON.stringify(serializedChartData))}
             />
           </div>
-          <div className="flex h-[350px] flex-col [&>div]:flex-1 [&>div]:p-4">
+          <div className="flex h-[350px] flex-col [&>div]:flex-1 [&>div]:bg-[#121212]/95 [&>div]:p-4 [&>div]:backdrop-blur-sm">
             <TransfersBillsChart />
           </div>
         </div>
 
-        <PayCycleTable
-          payCycles={JSON.parse(JSON.stringify(serializedPayCycles))}
-          currentPage={currentPage}
-          totalPages={totalPages}
-        />
+        <div className="[&>div]:bg-[#121212]/95 [&>div]:backdrop-blur-sm">
+          <PayCycleTable
+            payCycles={JSON.parse(JSON.stringify(serializedPayCycles))}
+            currentPage={currentPage}
+            totalPages={totalPages}
+          />
+        </div>
       </div>
     </div>
   );

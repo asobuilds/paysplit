@@ -57,7 +57,7 @@ function GoalCard({
   const overdue = !funded && days < 0;
 
   return (
-    <div className="group relative flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-[#121212] p-5 transition-colors hover:border-[#33A7F5]/30">
+    <div className="group relative flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-[#121212]/95 backdrop-blur-sm p-5 transition-colors hover:border-[#33A7F5]/30">
       <Link
         href={`/savings/${goal.id}`}
         aria-label={`View wallet ${goal.name}`}
@@ -191,15 +191,15 @@ export default async function SavingsPage() {
       <Image
         src="/images/lagos-market.jpg"
         fill
-        className="object-cover object-center z-0 opacity-90"
+        className="object-cover object-center z-0 opacity-100"
         alt="Background"
         priority
       />
-      <div className="absolute inset-0 bg-black/30 z-0" />
+      <div className="absolute inset-0 bg-black/10 z-0" />
 
       <div className="relative z-10 max-w-7xl mx-auto">
         <Reveal>
-          <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 relative z-10 max-w-3xl rounded-3xl border border-white/10 bg-[#121212] p-6 md:p-8 mb-8 shadow-sm">
+          <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 relative z-10 max-w-3xl rounded-3xl border border-white/10 bg-[#121212]/95 backdrop-blur-sm p-6 md:p-8 mb-8 shadow-sm">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="flex items-center gap-2 text-sm font-medium text-[#33A7F5]">
@@ -219,8 +219,8 @@ export default async function SavingsPage() {
         </Reveal>
 
         {goals.length === 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-y-32 gap-x-6 mt-4">
-            <div className="bg-[#121212] border border-white/10 rounded-2xl p-12 h-full flex flex-col justify-between md:col-span-2 lg:col-span-3">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-y-64 gap-x-6 mt-4">
+            <div className="bg-[#121212]/95 backdrop-blur-sm border border-white/10 rounded-2xl p-12 h-full flex flex-col justify-between md:col-span-2 lg:col-span-3">
               <div className="mx-auto flex max-w-sm flex-col items-center gap-3 text-center">
                 <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-300">
                   <PiggyBank className="h-7 w-7" />
@@ -237,7 +237,7 @@ export default async function SavingsPage() {
           </div>
         ) : (
           <>
-            <Stagger className="grid grid-cols-1 md:grid-cols-3 gap-y-32 gap-x-6 mb-24 mt-4">
+            <Stagger className="grid grid-cols-1 md:grid-cols-3 gap-y-64 gap-x-6 mb-24 mt-4">
               {goals.map((goal) => (
                 <StaggerItem key={goal.id} className="h-full">
                   <GoalCard goal={goal} />

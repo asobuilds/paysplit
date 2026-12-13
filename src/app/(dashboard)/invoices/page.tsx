@@ -92,11 +92,11 @@ export default async function InvoicesPage({
       <Image
         src="/naira-notes.jpg"
         fill
-        className="object-cover object-center z-0 opacity-90"
+        className="object-cover object-center z-0 opacity-100"
         alt="Background"
         priority
       />
-      <div className="absolute inset-0 bg-black/30 z-0" />
+      <div className="absolute inset-0 bg-black/10 z-0" />
       <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -141,7 +141,7 @@ export default async function InvoicesPage({
           })}
         </div>
 
-        <div className="mb-32 overflow-hidden rounded-2xl border border-white/10 bg-[#121212] shadow-sm">
+        <div className="mb-64 overflow-hidden rounded-2xl border border-white/10 bg-[#121212]/95 shadow-sm backdrop-blur-sm">
           <div className="flex items-center justify-between gap-4 border-b border-white/10 px-6 py-5">
             <div>
               <h2 className="text-lg font-semibold text-white">

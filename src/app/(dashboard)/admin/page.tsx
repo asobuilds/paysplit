@@ -57,11 +57,11 @@ export default async function AdminPage() {
       <Image
         src="/naira-notes.jpg"
         fill
-        className="object-cover object-center z-0 opacity-90"
+        className="object-cover object-center z-0 opacity-100"
         alt="Background"
         priority
       />
-      <div className="absolute inset-0 bg-black/30 z-0" />
+      <div className="absolute inset-0 bg-black/10 z-0" />
       <div className="relative z-10 max-w-7xl mx-auto">
         <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -82,7 +82,7 @@ export default async function AdminPage() {
           </span>
         </div>
 
-        <GlassCard className="overflow-hidden bg-[#121212] border border-white/10 shadow-2xl">
+        <GlassCard className="overflow-hidden bg-[#121212]/95 border border-white/10 shadow-2xl backdrop-blur-sm">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] border-collapse text-left text-sm">
               <thead>

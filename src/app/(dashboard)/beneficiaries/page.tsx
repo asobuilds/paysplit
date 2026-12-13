@@ -40,11 +40,11 @@ export default async function BeneficiariesPage() {
       <Image
         src="/images/lagos-market.jpg"
         fill
-        className="object-cover object-center z-0 opacity-90"
+        className="object-cover object-center z-0 opacity-100"
         alt="Background"
         priority
       />
-      <div className="absolute inset-0 bg-black/30 z-0" />
+      <div className="absolute inset-0 bg-black/10 z-0" />
       <div className="relative z-10 max-w-7xl mx-auto">
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
@@ -63,7 +63,7 @@ export default async function BeneficiariesPage() {
       </div>
 
       {beneficiaries.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-2xl border border-white/10 bg-[#121212] p-12 text-center">
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-white/10 bg-[#121212]/95 backdrop-blur-sm p-12 text-center">
           <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-300">
             <Users className="h-7 w-7" />
           </span>
@@ -73,11 +73,11 @@ export default async function BeneficiariesPage() {
           </p>
         </div>
       ) : (
-        <ul className="grid grid-cols-1 gap-y-32 gap-x-6 md:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-y-64 gap-x-6 md:grid-cols-2">
           {beneficiaries.map((beneficiary) => (
             <li
               key={beneficiary.id}
-              className="flex items-center gap-4 rounded-2xl border border-white/10 bg-[#121212] p-5 transition-colors hover:border-emerald-500/30"
+              className="flex items-center gap-4 rounded-2xl border border-white/10 bg-[#121212]/95 backdrop-blur-sm p-5 transition-colors hover:border-emerald-500/30"
             >
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-300">
                 <Users className="h-5 w-5" />
