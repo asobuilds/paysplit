@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   Banknote,
@@ -61,15 +62,16 @@ function StatCard({
   valueClassName,
 }: StatCardProps) {
   const card = (
-    <div className="group h-full rounded-2xl border border-white/10 bg-[#121212] p-4 transition-colors hover:border-[#33A7F5]/40 md:p-6">
+    <div className="group flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-[#121212]/80 p-4 backdrop-blur-md transition-colors hover:border-[#33A7F5]/40">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs font-medium uppercase tracking-wider text-gray-400">
             {label}
           </p>
           <p
+            title={String(value)}
             className={cn(
-              "mt-2 break-words text-xl font-bold leading-tight tracking-tight md:text-2xl",
+              "mt-2 truncate text-xl font-bold leading-tight tracking-tight md:text-2xl",
               valueClassName ?? "text-white"
             )}
           >
@@ -341,8 +343,16 @@ export default async function DashboardPage({
   const serializedRulesInput = JSON.parse(JSON.stringify(rulesInput));
 
   return (
-    <div className="min-h-screen w-full bg-[#09090b] p-4 md:p-6 lg:p-8">
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 lg:gap-8">
+    <div className="relative w-full min-h-[calc(100vh-80px)] overflow-hidden p-4 md:p-8">
+      <Image
+        src="/images/desk-calculator.jpg"
+        fill
+        className="object-cover object-center z-0 opacity-80"
+        alt="Background"
+        priority
+      />
+      <div className="absolute inset-0 bg-[#09090b]/60 z-0" />
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-white md:text-3xl">
@@ -415,15 +425,21 @@ export default async function DashboardPage({
           </GlassCard>
         )}
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
           {stats.map((stat) => (
             <StatCard key={stat.label} {...stat} />
           ))}
         </div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <CashflowChart data={JSON.parse(JSON.stringify(serializedChartData))} />
-          <TransfersBillsChart />
+          <div className="flex h-[350px] flex-col [&>div]:flex-1 [&>div]:p-4">
+            <CashflowChart
+              data={JSON.parse(JSON.stringify(serializedChartData))}
+            />
+          </div>
+          <div className="flex h-[350px] flex-col [&>div]:flex-1 [&>div]:p-4">
+            <TransfersBillsChart />
+          </div>
         </div>
 
         <PayCycleTable
