@@ -1,0 +1,105 @@
+.swagger-dark .swagger-ui {
+  color: #e4e4e7;
+  font-family: inherit;
+}
+
+.swagger-dark .swagger-ui .wrapper {
+  padding: 0;
+}
+
+.swagger-dark .swagger-ui .topbar {
+  background-color: #09090b;
+}
+
+.swagger-dark .swagger-ui .info .title,
+.swagger-dark .swagger-ui .info p,
+.swagger-dark .swagger-ui .info li,
+.swagger-dark .swagger-ui .opblock-tag,
+.swagger-dark .swagger-ui .opblock-tag small,
+.swagger-dark .swagger-ui .opblock .opblock-summary-description,
+.swagger-dark .swagger-ui .opblock .opblock-summary-path,
+.swagger-dark .swagger-ui .opblock .opblock-summary-path__deprecated,
+.swagger-dark .swagger-ui .model-title,
+.swagger-dark .swagger-ui .model,
+.swagger-dark .swagger-ui .property-row,
+.swagger-dark .swagger-ui table thead tr th,
+.swagger-dark .swagger-ui .parameter__name,
+.swagger-dark .swagger-ui .parameter__type,
+.swagger-dark .swagger-ui .response-col_status,
+.swagger-dark .swagger-ui .response-col_description,
+.swagger-dark .swagger-ui .markdown p,
+.swagger-dark .swagger-ui .renderedMarkdown p,
+.swagger-dark .swagger-ui label,
+.swagger-dark .swagger-ui .tab li {
+  color: #e4e4e7;
+}
+
+.swagger-dark .swagger-ui a {
+  color: #33a7f5;
+}
+
+.swagger-dark .swagger-ui .scheme-container,
+.swagger-dark .swagger-ui .opblock,
+.swagger-dark .swagger-ui .models,
+.swagger-dark .swagger-ui section.models,
+.swagger-dark .swagger-ui .opblock-body,
+.swagger-dark .swagger-ui .responses-inner,
+.swagger-dark .swagger-ui .opblock-description-wrapper,
+.swagger-dark .swagger-ui .opblock-external-docs-wrapper,
+.swagger-dark .swagger-ui .opblock-title_normal,
+.swagger-dark .swagger-ui .dialog-ux .modal-ux {
+  background: #121212;
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: none;
+}
+
+.swagger-dark .swagger-ui .opblock .opblock-summary {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.swagger-dark .swagger-ui .model-container,
+.swagger-dark .swagger-ui .model-box,
+.swagger-dark .swagger-ui .highlight-code,
+.swagger-dark .swagger-ui .microlight,
+.swagger-dark .swagger-ui .opblock-body pre.microlight {
+  background: #09090b !important;
+  color: #e4e4e7 !important;
+}
+
+.swagger-dark .swagger-ui .btn {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: #121212;
+  color: #e4e4e7;
+}
+
+.swagger-dark .swagger-ui .btn.authorize {
+  border-color: #33a7f5;
+  color: #33a7f5;
+}
+
+.swagger-dark .swagger-ui .btn.authorize svg {
+  fill: #33a7f5;
+}
+
+.swagger-dark .swagger-ui input[type="text"],
+.swagger-dark .swagger-ui input[type="password"],
+.swagger-dark .swagger-ui input[type="search"],
+.swagger-dark .swagger-ui textarea,
+.swagger-dark .swagger-ui select {
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: #09090b;
+  color: #ffffff;
+}
+
+.swagger-dark .swagger-ui table tbody tr td {
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #a1a1aa;
+}
+
+.swagger-dark .swagger-ui .dialog-ux .modal-ux-header h3 {
+  color: #ffffff;
+}
+
+.swagger-dark .swagger-ui .dialog-ux .modal-ux-header {
+  border-color: rgba(255, 255, 255, 0.1);
+}

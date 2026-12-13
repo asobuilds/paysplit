@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import "swagger-ui-dist/swagger-ui.css";
+import "./swagger-dark.css";
 
 const SwaggerUI = dynamic(() => import("swagger-ui-react"), {
   ssr: false,
@@ -24,7 +25,7 @@ export default function ApiDocsPage() {
           </p>
         </div>
 
-        <div className="overflow-hidden rounded-2xl border border-white/10 bg-white p-2 shadow-sm">
+        <div className="swagger-dark overflow-hidden rounded-2xl border border-white/10 bg-[#121212] p-2 shadow-sm">
           <SwaggerUI url="/openapi.json" />
         </div>
       </div>

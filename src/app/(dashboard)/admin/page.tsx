@@ -63,23 +63,25 @@ export default async function AdminPage() {
       />
       <div className="absolute inset-0 bg-black/10 z-0" />
       <div className="relative z-10 max-w-7xl mx-auto">
-        <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="flex items-center gap-2 text-sm font-medium text-emerald-300">
-              <ShieldCheck className="h-4 w-4" />
-              Admin
-            </p>
-            <h1 className="mt-2 bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-3xl font-bold tracking-tight text-transparent md:text-4xl">
-              Admin Dashboard
-            </h1>
-            <p className="mt-2 max-w-lg text-sm text-gray-400">
-              Monitor every user&apos;s KYC state and routed volume, and fire a
-              sandbox pay-in to exercise the split engine.
-            </p>
+        <div className="mb-8 rounded-3xl border border-white/10 bg-[#121212]/90 p-6 shadow-2xl backdrop-blur-md md:p-8">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="flex items-center gap-2 text-sm font-medium text-[#33A7F5]">
+                <ShieldCheck className="h-4 w-4" />
+                Admin
+              </p>
+              <h1 className="mt-2 text-3xl font-bold tracking-tight text-white md:text-4xl">
+                Admin Dashboard
+              </h1>
+              <p className="mt-2 max-w-lg text-sm text-white">
+                Monitor every user&apos;s KYC state and routed volume, and fire
+                a sandbox pay-in to exercise the split engine.
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-2 self-start rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-gray-300 sm:self-auto">
+              {users.length} {users.length === 1 ? "user" : "users"}
+            </span>
           </div>
-          <span className="inline-flex items-center gap-2 self-start rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-gray-300 sm:self-auto">
-            {users.length} {users.length === 1 ? "user" : "users"}
-          </span>
         </div>
 
         <GlassCard className="overflow-hidden bg-[#121212]/95 border border-white/10 shadow-2xl backdrop-blur-sm">
