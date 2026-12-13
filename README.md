@@ -1,5 +1,11 @@
 # PaySplit
 
+**Live URL:** https://paysplit-asobuilds.vercel.app
+
+**Demo Video:** https://www.loom.com/share/14cc28a919874943ac5dd9498d6aa1c2
+
+**API Documentation (Swagger):** https://paysplit-asobuilds.vercel.app/api-docs
+
 **Your salary, on autopilot.**
 
 PaySplit is a premium fintech application that automatically routes every incoming salary into the places that matter — savings goals, investments, family transfers, and bills — based on user-defined rules. Instead of manually splitting your paycheck each month, you define the destiny of every naira once and PaySplit executes it atomically every payday.
@@ -7,10 +13,6 @@ PaySplit is a premium fintech application that automatically routes every incomi
 Every split is calculated in **kobo (integers)**, recorded, and reconcilable. No floats, no rounding drift, no surprises.
 
 > **Status:** Feature-complete MVP — built in 6 days for submission.
-
-**Live URL:** [https://paysplit-asobuilds.vercel.app](https://paysplit-asobuilds.vercel.app)
-
-**Demo Video:** _[Loom link coming soon — add the demo walkthrough here]_
 
 ---
 
@@ -32,6 +34,7 @@ Every split is calculated in **kobo (integers)**, recorded, and reconcilable. No
 - [Roadmap & Future Features](#roadmap--future-features)
 - [Competitive Landscape & Product Vision](#competitive-landscape--product-vision)
 - [Agentic Workflow](#agentic-workflow)
+- [Assets & Attributions](#assets--attributions)
 - [License](#license)
 
 ---
@@ -90,6 +93,11 @@ Most people don't fail to earn — they fail to allocate. PaySplit turns salary 
 - **Support Ticket System:** Help center with a support form, FAQ accordion, and quick links.
 - Support tickets persist to the database and return a ticket ID.
 - Live Chat opens the in-app AI assistant.
+
+### Ledger & API
+
+- **True Double-Entry Ledger:** Mathematically balanced Debits and Credits for every transaction.
+- **OpenAPI / Swagger Documentation.** Interactive API reference at `/api-docs`, generated from `public/openapi.json`.
 
 ### Real-Time Split Preview
 
@@ -416,7 +424,7 @@ PaySplit is designed to feel like a premium fintech product, not a CRUD dashboar
 
 ## Testing
 
-The suite runs with **Vitest** (`npm run test`): **56 passing Vitest tests covering the rules engine, API routes, KYC integration, and UI components** across 9 files:
+The suite runs with **Vitest** (`npm run test`): **59 passing Vitest tests covering the rules engine, API routes, KYC integration, ledger balancing, and UI components** across 10 files:
 
 | Suite | File | Tests |
 |-------|------|------:|
@@ -428,8 +436,9 @@ The suite runs with **Vitest** (`npm run test`): **56 passing Vitest tests cover
 | **Bytid KYC** | `src/lib/bytid.test.ts` | 4 |
 | **Beneficiaries API** | `src/app/api/beneficiaries/[id]/route.test.ts` | 4 |
 | **PasswordInput** | `src/components/PasswordInput.test.tsx` | 3 |
+| **Ledger Balancing** | `src/lib/ledger.test.ts` | 3 |
 | **Sidebar** | `src/components/Sidebar.test.tsx` | 2 |
-| **Total** | **9 files** | **56** |
+| **Total** | **10 files** | **59** |
 
 The split engine is a pure function tested for percentage and fixed rules, priority ordering, the priority waterfall, over-budget capping, hybrid rules, and zero/negative edge cases. API tests assert session guards, Zod validation, user scoping, and Prisma error handling. Component tests use `@testing-library/react` with `jsdom`, and API route tests mock `getSession` and `prisma` so they never touch the real database. A manual QA pass is documented in [`TESTING.md`](./TESTING.md).
 
@@ -523,6 +532,12 @@ PaySplit was built using a **Director + OpenCode** agentic workflow. The human *
 - **Write Agent** — maintains documentation after milestones.
 
 Strict architectural guidelines for every agent are documented in [`AGENT.md`](./AGENT.md) — covering Server/Client boundaries, the Prisma singleton, kobo-only money math, atomic transactions, and graceful payment-provider fallbacks. The original swarm directives live in [`AGENTS.md`](./AGENTS.md), and tool rationale in [`TOOLS.md`](./TOOLS.md).
+
+---
+
+## Assets & Attributions
+
+The background images used across the Landing Page and Dashboard (e.g., Lagos market, Naira notes, desk calculator) are sourced from Pexels.com, a free stock photo platform.
 
 ---
 

@@ -116,6 +116,7 @@ The fallback lives in `src/lib/hepaid.ts`. Do not "fix" this behavior by failing
 
 - Call `verifyBVN(bvn)` from `src/lib/bytid.ts`; do not stub or fake identity results in application code.
 - Payouts are gated on `kycStatus === "VERIFIED"`; do not bypass this check.
+- KYC status MUST be enforced at the API level in /api/paycycle/trigger to prevent unverified users from bypassing the UI and executing payouts.
 - For tests and local development, use the Bytid sandbox BVN `22212345678`.
 
 ---
@@ -136,9 +137,10 @@ DATABASE_URL="postgresql://user:password@host:port/dbname?sslmode=no-verify&conn
 
 ## 7. Financial Integrity
 
+- **Double-entry accounting.** All financial mutations MUST write to the LedgerEntry table within a Prisma $transaction to ensure Double-Entry accounting (Debits = Credits).
 - **Money is integer kobo.** Never use floats for money. Convert at the UI boundary (`value * 100`) and store integers.
 - **Atomic execution.** Split execution must run inside Prisma `$transaction`.
-- **Pure engine.** `src/lib/split-engine.ts` stays a pure function with 100% test coverage. Do not add I/O to it. The suite currently has **56 passing tests across 9 files** covering the rules engine, API routes, CSV export, authentication, BVN verification, beneficiary deletion, the password input component, and the collapsible sidebar — keep it green (`npm run test`).
+- **Pure engine.** `src/lib/split-engine.ts` stays a pure function with 100% test coverage. Do not add I/O to it. The suite currently has **59 passing tests across 10 files** covering the rules engine, API routes, CSV export, authentication, BVN verification, ledger balancing, beneficiary deletion, the password input component, and the collapsible sidebar — keep it green (`npm run test`).
 - **No overfunding.** Clamp goal contributions to `targetAmount`.
 - **Cascading deletes.** Relational cleanup relies on `onDelete: Cascade` (and `SetNull` where appropriate). Do not reintroduce orphaned foreign keys.
 

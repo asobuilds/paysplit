@@ -2,6 +2,14 @@
 
 PaySplit is a fintech product, so every tool choice was judged against three criteria: **type safety**, **financial correctness**, and **deployment reliability on Vercel**. This document explains the stack we chose and why.
 
+## Final Tool Summary
+
+- **KYC:** Bytid (Real sandbox BVN verification).
+- **Payments:** HePaid (Real sandbox API with graceful fallback for starter-tier limits).
+- **Email:** ZeptoMail (Real SMTP transactional emails).
+- **Database:** Aiven PostgreSQL + Prisma 7.
+- **Testing:** Vitest (59 tests).
+
 ---
 
 ## Next.js 16 (App Router, RSC, Route Handlers)
@@ -42,6 +50,12 @@ We use Tailwind `4.3.3` with `tw-animate-css` for the motion utilities.
 - **Vercel-safe connection handling.** A single Prisma singleton plus `connection_limit=1` (and `sslmode=no-verify` for Aiven) avoids serverless connection exhaustion.
 
 We chose Prisma over raw `pg` queries because the type safety and composability directly reduce financial-logic bugs.
+
+---
+
+## Double-Entry Ledger
+
+PaySplit records every financial mutation as balanced debit/credit pairs in `LedgerEntry`. The pay-cycle trigger writes the salary inflow and each successful split posting inside the same Prisma `$transaction` as `SplitRecord` creation and Pod balance updates. `createLedgerEntries` validates integer-kobo amounts and rejects any batch where total debits do not equal total credits, so an accounting error rolls back the transaction instead of persisting an inconsistent money state. This gives the product reconciliation, auditability, and defense-in-depth against split-engine regressions.
 
 ---
 
@@ -155,7 +169,7 @@ The assistant is intentionally structured so the heuristic can later be swapped 
 
 `src/lib/split-engine.ts` is a **pure function**: given `grossSalaryKobo` and rules, it returns split amounts. This guarantees:
 
-- **100% test coverage** across percentage, fixed, and priority-waterfall scenarios — part of the **56 passing tests across 9 files** covering the rules engine, API routes, CSV export, authentication, BVN verification, beneficiary deletion, the password input component, and the collapsible sidebar.
+- **100% test coverage** across percentage, fixed, and priority-waterfall scenarios — part of the **59 passing tests across 10 files** covering the rules engine, API routes, CSV export, authentication, BVN verification, ledger balancing, beneficiary deletion, the password input component, and the collapsible sidebar.
 - **No floating-point drift** — all amounts are integer kobo using safe division.
 - **Isolation** — unit-testable without a database or network.
 - **Reuse** — the same engine powers both the real-time dashboard preview and pay-cycle execution.
@@ -178,3 +192,9 @@ The assistant is intentionally structured so the heuristic can later be swapped 
 ```
 
 Vercel invokes `/api/cron/paycycle` at midnight on the 1st of every month. The endpoint is protected by `CRON_SECRET` and executes each user's active rules atomically.
+
+---
+
+## Assets
+
+All background imagery (Lagos market, Naira notes, calculator) is sourced from Pexels.com, ensuring high-quality visuals with open licensing.
