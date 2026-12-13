@@ -67,9 +67,11 @@ export default async function BeneficiariesPage() {
           <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-300">
             <Users className="h-7 w-7" />
           </span>
-          <h2 className="text-xl font-semibold text-white">No beneficiaries yet</h2>
+          <h2 className="text-xl font-semibold text-white">
+            No beneficiaries added yet
+          </h2>
           <p className="max-w-sm text-sm text-gray-400">
-            Add a beneficiary to start routing rules to a real destination.
+            Add a recipient to start routing funds.
           </p>
         </div>
       ) : (

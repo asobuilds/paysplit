@@ -49,6 +49,9 @@ const loginUserSchema = z.object({
     return NextResponse.json({ success: true, user: { id: user.id, email } });
   } catch (error) {
     console.error("Database operation failed:", error instanceof Error ? error.message : "Unknown error");
-    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+    return NextResponse.json(
+      { error: "An unexpected error occurred. Please try again." },
+      { status: 500 }
+    );
   }
 }

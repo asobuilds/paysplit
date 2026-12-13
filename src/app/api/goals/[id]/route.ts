@@ -138,6 +138,11 @@ export async function DELETE(_request: Request, { params }: RouteContext) {
 
     return NextResponse.json({ success: true });
   } catch (error) {
+    console.error(
+      "Failed to delete goal:",
+      error instanceof Error ? error.message : "Unknown error"
+    );
+
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
       error.code === "P2003"
@@ -151,7 +156,7 @@ export async function DELETE(_request: Request, { params }: RouteContext) {
     }
 
     return NextResponse.json(
-      { error: "Failed to delete goal" },
+      { error: "An unexpected error occurred. Please try again." },
       { status: 500 }
     );
   }

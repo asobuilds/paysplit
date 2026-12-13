@@ -42,7 +42,11 @@ export async function GET() {
     });
 
     return NextResponse.json(rules);
-  } catch {
+  } catch (error) {
+    console.error(
+      "Failed to fetch rules:",
+      error instanceof Error ? error.message : "Unknown error"
+    );
     return NextResponse.json(
       { error: "Failed to fetch rules" },
       { status: 500 }
@@ -98,7 +102,7 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("Database operation failed:", error instanceof Error ? error.message : "Unknown error");
     return NextResponse.json(
-      { error: "Internal Server Error" },
+      { error: "An unexpected error occurred. Please try again." },
       { status: 500 }
     );
   }

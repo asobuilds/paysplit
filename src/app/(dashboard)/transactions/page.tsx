@@ -216,8 +216,7 @@ export default async function TransactionsPage() {
                 No transactions yet
               </h3>
               <p className="max-w-sm text-sm text-gray-400">
-                Once your first pay cycle runs, every inflow and transfer will
-                appear here.
+                Run a pay cycle to see your history.
               </p>
             </div>
           ) : (

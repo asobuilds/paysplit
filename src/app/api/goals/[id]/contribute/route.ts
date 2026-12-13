@@ -73,7 +73,7 @@ export async function POST(
   } catch (error) {
     console.error("Database operation failed:", error instanceof Error ? error.message : "Unknown error");
     return NextResponse.json(
-      { error: "Internal Server Error" },
+      { error: "An unexpected error occurred. Please try again." },
       { status: 500 }
     );
   }

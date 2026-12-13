@@ -161,13 +161,13 @@ export default async function InvoicesPage({
                 <ReceiptText className="h-7 w-7" />
               </span>
               <h3 className="mt-4 text-lg font-semibold text-white">
-                No invoices found
+                No invoices generated yet
               </h3>
-              <p className="mt-1 max-w-sm text-sm text-gray-400">
-                {status
-                  ? `There are no ${status.toLowerCase()} invoices right now.`
-                  : "Invoices will appear here once they are created."}
-              </p>
+              {status && (
+                <p className="mt-1 max-w-sm text-sm text-gray-400">
+                  No {status.toLowerCase()} invoices match this filter.
+                </p>
+              )}
             </div>
           ) : (
             <div className="overflow-x-auto">

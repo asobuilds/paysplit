@@ -104,11 +104,12 @@ export default async function RulesPage() {
                   <Target className="h-7 w-7" />
                 </span>
                 <h2 className="text-xl font-semibold text-white">
-                  No rules yet
+                  No split rules yet
                 </h2>
                 <p className="text-sm text-gray-400">
-                  Create your first rule to put your salary on autopilot.
+                  Create your first rule to automate your salary distribution.
                 </p>
+                <CreateRuleModal />
               </div>
             </div>
           </div>

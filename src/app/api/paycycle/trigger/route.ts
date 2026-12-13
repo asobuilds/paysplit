@@ -285,7 +285,7 @@ export async function POST(req: NextRequest) {
 
     console.error("DATABASE ERROR:", error);
     return NextResponse.json(
-      { error: "Internal Server Error" },
+      { error: "An unexpected error occurred. Please try again." },
       { status: 500 }
     );
   }

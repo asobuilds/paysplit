@@ -81,7 +81,7 @@ export async function POST(request: Request) {
       error instanceof Error ? error.message : "Unknown error"
     );
     return NextResponse.json(
-      { error: "Failed to create support ticket" },
+      { error: "An unexpected error occurred. Please try again." },
       { status: 500 }
     );
   }

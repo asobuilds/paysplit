@@ -27,6 +27,9 @@ export async function POST(req: Request) {
     if (typeof error === "object" && error !== null && "code" in error && (error as { code?: unknown }).code === "P2002") {
       return NextResponse.json({ error: "Email already exists" }, { status: 400 });
     }
-    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
+    return NextResponse.json(
+      { error: "An unexpected error occurred. Please try again." },
+      { status: 500 }
+    );
   }
 }
