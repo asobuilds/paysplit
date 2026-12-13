@@ -187,12 +187,17 @@ export default async function SavingsPage() {
   );
 
   return (
-    <div className="relative overflow-hidden flex flex-col min-h-screen w-full pb-32 bg-[#09090b]">
-      <Image src="/images/lagos-market.jpg" fill className="object-cover object-center z-0 opacity-80" alt="Lagos Market Background" priority />
-      <div className="absolute inset-0 bg-black/30 z-0" />
-      <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#09090b] via-[#09090b]/80 to-transparent z-0 pointer-events-none" />
+    <div className="relative w-full min-h-[calc(100vh-80px)] overflow-hidden p-4 md:p-8 bg-[#09090b]">
+      <Image
+        src="/images/lagos-market.jpg"
+        fill
+        className="object-cover object-center z-0 opacity-60"
+        alt="Background"
+        priority
+      />
+      <div className="absolute inset-0 bg-[#09090b]/70 z-0" />
 
-      <div className="relative z-10 w-full max-w-7xl mx-auto flex flex-col flex-grow px-4 md:px-8 pt-12 pb-24">
+      <div className="relative z-10 max-w-7xl mx-auto">
         <Reveal>
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 relative z-10 max-w-3xl rounded-3xl border border-white/10 bg-[#121212] p-6 md:p-8 mb-8 shadow-sm">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">

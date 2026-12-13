@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { redirect } from "next/navigation";
 import { Building2, CreditCard, Users } from "lucide-react";
 
@@ -35,8 +36,16 @@ export default async function BeneficiariesPage() {
   });
 
   return (
-    <div className="min-h-screen w-full bg-gradient-to-br from-[#09090b] via-[#0a0514] to-[#1a0b2e] px-4 py-16 md:px-8">
-      <div className="mx-auto w-full max-w-5xl">
+    <div className="relative w-full min-h-[calc(100vh-80px)] overflow-hidden p-4 md:p-8 bg-[#09090b]">
+      <Image
+        src="/images/lagos-market.jpg"
+        fill
+        className="object-cover object-center z-0 opacity-60"
+        alt="Background"
+        priority
+      />
+      <div className="absolute inset-0 bg-[#09090b]/70 z-0" />
+      <div className="relative z-10 max-w-7xl mx-auto">
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="flex items-center gap-2 text-sm font-medium text-emerald-300">
