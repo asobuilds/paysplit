@@ -62,7 +62,7 @@ function StatCard({
   valueClassName,
 }: StatCardProps) {
   const card = (
-    <div className="group flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-[#121212]/95 p-4 backdrop-blur-sm transition-colors hover:border-[#33A7F5]/40">
+    <div className="group flex h-full cursor-pointer flex-col justify-between rounded-2xl border border-white/10 bg-[#121212]/95 p-4 backdrop-blur-sm transition-all duration-200 hover:border-white/30">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs font-medium uppercase tracking-wider text-gray-400">
@@ -241,7 +241,7 @@ export default async function DashboardPage({
         ? `Next payday: ${nextSalaryLabel}`
         : "Next payday: not set",
       icon: Banknote,
-      href: "/dashboard#history",
+      href: "/transactions",
       valueClassName: "text-emerald-400",
     },
     {
@@ -251,6 +251,7 @@ export default async function DashboardPage({
         ? `Acct ${collectionAccountNumber}`
         : "Salary provider",
       icon: Landmark,
+      href: "/me",
     },
     {
       label: "Savings Pocket",
