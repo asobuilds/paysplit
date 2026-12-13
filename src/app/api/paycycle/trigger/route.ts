@@ -15,6 +15,20 @@ export async function POST(req: NextRequest) {
 
   const { userId } = session;
 
+  const kycUser = await prisma.user
+    .findUnique({
+      where: { id: userId },
+      select: { kycStatus: true },
+    })
+    .catch(() => null);
+
+  if (!kycUser || kycUser.kycStatus !== "VERIFIED") {
+    return NextResponse.json(
+      { error: "KYC verification required" },
+      { status: 403 }
+    );
+  }
+
   let body: unknown;
 
   try {
@@ -100,19 +114,6 @@ export async function POST(req: NextRequest) {
       ruleInputs
     );
 
-    // Skip zero-amount splits so we never send a 0 kobo transfer to HePaid.
-    const payableSplits = calculation.splits.filter(
-      (split) => split.amount > 0
-    );
-
-    const podIncrements = new Map<string, number>();
-    for (const split of payableSplits) {
-      const podId = podByRuleId[split.ruleId];
-      if (podId) {
-        podIncrements.set(podId, (podIncrements.get(podId) ?? 0) + split.amount);
-      }
-    }
-
     const payCycle = await prisma.payCycle.create({
       data: {
         userId,
@@ -123,6 +124,7 @@ export async function POST(req: NextRequest) {
     });
 
     const ruleById = new Map(unlockedRules.map((rule) => [rule.id, rule]));
+    const podIncrements = new Map<string, number>();
 
     type SplitRecordResult = {
       ruleId: string;
@@ -130,19 +132,40 @@ export async function POST(req: NextRequest) {
       amount: number;
       status: "COMPLETED" | "FAILED";
       paystackReference: string | null;
+      error: string | null;
     };
 
     const splitResults: SplitRecordResult[] = await Promise.all(
-      payableSplits.map(async (split): Promise<SplitRecordResult> => {
+      calculation.splits.map(async (split): Promise<SplitRecordResult> => {
+        const baseRecord = {
+          ruleId: split.ruleId,
+          payCycleId: payCycle.id,
+          amount: split.amount,
+          error: split.error ?? null,
+        };
+
+        // No funds reached this rule. Persist it so the shortfall is visible
+        // in history instead of silently disappearing.
+        if (split.amount <= 0) {
+          return {
+            ...baseRecord,
+            status: "FAILED",
+            paystackReference: null,
+          };
+        }
+
         const podId = podByRuleId[split.ruleId];
 
         // Pod destination: internal routing. No external transfer is made;
         // the Pod balance is bumped atomically in the transaction below.
         if (podId) {
+          podIncrements.set(
+            podId,
+            (podIncrements.get(podId) ?? 0) + split.amount
+          );
+
           return {
-            ruleId: split.ruleId,
-            payCycleId: payCycle.id,
-            amount: split.amount,
+            ...baseRecord,
             status: "COMPLETED",
             paystackReference: null,
           };
@@ -182,28 +205,18 @@ export async function POST(req: NextRequest) {
           : "FAILED";
 
         return {
-          ruleId: split.ruleId,
-          payCycleId: payCycle.id,
-          amount: split.amount,
+          ...baseRecord,
           status,
           paystackReference: hepaidResponse.data?.reference ?? null,
         };
       })
     );
 
-    // Aggregate the Pod balance increases for this pay cycle.
-    for (const split of payableSplits) {
-      const podId = podByRuleId[split.ruleId];
-      if (podId) {
-        podIncrements.set(podId, (podIncrements.get(podId) ?? 0) + split.amount);
-      }
-    }
+    const hasFailedTransfer = splitResults.some(
+      (split) => split.amount > 0 && split.status === "FAILED"
+    );
 
-    const allCompleted =
-      splitResults.length > 0 &&
-      splitResults.every((split) => split.status === "COMPLETED");
-
-    const finalPayCycleStatus = allCompleted ? "COMPLETED" : "FAILED";
+    const finalPayCycleStatus = hasFailedTransfer ? "FAILED" : "COMPLETED";
 
     const result = await prisma.$transaction(async (tx) => {
       if (splitResults.length > 0) {

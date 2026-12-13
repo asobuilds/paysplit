@@ -1,15 +1,20 @@
 import { NextResponse } from "next/server";
+import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-
-const MOCK_USER_ID = "user_123";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
 export async function GET(_request: Request, { params }: RouteContext) {
+  const session = await getSession();
+
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const { id } = await params;
 
   const payCycle = await prisma.payCycle.findFirst({
-    where: { id, userId: MOCK_USER_ID },
+    where: { id, userId: session.userId },
     include: { splits: true },
   });
 

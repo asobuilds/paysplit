@@ -14,6 +14,7 @@ const SANDBOX_BVN = "22212345678";
 
 describe("verifyBVN", () => {
   beforeEach(() => {
+    process.env.BYTID_API_KEY = "test_key";
     bvnMock.mockReset();
   });
 

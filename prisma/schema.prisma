@@ -83,6 +83,7 @@ model SplitRecord {
   amount            Int
   status            SplitStatus @default(PENDING)
   paystackReference String?     @unique
+  error             String?
   createdAt         DateTime    @default(now())
 }
 
