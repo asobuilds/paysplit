@@ -1,9 +1,8 @@
-import { randomUUID } from "node:crypto";
-
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { getSession } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
@@ -47,18 +46,43 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const referenceId = `PS-${randomUUID().slice(0, 8).toUpperCase()}`;
   const { subject, message } = parsed.data;
 
-  // No ticket table exists yet, so the support queue is the server log. Keep
-  // the message body out of logs to avoid persisting customer PII.
-  console.log("[contact] support ticket created", {
-    referenceId,
-    userId: session.userId,
-    subject,
-    messageLength: message.length,
-    createdAt: new Date().toISOString(),
-  });
+  try {
+    const ticket = await prisma.supportTicket.create({
+      data: {
+        subject,
+        message,
+        userId: session.userId,
+      },
+      select: {
+        id: true,
+        status: true,
+        createdAt: true,
+      },
+    });
 
-  return NextResponse.json({ success: true, referenceId });
+    console.log("[contact] support ticket saved", {
+      ticketId: ticket.id,
+      userId: session.userId,
+      subject,
+      status: ticket.status,
+    });
+
+    return NextResponse.json({
+      success: true,
+      ticketId: ticket.id,
+      status: ticket.status,
+      createdAt: ticket.createdAt,
+    });
+  } catch (error) {
+    console.error(
+      "Support ticket creation failed:",
+      error instanceof Error ? error.message : "Unknown error"
+    );
+    return NextResponse.json(
+      { error: "Failed to create support ticket" },
+      { status: 500 }
+    );
+  }
 }

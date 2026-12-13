@@ -56,6 +56,12 @@ export function AIAssistant({ userName }: AIAssistantProps) {
     };
   }, []);
 
+  useEffect(() => {
+    const handleOpen = () => setOpen(true);
+    window.addEventListener("open-ai-assistant", handleOpen);
+    return () => window.removeEventListener("open-ai-assistant", handleOpen);
+  }, []);
+
   function buildAdvice(income: number) {
     const needs = income * 0.5;
     const wants = income * 0.3;

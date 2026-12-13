@@ -80,7 +80,7 @@ export function ContactSupportCenter() {
         throw new Error(data?.error ?? "Failed to create support ticket.");
       }
 
-      toast.success(`Ticket #${data.referenceId} created`, {
+      toast.success(`Ticket #${data.ticketId} created`, {
         description: "Our support team will follow up shortly.",
       });
       setSubject("");
@@ -226,7 +226,9 @@ export function ContactSupportCenter() {
 
             <button
               type="button"
-              onClick={() => toast.info("Live chat is coming soon.")}
+              onClick={() =>
+                window.dispatchEvent(new CustomEvent("open-ai-assistant"))
+              }
               className="group rounded-2xl border border-white/10 bg-[#121212] p-5 text-left transition-colors hover:border-[#33A7F5]/40"
             >
               <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#33A7F5]/20 bg-[#33A7F5]/10 text-[#33A7F5]">
@@ -234,7 +236,7 @@ export function ContactSupportCenter() {
               </span>
               <p className="mt-4 text-sm font-semibold text-white">Live Chat</p>
               <p className="mt-1 text-xs text-gray-400">
-                Chat with support in real time. Coming soon.
+                Open the AI assistant for instant help.
               </p>
             </button>
 
