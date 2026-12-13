@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ReceiptText } from "lucide-react";
@@ -87,8 +88,16 @@ export default async function InvoicesPage({
     .catch(() => []);
 
   return (
-    <div className="w-full min-h-[calc(100vh-80px)] bg-[#09090b] p-4 md:p-8">
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
+    <div className="relative w-full min-h-[calc(100vh-80px)] overflow-hidden p-4 md:p-8 bg-[#09090b]">
+      <Image
+        src="/naira-notes.jpg"
+        fill
+        className="object-cover object-center z-0 opacity-60"
+        alt="Background"
+        priority
+      />
+      <div className="absolute inset-0 bg-[#09090b]/70 z-0" />
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="flex items-center gap-2 text-sm font-medium text-[#33A7F5]">

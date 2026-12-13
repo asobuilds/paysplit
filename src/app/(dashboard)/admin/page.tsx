@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { redirect } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
 
@@ -52,8 +53,16 @@ export default async function AdminPage() {
   );
 
   return (
-    <div className="flex w-full min-h-screen flex-col bg-[#09090b] px-4 py-12 md:px-8">
-      <div className="mx-auto w-full max-w-6xl">
+    <div className="relative w-full min-h-[calc(100vh-80px)] overflow-hidden p-4 md:p-8 bg-[#09090b]">
+      <Image
+        src="/naira-notes.jpg"
+        fill
+        className="object-cover object-center z-0 opacity-60"
+        alt="Background"
+        priority
+      />
+      <div className="absolute inset-0 bg-[#09090b]/70 z-0" />
+      <div className="relative z-10 max-w-7xl mx-auto">
         <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="flex items-center gap-2 text-sm font-medium text-emerald-300">
