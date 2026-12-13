@@ -161,8 +161,8 @@ export default async function TransactionsPage() {
               </p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[760px] text-left text-sm">
+            <div className="w-full overflow-x-auto pb-4">
+              <table className="w-full min-w-[800px] text-left text-sm">
                 <thead>
                   <tr className="border-b border-white/10 text-xs uppercase tracking-wider text-gray-500">
                     <th className="px-6 py-4 font-medium">Date</th>

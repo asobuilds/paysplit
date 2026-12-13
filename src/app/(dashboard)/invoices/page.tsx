@@ -170,8 +170,8 @@ export default async function InvoicesPage({
               )}
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
+            <div className="w-full overflow-x-auto pb-4">
+              <table className="w-full min-w-[800px] text-left text-sm">
                 <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-gray-500">
                   <tr>
                     <th className="px-6 py-4 font-medium">Invoice Number</th>

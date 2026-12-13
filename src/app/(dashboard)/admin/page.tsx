@@ -83,8 +83,8 @@ export default async function AdminPage() {
         </div>
 
         <GlassCard className="overflow-hidden bg-[#121212]/95 border border-white/10 shadow-2xl backdrop-blur-sm">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] border-collapse text-left text-sm">
+          <div className="w-full overflow-x-auto pb-4">
+            <table className="w-full min-w-[800px] border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-white/10 text-xs uppercase tracking-wider text-gray-500">
                   <th className="px-5 py-4 font-medium">User Email</th>
