@@ -32,7 +32,7 @@ export function SimulatePayCycleForm({ rules, kycStatus }: SimulatePayCycleFormP
   const router = useRouter();
   const isKycVerified = kycStatus === "VERIFIED";
   const [amount, setAmount] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [splitPreview, setSplitPreview] = useState<SplitPreview[]>([]);
   // Generated on mount (not during SSR) to avoid a hydration mismatch. Retries
   // of a failed submit reuse the same key; it is rotated after a success so the
@@ -82,7 +82,7 @@ export function SimulatePayCycleForm({ rules, kycStatus }: SimulatePayCycleFormP
     // NGN -> kobo conversion happens on the client before hitting the API.
     const grossAmountKobo = Math.round(ngn * 100);
 
-    setLoading(true);
+    setIsSubmitting(true);
 
     try {
       const payload = { grossAmountKobo, idempotencyKey };
@@ -122,7 +122,7 @@ export function SimulatePayCycleForm({ rules, kycStatus }: SimulatePayCycleFormP
     } catch {
       toast.error("An unexpected error occurred. Please try again.");
     } finally {
-      setLoading(false);
+      setIsSubmitting(false);
     }
   };
 
@@ -161,7 +161,7 @@ export function SimulatePayCycleForm({ rules, kycStatus }: SimulatePayCycleFormP
               placeholder="200,000"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              disabled={loading}
+              disabled={isSubmitting}
               className="h-16 w-full rounded-xl border border-white/10 bg-white/5 pl-10 pr-4 text-2xl font-semibold text-white placeholder:text-gray-600 transition-colors focus:border-emerald-400/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/20 disabled:opacity-60"
             />
           </div>
@@ -188,11 +188,12 @@ export function SimulatePayCycleForm({ rules, kycStatus }: SimulatePayCycleFormP
 
         <button
           type="submit"
-          disabled={loading || !isKycVerified}
+          disabled={isSubmitting || !isKycVerified}
+          aria-busy={isSubmitting}
           title={!isKycVerified ? "Complete KYC to execute payouts" : undefined}
           className="group flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-400 text-base font-bold text-black shadow-[0_0_20px_rgba(16,185,129,0.4)] transition-all hover:scale-[1.02] active:scale-[0.98] hover:shadow-[0_0_30px_rgba(16,185,129,0.6)] focus:outline-none focus:ring-2 focus:ring-emerald-400/40 disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none disabled:hover:scale-100"
         >
-          {loading ? (
+          {isSubmitting ? (
             <div className="flex items-center gap-2">
               <Loader2 className="h-5 w-5 animate-spin" />
               <span>Processing...</span>

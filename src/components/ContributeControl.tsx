@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Coins } from "lucide-react";
+import { Coins, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 interface ContributeControlProps {
@@ -20,7 +20,7 @@ export function ContributeControl({
 }: ContributeControlProps) {
   const router = useRouter();
   const [amount, setAmount] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const funded = currentAmount >= targetAmount;
 
@@ -37,7 +37,7 @@ export function ContributeControl({
       return;
     }
 
-    setLoading(true);
+    setIsSubmitting(true);
 
     try {
       const response = await fetch(`/api/goals/${goalId}/contribute`, {
@@ -62,7 +62,7 @@ export function ContributeControl({
         error instanceof Error ? error.message : "Failed to contribute."
       );
     } finally {
-      setLoading(false);
+      setIsSubmitting(false);
     }
   }
 
@@ -88,18 +88,23 @@ export function ContributeControl({
           placeholder="0.00"
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
-          disabled={loading}
+          disabled={isSubmitting}
           aria-label={`Contribute to ${goalName}`}
           className="h-10 w-full rounded-lg border border-white/10 bg-white/5 pl-7 pr-3 text-sm text-white placeholder:text-gray-500 focus:border-emerald-400/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/20 disabled:opacity-60"
         />
       </div>
       <button
         type="submit"
-        disabled={loading}
+        disabled={isSubmitting}
+        aria-busy={isSubmitting}
         className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#33A7F5] px-3 text-sm font-semibold text-white transition-colors hover:bg-[#33A7F5]/80 disabled:cursor-not-allowed disabled:opacity-50"
       >
-        <Coins className="h-4 w-4" />
-        {loading ? "Adding..." : "Contribute"}
+        {isSubmitting ? (
+          <Loader2 className="h-4 w-4 animate-spin" />
+        ) : (
+          <Coins className="h-4 w-4" />
+        )}
+        {isSubmitting ? "Adding..." : "Contribute"}
       </button>
     </form>
   );

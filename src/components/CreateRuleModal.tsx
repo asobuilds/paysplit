@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, X } from "lucide-react";
+import { Loader2, Plus, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -43,7 +43,7 @@ const fieldClass =
 export function CreateRuleModal() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [form, setForm] = useState(initialState);
 
   function update<K extends keyof typeof initialState>(
@@ -85,7 +85,7 @@ export function CreateRuleModal() {
     // - FIXED: NGN -> kobo (500 -> 50000)
     const value = Math.round(rawValue * 100);
 
-    setLoading(true);
+    setIsSubmitting(true);
 
     try {
       const response = await fetch("/api/rules", {
@@ -116,7 +116,7 @@ export function CreateRuleModal() {
         error instanceof Error ? error.message : "Failed to create rule"
       );
     } finally {
-      setLoading(false);
+      setIsSubmitting(false);
     }
   }
 
@@ -271,10 +271,18 @@ export function CreateRuleModal() {
           <DialogFooter className="pt-2">
             <Button
               type="submit"
-              disabled={loading}
+              disabled={isSubmitting}
+              aria-busy={isSubmitting}
               className="w-full bg-[#33A7F5] text-white transition-colors hover:bg-[#33A7F5]/90 disabled:opacity-60 sm:w-auto"
             >
-              {loading ? "Creating..." : "Create Rule"}
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Creating...
+                </>
+              ) : (
+                "Create Rule"
+              )}
             </Button>
           </DialogFooter>
         </form>
