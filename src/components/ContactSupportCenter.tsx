@@ -98,7 +98,7 @@ export function ContactSupportCenter() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-[#09090b] p-4 md:p-6 lg:p-8">
+    <div className="w-full">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
         <header>
           <p className="flex items-center gap-2 text-sm font-medium text-[#33A7F5]">
