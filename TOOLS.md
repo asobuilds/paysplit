@@ -25,7 +25,7 @@ We pin the stable `16.5.1` release and do not rely on experimental flags.
 - **Design consistency** through `tailwind-merge` + `clsx`, so component classes compose predictably.
 - **No runtime CSS-in-JS cost** — utilities are generated at build time.
 - **Responsive by default** — the same primitives power the mobile sidebar and desktop shell.
-- **Premium theming** with deep charcoal surfaces (`#09090b`, `#111115`, `#121215`), emerald/cyan accents, and glassmorphism.
+- **Figma-aligned theming** with a dark shell (`#09090b`), solid card surfaces (`#121212`), a primary blue accent (`#33A7F5`), and semantic financial-state colors.
 
 We use Tailwind `4.3.3` with `tw-animate-css` for the motion utilities.
 
@@ -36,7 +36,7 @@ We use Tailwind `4.3.3` with `tw-animate-css` for the motion utilities.
 **Why Prisma 7 + Aiven?**
 
 - **End-to-end type safety.** Queries like `prisma.rule.findMany`, `prisma.goal.update`, and `prisma.$transaction` are fully typed, so schema mistakes fail at compile time.
-- **One schema, one source of truth.** `prisma/schema.prisma` defines the entire data model (`User`, `Rule`, `PayCycle`, `SplitRecord`, `Goal`, `Pod`) and drives both the client and `db push`.
+- **One schema, one source of truth.** `prisma/schema.prisma` defines the entire data model (`User`, `Rule`, `PayCycle`, `SplitRecord`, `Goal`, `Pod`, `Invoice`, `SupportTicket`) and drives both the client and `db push`.
 - **Transactional integrity.** Pay-cycle execution wraps split creation in `$transaction`, so money movements are all-or-nothing.
 - **Managed PostgreSQL on Aiven.** Aiven gives us a reliable hosted Postgres with backups and TLS, without managing servers.
 - **Vercel-safe connection handling.** A single Prisma singleton plus `connection_limit=1` (and `sslmode=no-verify` for Aiven) avoids serverless connection exhaustion.
@@ -93,7 +93,7 @@ Payment, KYC, and email vendors are isolated behind small adapters in `src/lib/`
 - **KYC:** `src/lib/bytid.ts` exposes `verifyBVN(...)` and returns `{ success, data | message }`.
 - **Email:** `src/lib/email.ts` owns the SMTP transport and receipt rendering.
 
-Because the rules engine and pay-cycle orchestration only depend on these normalized interfaces, swapping a vendor (for example a different payment sandbox or KYC provider) means replacing one adapter file — not rewiring the split engine, database schema, or UI.
+This is a **provider-agnostic port/adapter pattern**: the application depends on narrow ports (`verifyBVN`, `initiateHePaidTransfer`, `sendPayCycleReceipt`) while vendor-specific adapters live in `src/lib/`. Because the rules engine and pay-cycle orchestration only depend on these normalized interfaces, swapping a vendor (for example a different payment sandbox or KYC provider) means replacing one adapter file — not rewiring the split engine, database schema, or UI.
 
 ---
 

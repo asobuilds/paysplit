@@ -161,13 +161,13 @@ DATABASE_URL="postgresql://user:password@host:port/dbname?sslmode=no-verify&conn
 
 Maintain the premium fintech aesthetic across every change.
 
-- **Premium glassmorphism.** Hero copy sits on translucent, blurred panels (`bg-black/40 backdrop-blur-md border border-white/10 rounded-3xl`).
-- **Solid dark cards.** Primary content cards use charcoal: `bg-[#121215] border border-white/10 shadow-2xl rounded-2xl`. Do not regress these to translucent white overlays.
-- **Scoped background images.** Background photos belong to a specific hero, never the whole layout. Keep the image at `z-0`, content at `z-10`, and use `isolate` so stacking works. Fade into the section color with a tall gradient (`from-[#09090b] to-transparent`), never a hard cut.
-- **Accent palette.** Emerald/cyan for positive actions and gradients, purple for rules/automation, red for destructive actions.
+- **Figma alignment.** The UI is aligned to the Talent Nation Figma. Use the left-sidebar layout and solid dark cards (`bg-[#121212]`) with the primary blue accent (`#33A7F5`).
+- **Solid dark cards.** Primary content cards use `bg-[#121212] border border-white/10 rounded-2xl`. When a card sits over imagery, use `bg-[#121212]/95 backdrop-blur-sm`.
+- **Background imagery.** Shared page-level wrappers keep the image at `z-0`, the overlay at `z-0`, and content at `relative z-10`. Do not lock page scroll with `h-screen` or body-level `overflow-hidden`.
+- **Accent palette.** Primary blue `#33A7F5` for brand and actions; emerald, amber, and red only for semantic financial states.
 - **Motion.** Reuse `Reveal` / `Stagger` from `src/components/motion/Reveal.tsx`.
 - **Interactive cards.** Use an absolute overlay `<Link>` for the whole-card target and elevate nested controls (menus, forms) with `relative z-20`.
-- **Responsive.** Preserve the mobile sidebar and ensure layouts work from small phones to desktop. Inputs inside dark cards should use `bg-black/50 border-white/10`.
+- **Responsive.** Preserve the mobile sidebar and ensure layouts work from small phones to desktop. Inputs inside dark cards should use `bg-[#09090b] border-white/10`.
 
 ---
 

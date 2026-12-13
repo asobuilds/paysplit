@@ -76,6 +76,21 @@ Most people don't fail to earn — they fail to allocate. PaySplit turns salary 
 - **Admin Dashboard:** Administrative view for test pay-ins and platform metrics.
 - Admin-only access with per-user KYC status and total routed amounts.
 
+### Figma-Aligned UI
+
+- **Figma-aligned UI** built around the Talent Nation design: collapsible left sidebar, solid dark cards, a primary blue accent, and shared premium background imagery.
+- Responsive dashboard shell with a slide-in mobile navigation drawer.
+
+### Invoices
+
+- **Invoices:** A user-scoped invoice ledger with status filters, semantic status colors, due dates, and Naira-formatted amounts.
+
+### Support Ticket System
+
+- **Support Ticket System:** Help center with a support form, FAQ accordion, and quick links.
+- Support tickets persist to the database and return a ticket ID.
+- Live Chat opens the in-app AI assistant.
+
 ### Real-Time Split Preview
 
 - **Instant split math** on the dashboard as you type a salary amount — no submit required.
@@ -401,7 +416,7 @@ PaySplit is designed to feel like a premium fintech product, not a CRUD dashboar
 
 ## Testing
 
-The suite runs with **Vitest** (`npm run test`) and reports **50+ passing Vitest tests covering the rules engine, API routes, KYC integration, and UI components** (**56 passing tests across 9 files**):
+The suite runs with **Vitest** (`npm run test`): **56 passing Vitest tests covering the rules engine, API routes, KYC integration, and UI components** across 9 files:
 
 | Suite | File | Tests |
 |-------|------|------:|
