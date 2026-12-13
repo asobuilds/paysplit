@@ -44,6 +44,7 @@ model User {
   pods                    Pod[]
   invoices                Invoice[]
   supportTickets          SupportTicket[]
+  ledgerEntries           LedgerEntry[]
 }
 
 model Rule {
@@ -132,4 +133,16 @@ model SupportTicket {
   userId    String
   user      User     @relation(fields: [userId], references: [id])
   createdAt DateTime @default(now())
+}
+
+model LedgerEntry {
+  id          String   @id @default(cuid())
+  payCycleId  String?
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  description String
+  accountName String
+  type        String
+  amount      Int
+  createdAt   DateTime @default(now())
 }

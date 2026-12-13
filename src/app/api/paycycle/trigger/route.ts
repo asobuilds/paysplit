@@ -5,6 +5,10 @@ import { calculateSplits } from "@/lib/split-engine";
 import { initiateHePaidTransfer } from "@/lib/hepaid";
 import { sendPayCycleReceipt } from "@/lib/email";
 import { getSession } from "@/lib/auth";
+import {
+  createLedgerEntries,
+  type LedgerEntryInput,
+} from "@/lib/ledger";
 
 export async function POST(req: NextRequest) {
   const session = await getSession();
@@ -218,6 +222,43 @@ export async function POST(req: NextRequest) {
 
     const finalPayCycleStatus = hasFailedTransfer ? "FAILED" : "COMPLETED";
 
+    const ledgerEntries: LedgerEntryInput[] = [
+      {
+        description: "Incoming salary",
+        accountName: "SYSTEM_CLEARING",
+        type: "DEBIT",
+        amount: grossAmountKobo as number,
+      },
+      {
+        description: "Incoming salary",
+        accountName: "SALARY_ACCOUNT",
+        type: "CREDIT",
+        amount: grossAmountKobo as number,
+      },
+    ];
+
+    for (const split of splitResults) {
+      if (split.status !== "COMPLETED") continue;
+
+      const destinationName =
+        ruleById.get(split.ruleId)?.destinationName ?? "UNKNOWN_DESTINATION";
+
+      ledgerEntries.push(
+        {
+          description: `Split to ${destinationName}`,
+          accountName: "SALARY_ACCOUNT",
+          type: "DEBIT",
+          amount: split.amount,
+        },
+        {
+          description: `Split to ${destinationName}`,
+          accountName: destinationName,
+          type: "CREDIT",
+          amount: split.amount,
+        }
+      );
+    }
+
     const result = await prisma.$transaction(async (tx) => {
       if (splitResults.length > 0) {
         await tx.splitRecord.createMany({
@@ -232,6 +273,8 @@ export async function POST(req: NextRequest) {
           data: { balance: { increment: amount } },
         });
       }
+
+      await createLedgerEntries(tx, payCycle.id, userId, ledgerEntries);
 
       return await tx.payCycle.update({
         where: { id: payCycle.id },
